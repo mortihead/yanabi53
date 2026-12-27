@@ -43,6 +43,7 @@ let x = -22.2,
 // Ссылки на вид с улицы сохраняют обычный старт для главной страницы.
 const viewpoints = new Map([
   ['#51', [45.16, 14.19, 2.29, 0.32]],
+  ['#garden51', [11.62, 26.67, 2.29, -0.107]],
   ['#51-yard', [31, 34.4, 2.95, 0.408]],
   ['#53', [-35, -5.7, 0, 0.395]],
   ['#shop', [-14.65, -26.6, 0.337, 0.234]],
@@ -67,7 +68,7 @@ function openView(hash = location.hash) {
   if (!viewPoint) return
   windowView = hash === '#window'
   // Панорама снята выше глаз. При ходьбе камера плавно опускается.
-  panoramaLift = hash === '#drive' ? 0.83 : 0
+  panoramaLift = hash === '#drive' ? 0.83 : hash === '#garden51' ? 0.51 : 0
   resize()
   ;[x, y, yaw, pitch] = viewPoint
   dirty = true
@@ -273,6 +274,7 @@ function showMap() {
     ['Вид вдоль дома 53', '#drive'],
     ['Вид из окна дома 53', '#window'],
     ['У карусели', '#playground'],
+    ['Клумбы у дома 51', '#garden51'],
     ['Кошка и голуби', '#animals'],
     ['У постройки возле 53/1', '#annex'],
   ]) {

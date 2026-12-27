@@ -1,4 +1,5 @@
-import { PI, block, box, frame, footprints, shadow, wall } from './world.js'
+import * as T from 'three'
+import { PI, cyl, instance, block, box, frame, footprints, shadow, wall } from './world.js'
 import { panelWall } from './openings.js'
 import { glazing, compressor } from './frontage.js'
 
@@ -77,27 +78,109 @@ function balcony(face, openings, u, side, row, index) {
   }
 }
 
-function entrance({ b, sign, line }, u, index) {
-  b(u, 0.57, 1.54, 3.55, 1.14, 3.08, 0x518555, true)
-  b(u, 1.17, 1.54, 1.57, 0.1, 2.37, 0x474b44)
-  b(u, 1.24, 1.54, 1.43, 0.07, 2.29, 0xcccac4)
-  b(u + 0.32, 1.29, 1.55, 0.032, 0.04, 2.23, steel)
-  b(u + 0.16, 1.32, 1.54, 0.054, 0.084, 0.4, steel)
-  b(u - 0.93, 1.195, 1.58, 0.16, 0.13, 0.31, 0x353a38)
-  sign(u + 1.24, 1.17, 2.05, 0.53, 0.36, String(index + 1), 'white', '#315780')
-  b(u, 1.03, 3.06, 4.14, 2.09, 0.21, 0x9a302a)
-  b(u, 2.07, 3.02, 4.15, 0.095, 0.25, 0xc73729)
-  for (let j = 0; j < 3; j++)
-    b(
-      u,
-      1.49 + 0.3 * j + (j === 0 ? 0 : 0.215),
-      0.075 * (3 - j),
-      2.56,
-      j === 0 ? 0.73 : 0.3,
-      0.15 * (3 - j),
-      0x8c877f,
+function entrance({ b, sign, at }, u, index) {
+  const green = 0x368142
+  // Дверь на уровне тротуара, под козырьком только открытая площадка.
+  b(u, 0.044, 1.31, 1.94, 0.09, 2.52, green)
+  b(u, 0.088, 1.24, 1.47, 0.062, 2.36, 0x353934)
+  b(u, 0.124, 1.24, 1.36, 0.042, 2.25, 0x858782)
+  b(u + 0.32, 0.154, 1.24, 0.024, 0.021, 2.24, steel)
+  b(u + 0.19, 0.184, 1.19, 0.041, 0.081, 0.31, 0x332f2b)
+  b(u - 0.829, 0.119, 1.32, 0.128, 0.077, 0.29, 0x313533)
+  for (let i = 0; i < 4; i++) b(u - 0.829, 0.164, 1.31 - i * 0.036, 0.083, 0.012, 0.013, 0xb6b8ae)
+  sign(u + 0.56, 0.158, 2.14, 0.25, 0.195, String(index + 1), 'white', '#315780')
+  b(u, 0.92, 0.065, 2.91, 1.84, 0.13, 0x89847a)
+  b(u - 1.11, 0.694, 1.255, 0.165, 1.39, 2.41, 0xc8b599, true)
+  b(u - 1.11, 0.694, 0.172, 0.177, 1.41, 0.295, 0x847865)
+  const screen = frame(...at(u - 1.018, 0.85), -PI)
+  screen.b(0, 0.01, 1.49, 0.57, 0.036, 0.83, 0x544d42)
+  for (let i = 0; i < 3; i++) {
+    screen.b(0, 0.038, 1.76 - i * 0.267, 0.51, 0.025, 0.248, [0xeee7d6, 0xc2cacc, 0xe2d5a5][i])
+    for (let j = 0; j < 4; j++)
+      screen.b(
+        -0.036,
+        0.055,
+        1.83 - i * 0.267 - j * 0.044,
+        j === 0 ? 0.37 : 0.25,
+        0.008,
+        0.015,
+        j === 0 ? 0xb33e36 : steel,
+      )
+  }
+  for (const s of [-1, 1]) {
+    cyl(...at(u + s * 1.175, 1.52), 1.34, 0.056, 2.68, green, true)
+    cyl(...at(u + s * 1.175, 1.52), 0.19, 0.066, 0.24, steel)
+    b(u + s * 1.175, 0.85, 2.614, 0.082, 1.68, 0.083, steel)
+  }
+  b(u, 0.891, 2.697, 2.98, 1.8, 0.091, 0x868984, false, 0.041)
+  b(u, 1.785, 2.586, 3.01, 0.094, 0.291, 0xae3026)
+  for (const s of [-1, 1]) {
+    b(u + s * 1.468, 1.16, 2.594, 0.06, 1.22, 0.25, 0xaa3025)
+    for (let i = 0; i < 13; i++) b(u + s * 1.5, 0.61 + i * 0.092, 2.592, 0.032, 0.036, 0.25, 0xd54732)
+  }
+  for (let j = -15; j <= 15; j++) b(u + j * 0.094, 1.84, 2.59, 0.035, 0.038, 0.286, 0xca392b)
+  shadow(...at(u, 0.78), 4.4, 3.2, 0, 0.138)
+}
+
+const roundPipe = new T.CylinderGeometry(0.5, 0.5, 1, 12)
+const elbow = new T.TorusGeometry(0.175, 0.061, 8, 12, PI / 2)
+const pipeMaterial = new T.MeshLambertMaterial()
+
+function utilities({ b, at, angle }) {
+  const yellow = 0xe6a429
+  const run = (v, z, w, color) =>
+    instance(roundPipe, pipeMaterial, color, ...at(0, v), z, w, w, 69.1, angle, 0, -PI / 2)
+  run(0.22, 3.294, 0.122, yellow)
+  for (const z of [3.53, 3.59, 3.65]) run(0.066, z, 0.031, 0x463c32)
+  for (let i = -11; i <= 11; i++) {
+    const u = i * 3.07
+    b(u, 0.046, 3.207, 0.186, 0.08, 0.219, 0xac8c58)
+    b(u, 0.156, 3.21, 0.062, 0.27, 0.059, 0xb98429)
+    instance(roundPipe, pipeMaterial, 0xb97f23, ...at(u, 0.22), 3.294, 0.141, 0.141, 0.046, angle, 0, -PI / 2)
+  }
+  for (const s of [-1, 1]) {
+    instance(
+      elbow,
+      pipeMaterial,
+      yellow,
+      ...at(s * 34.55, 0.22),
+      3.119,
+      1,
+      1,
+      1,
+      s === 1 ? angle : angle + PI,
     )
-  line(u - 1.86, 0.13, 3.68, u - 1.86, 0.13, 0.36, 0.059, 0xd3a44c)
+    const p = at(s * 34.725, 0.22)
+    cyl(...p, 1.56, 0.061, 3.12, yellow)
+    cyl(...p, 0.163, 0.068, 0.326, 0x393734)
+    cyl(...p, 1.018, 0.103, 0.31, steel)
+    for (const z of [0.77, 0.879, 1.164]) cyl(...p, z, 0.14, 0.042, z > 0.8 ? 0x888a83 : yellow)
+    b(s * 34.725, 0.342, 1.02, 0.049, 0.254, 0.052, 0x666762)
+    b(s * 34.725, 0.481, 1.02, 0.301, 0.032, 0.048, 0x979591)
+  }
+  for (const u of centers) {
+    cyl(...at(u + 1.57, 0.22), 2.78, 0.036, 1.03, yellow)
+    b(u + 1.57, 0.11, 2.28, 0.071, 0.22, 0.07, yellow)
+  }
+}
+
+function grille({ b, line }, u) {
+  const c = 0x413c35
+  for (const s of [-1, 1]) {
+    b(u + s * 0.62, 0.049, 2.11, 0.031, 0.087, 1.52, c)
+    b(u, 0.083, 2.11 + s * 0.741, 1.28, 0.022, 0.027, c)
+  }
+  for (let j = -3; j <= 3; j++) {
+    const p = u + j * 0.154
+    line(p, 0.08, 2.85, p, 0.08, 2.14, 0.014, c)
+    line(p, 0.08, 2.14, p, 0.174, 1.58, 0.014, c)
+    line(p, 0.174, 1.58, p, 0.08, 1.37, 0.014, c)
+    if (j < 3) {
+      line(p, 0.08, 2.14, p + 0.154, 0.174, 1.58, 0.011, c)
+      line(p + 0.154, 0.08, 2.14, p, 0.174, 1.58, 0.011, c)
+    }
+  }
+  b(u, 0.174, 1.58, 1.255, 0.021, 0.023, c)
 }
 
 function longSide(face, yard) {
@@ -109,7 +192,12 @@ function longSide(face, yard) {
       const near = center + side * 2.68,
         far = center + side * 5.04
       const u = center + side * (section / 2 - 1.54)
-      if (yard) for (const x of [near, far, u]) insert(face, openings, x, 2.11, 1.25, 1.47, 2, i + 1)
+      if (yard) {
+        for (const x of [near, far]) {
+          insert(face, openings, x, 2.11, 1.25, 1.47, 2, i + 1)
+          if (x === far || i % 2) grille(face, x)
+        }
+      }
       for (let row = 0; row < 8; row++) {
         const z = base + row * pitch + 1.58
         insert(face, openings, near, z, 1.25, 1.47, 2, row + i + 1 + side)
@@ -137,7 +225,11 @@ function longSide(face, yard) {
     for (const s of [-1, 1]) line(u, 0.054, roof - 0.092, u + s * 0.42, 0.054, roof - 0.69, 0.074, 0xa19c93)
   }
   if (yard) {
-    line(-35, 0.135, 3.68, 35, 0.135, 3.68, 0.083, 0xdbaf55)
+    utilities(face)
+    for (let j = -58; j <= 58; j++) {
+      const u = j * 0.602
+      if (centers.every((x) => Math.abs(u - x) > 1.21)) b(u, 0.041, 0.48, 0.584, 0.075, 0.96, 0x9a9c9b)
+    }
     for (const [u, row] of [
       [31, 7],
       [20.6, 4],
@@ -190,6 +282,5 @@ export function house51() {
 }
 
 export function entry51Elevation(x, y) {
-  if (x < 8.14 || x > 9.46 || !centers.some((u) => Math.abs(61.75 - u - y) < 1.28)) return 0
-  return Math.min(0.38, (9.46 - x) * 0.5)
+  return x >= 7 && x <= 8.84 && centers.some((u) => Math.abs(61.75 - u - y) < 1.455) ? 0.06 : 0
 }

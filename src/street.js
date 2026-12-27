@@ -10,6 +10,7 @@ import {
   grass,
   stone,
   asphalt,
+  surface,
   rand,
   pick,
   shadow,
@@ -39,7 +40,9 @@ function streets() {
   path(-33, -140, -33, 185, 13, false, true)
   path(-166, -28, 250, -28, 8, false, true)
   path(-19, 21, 13, 21, 6, false, true)
-  path(12, 24, 12, 101, 5, false, true)
+  path(12, 24, 12, 101, 5, false, false, surface('#92877a', 0.119, 5))
+  box(14.5, 62.5, 0.056, 0.17, 77, 0.148, 0xcac1ae)
+  path(8.3, 26.5, 8.3, 97, 2.61, false, false, surface('#9f9080', 0.126, 4.7))
   path(67, 9, 80.5, 9, 5)
   path(80.5, 9, 192, 9, 5, false, true)
   path(78, 11.5, 78, 25, 5)
@@ -67,7 +70,8 @@ function streets() {
   path(-14.8, -19, -14.8, 18, 3.4, true)
   path(-14.8, 24, -14.8, 97, 3.4, true)
   path(-22, 27, -10, 27, 2, true)
-  path(8.43, 4, 8.43, 100, 1.9, true)
+  path(8.43, 4, 8.43, 26.5, 1.9, true)
+  path(8.43, 97, 8.43, 100, 1.9, true)
   path(73, 25, 73, 102, 1.8, true)
   path(82, 5, 82, 103, 2, true)
   path(84, 45, 151, 45, 2, true)

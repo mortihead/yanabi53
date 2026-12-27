@@ -23,6 +23,7 @@ try {
     ['ShopsCorner53', 1280, 780, '#shops-corner'],
     ['RailwayCorner53', 1460, 980, '#railway-corner'],
     ['House51', 1600, 880, '#51'],
+    ['Garden51', 1520, 850, '#garden51'],
     ['Entrance51', 1450, 1010, '#51-yard'],
     ['Yard53', 1600, 900, '#yard'],
     ['Corner53', 1250, 1000, '#corner'],

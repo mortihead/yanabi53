@@ -1,3 +1,4 @@
+import { garden51 } from './garden51.js'
 import { canvas, setSeed, PI, beam, blob, block, shadow, rand, pick, instance } from './world.js'
 import * as T from 'three'
 const blade = new T.BufferGeometry()
@@ -194,7 +195,7 @@ function limb(x, y, z, u, v, t, r, c) {
   )
 }
 
-function springTree(x, y, h, birch, tips) {
+function springTree(x, y, h, birch, tips, whitewash = false) {
   const c = birch ? 0xd4cab4 : 0x624b3c
   const diameter = h * (birch ? 0.021 : 0.033)
   block(x, y, diameter, diameter)
@@ -203,11 +204,18 @@ function springTree(x, y, h, birch, tips) {
     v = y,
     z = 0
   for (let j = 0; j < 6; j++) {
-    const endX = u + (rand() - 0.49) * h * 0.07
+    const endX = Math.max(whitewash ? 8.53 : -Infinity, u + (rand() - 0.49) * h * 0.07)
     const endY = v + (rand() - 0.5) * h * 0.033
     const top = h * (0.24 + j * 0.136)
     const w = diameter * (1 - j * 0.158)
-    limb(u, v, z, endX, endY, top, w, c)
+    if (whitewash && j === 0) {
+      const t = 0.94 / top
+      const x1 = u + (endX - u) * t,
+        y1 = v + (endY - v) * t
+      limb(u, v, 0, x1, y1, 0.94, w * 1.16, 0xd6cdb9)
+      limb(x1, y1, 0.94, endX, endY, top, w * 0.89, c)
+      shadow(x, y, 1.95, 1.43, 0, 0.107)
+    } else limb(u, v, z, endX, endY, top, w, c)
     if (birch)
       for (let k = 0; k < 6; k++) {
         const d = (k + rand()) / 6
@@ -222,7 +230,7 @@ function springTree(x, y, h, birch, tips) {
     for (let i = 0; i < 3; i++) {
       const a = i * 2.094 + j * 1.63 + rand() * 0.69
       const len = h * (0.16 + rand() * 0.118) * (1 - j * 0.108)
-      const dx = Math.cos(a) * len,
+      const dx = Math.max(whitewash ? 8.45 - u : -Infinity, Math.cos(a) * len),
         dy = Math.sin(a) * len * 0.77
       const mx = u + dx * 0.53,
         my = v + dy * 0.53,
@@ -240,7 +248,7 @@ function springTree(x, y, h, birch, tips) {
           pz = mz + (tz - mz) * d
         const ang = a + (k % 2 ? 1 : -1) * (0.51 + rand() * 0.78)
         const size = h * (0.103 + rand() * 0.093)
-        const ex = px + Math.cos(ang) * size * 0.48,
+        const ex = Math.max(whitewash ? 8.85 : -Infinity, px + Math.cos(ang) * size * 0.48),
           ey = py + Math.sin(ang) * size * 0.48
         const ez = pz + size * (0.15 + rand() * 0.36)
         limb(px, py, pz, ex, ey, ez, 0.019 + 0.009 * rand(), 0x524031)
@@ -339,4 +347,5 @@ function yardTrees() {
         )
     }
   }
+  garden51((x, y, h) => springTree(x, y, h, false, tips, true))
 }
