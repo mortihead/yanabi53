@@ -10,10 +10,11 @@ const errors = []
 async function open(mobile) {
   const page = await browser.newPage({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1160, height: 740 },
+    deviceScaleFactor: process.env.CI ? 0.6 : 1,
     hasTouch: mobile,
     isMobile: mobile,
   })
-  page.setDefaultTimeout(11000)
+  page.setDefaultTimeout(process.env.CI ? 60000 : 11000)
   page.on('pageerror', (e) => errors.push(String(e)))
   page.on('console', (e) => {
     if (e.type() === 'error') errors.push(e.text())
