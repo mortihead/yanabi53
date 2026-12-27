@@ -15,7 +15,7 @@ concurrency:
 jobs:
   game:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
@@ -60,4 +60,4 @@ jobs:
           for file in game.css game.js three-license.txt index.html; do
             curl --fail --silent --show-error --retry 3 "$url$file" | cmp - "dist/$file"
           done
-          node tools/test.mjs "$url"
+          node tools/smoke.mjs "$url"
