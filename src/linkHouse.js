@@ -1,3 +1,5 @@
+import * as T from 'three'
+import { instance } from './world.js'
 import { panelWall } from './openings.js'
 import { PI, block, box, frame, footprints, wall, shadow } from './world.js'
 import { glazing, compressor } from './frontage.js'
@@ -18,6 +20,8 @@ const treadDepth = 0.32
 const landingHeight = treads * step
 
 export function linkElevation(x, y) {
+  if (y >= 5 && y < 7.35 && Math.abs(x - linkX - yardDoor) < 1.07)
+    return Math.min(0.38, (7.35 - y) * 0.51 + 0.059)
   const u = Math.abs(x - linkX),
     v = -5 - y
   if (v < 0) return 0
@@ -40,6 +44,46 @@ function stairGlazing({ b }, u, top) {
       } else b(x, -0.117, z, 0.431, 0.033, paneHeight - 0.064, (i + s) % 3 ? 0x4c5051 : 0x373a3d)
     }
   }
+}
+
+const loop = new T.TorusGeometry(0.098, 0.014, 5, 12)
+const metal = new T.MeshLambertMaterial()
+function pairedLoggias(face, s, row, z) {
+  const { b, at } = face
+  const center = s * 6.58
+  const depth = s < 0 ? 1.18 : 0.82
+  const rust = row === 5 && s === -1
+  const ironwork = rust ? 0x884a28 : row === 7 && s < 0 ? 0xc0bcb2 : 0x393435
+  b(center, depth / 2, z - 1.91, 6.52, depth + 0.14, 0.16, 0x797065)
+  if (row === 7) b(center, depth / 2, z + 1.22, 6.56, depth + 0.21, 0.16, 0x9e9584)
+  for (const a of [-1, 1]) {
+    const u = center + a * 1.76
+    const wood = (s < 0 ? [1, 3, 5, 6] : [3, 5, 6]).includes(row) && !(row === 6 && a < 0)
+    const open = s > 0 && row === 7
+    const color = wood ? 0x714734 : white
+    const panelColor = row < 3 || row === 4 ? 0xdbdedd : 0xc2b7a4
+    b(u, depth, z - 1.31, 2.96, 0.14, 1.05, panelColor)
+    b(u, depth, z - 0.78, 2.99, 0.2, 0.059, iron)
+    if (row <= 2 || row === 4) {
+      for (let j = -15; j <= 15; j++) b(u + j * 0.094, depth + 0.08, z - 1.31, 0.024, 0.024, 1.01, 0xb6b8b8)
+    } else for (const j of [-1, 0, 1]) b(u + j * 0.77, depth + 0.08, z - 1.31, 0.022, 0.023, 1.01, 0x958877)
+    const edge = center + a * 3.21
+    b(edge, depth * 0.5, z - 1.32, 0.095, depth, 1.08, panelColor)
+    if (open) glazing(face, u, z, 1.97, 3, white, row, 0.1, 1.6)
+    else {
+      glazing(face, u, z + 0.18, 2.96, wood ? 5 : 4, color, row + (a + 1) * 3, depth - 0.08, 1.87, wood)
+      const end = frame(...at(edge, depth / 2), (-a * PI) / 2)
+      glazing(end, 0, z + 0.18, depth - 0.03, 2, color, row, -0.04, 1.87, wood)
+    }
+  }
+  b(center, depth / 2, z - 0.36, 0.52, depth, 3.12, 0x9b9080)
+  for (let j = 0; j < 12; j++) {
+    const h = z - 1.76 + j * 0.252
+    for (const a of [-1, 1])
+      instance(loop, metal, ironwork, ...at(center + a * 0.122, depth + 0.082), h, 1.13, 1, 1, 0, 0, 0, false)
+    b(center, depth + 0.081, h + 0.124, 0.55, 0.036, 0.023, ironwork)
+  }
+  b(center, depth + 0.086, z - 0.36, 0.031, 0.042, 3.1, ironwork)
 }
 
 function balcony(face, s, row, z) {
@@ -116,6 +160,62 @@ function entrances(face) {
   sign(-7.37, 0.08, 3.94, 1.35, 0.39, 'Т. ЯНАБИ  53/1', 'white', '#2663a2')
 }
 
+const yardDoor = -0.94
+function yardEntrance({ b, line, sign, at }) {
+  const green = 0xaac887
+  b(0, 0.026, 1.016, 16.3, 0.069, 2.032, 0xebe6d8)
+  for (const s of [-1, 1]) {
+    b(s * 8.15, 0.016, 2.025, 0.04, 0.06, 4.05, 0xbca987)
+    for (const u of [4.1, 6.14]) glazing(frame(...at(s * u, 0)), 0, 3.37, 1.36, 2, white, 3, -0.216, 0.89)
+  }
+  b(0, 1.56, 0.058, 15.92, 3.12, 0.116, 0xb5ab96)
+  const door = frame(...at(yardDoor, 0))
+  door.b(0, 0.085, 1.61, 2.4, 0.173, 2.96, green)
+  door.b(0, 0.196, 1.45, 1.36, 0.097, 2.33, iron)
+  door.b(0, 0.25, 1.45, 1.245, 0.071, 2.241, 0x828580)
+  door.b(-0.4, 0.313, 1.41, 0.054, 0.084, 0.331, iron)
+  door.b(-0.81, 0.197, 1.6, 0.139, 0.111, 0.285, 0x3c3934)
+  door.sign(0, 0.302, 2.14, 0.42, 0.205, '№ 1', 'white', '#254c70')
+  door.b(1.13, 0.97, 1.55, 0.208, 1.95, 3.1, green, true)
+  door.b(0, 1.01, 3.118, 2.64, 2.08, 0.154, 0x81946b)
+  door.b(0, 1.044, 3.202, 2.73, 2.16, 0.061, 0x545851)
+  door.b(0, 0.855, 0.222, 2.14, 1.71, 0.444, 0xb89c7a)
+  for (let i = 0; i < 2; i++)
+    door.b(0, 1.87 + i * 0.32, 0.165 - 0.054 * i, 2.14, 0.32, 0.33 - 0.108 * i, 0xa99075)
+  const board = frame(...door.at(1.017, 1.19), PI / 2)
+  board.b(0, 0.015, 1.69, 0.795, 0.035, 1.04, 0x385380)
+  for (let i = -1; i <= 1; i++)
+    for (let j = -1; j <= 1; j++) {
+      board.b(i * 0.252, 0.04, 1.69 + j * 0.31, 0.237, 0.02, 0.297, i === j ? 0xe1b947 : 0xede9dc)
+      for (let k = 0; k < 4; k++)
+        board.b(i * 0.252, 0.056, 1.76 + j * 0.31 - k * 0.045, 0.17, 0.014, 0.013, 0x536273)
+    }
+  door.line(-1.37, 0.18, 0.1, -1.37, 0.18, 2.61, 0.069, 0xe7ab32)
+  door.line(-1.37, 0.18, 2.61, -0.77, 0.18, 2.61, 0.069, 0xe7ab32)
+  for (const z of [1.32, 1.47]) door.b(-1.37, 0.18, z, 0.154, 0.133, 0.05, 0xde9424)
+  sign(-7.49, 0.082, 2.04, 0.87, 0.394, '53/1', '#3d3631', '#eee3c5')
+  for (const dz of [0, 0.061, 0.116]) {
+    const cable = [
+      [-12.98, 3.74],
+      [-12.17, 3.72],
+      [-11.92, 4.32],
+      [-8.23, 4.32],
+      [-7.92, 3.97],
+      [-7.92, 2.67],
+      [-7.44, 2.51],
+      [-5, 2.65],
+      [-3.4, 2.56],
+      [-2.15, 3.2],
+    ]
+    for (let i = 1; i < cable.length; i++) {
+      const [u, z] = cable[i - 1],
+        [v, h] = cable[i]
+      line(u, 0.111, z + dz, v, 0.111, h + dz, 0.041, 0x393735)
+    }
+  }
+  shadow(...door.at(0, 1.11), 3.7, 3.15, 0, 0.455)
+}
+
 export function linkHouse(floors, pitch, height) {
   // Коллизии есть только у опор, оба проезда остаются открытыми.
   const clearance = 4.07
@@ -136,6 +236,9 @@ export function linkHouse(floors, pitch, height) {
           for (const side of [-1, 1]) {
             groundGaps.push([side * 4.56, 3.8, 0.71, 0.54], [side * 5.85, 3.4, 1.41, 1.15])
           }
+        if (s > 0)
+          for (const side of [-1, 1])
+            for (const u of [4.1, 6.14]) groundGaps.push([side * u, 3.37, 1.36, 0.89])
         panelWall(f, a, b, 0, clearance, 0, 0.3, 0xb29b7a, groundGaps)
         block(linkX, s * 4.85, b - a, 0.3)
       }
@@ -159,6 +262,7 @@ export function linkHouse(floors, pitch, height) {
   }
   const front = frame(linkX, -5, PI)
   entrances(front)
+  yardEntrance(frame(linkX, 5))
   for (const face of [front, frame(linkX, 5, 0)]) {
     const { b } = face
     b(0, 0.039, height - 1.06, 26, 0.091, 0.239, 0x814632)
@@ -169,6 +273,17 @@ export function linkHouse(floors, pitch, height) {
       b(0, 0.012, 4.2 + j * pitch, 2.1, 0.04, 0.027, 0x97866c)
     }
     for (const s of [-1, 1]) {
+      if (face !== front) {
+        for (let row = 0; row < floors; row++) {
+          const z = 5.56 + row * pitch
+          for (const x of row === 0 ? [1.56, 5.25, 8.04, 11.38] : [1.56, 11.38]) {
+            gaps.push([s * x, z, 1.14, 1.5])
+            glazing(face, s * x, z, 1.14, 2, white, row, -0.22, 1.5)
+          }
+          if (row) pairedLoggias(face, s, row, z)
+        }
+        continue
+      }
       stairGlazing(face, s * 1.61, stairTop)
       gaps.push([s * 1.61, (stairTop + clearance) / 2, 1.08, stairTop - clearance])
       for (let row = 0; row < floors; row++) {
@@ -182,6 +297,11 @@ export function linkHouse(floors, pitch, height) {
           glazing(face, 5.26 * s, z, 1.97, 3, white, row, -0.22, 1.55)
         } else balcony(face, s, row, z)
       }
+    }
+    if (face !== front) {
+      compressor(face, 1.26, 5.56 + 4 * pitch - 0.98, 0)
+      face.line(1.26, 0.08, 5.56 + 4 * pitch - 0.98, 3.3, 0.08, 5.56 + 4 * pitch - 0.37, 0.036, iron)
+      for (let j = 1; j < floors; j++) b(0, 0.026, 4.2 + j * pitch, 4.4, 0.039, 0.037, 0xb19c79)
     }
     panelWall(face, -13, 13, clearance, height, 0, 0.3, panel, gaps)
     for (let i = -8; i <= 8; i++) {

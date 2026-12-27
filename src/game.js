@@ -1,3 +1,5 @@
+import { storeElevation51 } from './boulevard51.js'
+import { fenceRuns } from './officeFence.js'
 import { createAnimals } from './animals.js'
 import { entry51Elevation } from './house51.js'
 import * as T from 'three'
@@ -42,7 +44,13 @@ let x = -22.2,
   lastStep = 0
 // Ссылки на вид с улицы сохраняют обычный старт для главной страницы.
 const viewpoints = new Map([
+  ['#boulevard51', [-35, 61.75, 0, 0.39]],
+  ['#stores51', [-19, 55, 0.52, 0.163]],
   ['#51', [45.16, 14.19, 2.29, 0.32]],
+  ['#garages', [22, 30, 0.38, 0.04]],
+  ['#cars', [18.65, 7.28, 0.84, -0.175]],
+  ['#yard531', [78.8, 25, -1.57, 0.51]],
+  ['#entry531', [68.3, 8.54, -0.46, 0.08]],
   ['#garden51', [11.62, 26.67, 2.29, -0.107]],
   ['#51-yard', [31, 34.4, 2.95, 0.408]],
   ['#53', [-35, -5.7, 0, 0.395]],
@@ -201,6 +209,14 @@ function drawMap() {
       p.fillText('Военкомат', 55, 44.5)
     }
   }
+  p.strokeStyle = '#315e45'
+  p.lineWidth = 0.68
+  p.beginPath()
+  for (const [x, y, u, v] of fenceRuns) {
+    p.moveTo(x, y)
+    p.lineTo(u, v)
+  }
+  p.stroke()
   p.fillStyle = '#566056'
   p.font = '3.3px Arial'
   p.fillText('Железнодорожный пер.', 40, -28)
@@ -274,6 +290,12 @@ function showMap() {
     ['Вид вдоль дома 53', '#drive'],
     ['Вид из окна дома 53', '#window'],
     ['У карусели', '#playground'],
+    ['Дом 51 с бульвара', '#boulevard51'],
+    ['Магазины дома 51', '#stores51'],
+    ['Гаражи со стороны дома 51', '#garages'],
+    ['Автомобили у площадки', '#cars'],
+    ['Лоджии 53/1 со двора', '#yard531'],
+    ['Подъезд 53/1 со двора', '#entry531'],
     ['Клумбы у дома 51', '#garden51'],
     ['Кошка и голуби', '#animals'],
     ['У постройки возле 53/1', '#annex'],
@@ -452,6 +474,7 @@ function frame(now) {
   const h = intro ? (camera.aspect < 1 ? 0.18 : 0.32) : pitch
   let stepHeight = Math.max(
     entry51Elevation(x, y),
+    storeElevation51(x, y),
     linkElevation(x, y),
     courtyardElevation(x, y),
     shopElevation(x, y),

@@ -1,8 +1,8 @@
 import { PI, box, frame, footprints, wall, stone, pane, shadow, cyl, blob } from './world.js'
 import { compressor } from './frontage.js'
 
-const blue = 0xb6d5e6,
-  base = 0x5c8799,
+const ochre = 0xe2c381,
+  base = 0x843d39,
   ivory = 0xeee7d9,
   cap = 0x633f3d
 const roof = 7.53,
@@ -15,7 +15,7 @@ function wing(x1, y1, x2, y2, id = '') {
     w = x2 - x1,
     d = y2 - y1
   footprints.push([x1, y1, w, d, id])
-  box(x, y, roof / 2, w, d, roof, blue, 0, true, wall)
+  box(x, y, roof / 2, w, d, roof, ochre, 0, true, wall)
   box(x, y, 0.67, w + 0.06, d + 0.06, 1.34, base)
   box(x, y, roof + 0.036, w, d, 0.076, 0xa59888)
 }
@@ -43,7 +43,7 @@ function parapet(x1, y1, x2, y2) {
   const l = Math.hypot(x1 - x2, y1 - y2),
     a = Math.atan2(y2 - y1, x2 - x1)
   const { b } = frame((x1 + x2) / 2, (y1 + y2) / 2, a)
-  b(0, 0, roof + 0.234, l + 0.085, 0.18, 0.46, blue)
+  b(0, 0, roof + 0.234, l + 0.085, 0.18, 0.46, ochre)
   b(0, 0, roof + 0.48, l + 0.15, 0.23, 0.054, cap)
 }
 

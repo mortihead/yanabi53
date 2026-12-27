@@ -1,3 +1,4 @@
+import { boulevard51, stores51 } from './boulevard51.js'
 import * as T from 'three'
 import { PI, cyl, instance, block, box, frame, footprints, shadow, wall } from './world.js'
 import { panelWall } from './openings.js'
@@ -8,8 +9,8 @@ const length = 70.5,
 const base = 3.9,
   pitch = 2.89,
   roof = base + 8 * pitch + 0.82
-const concrete = 0xaaa9a8,
-  seam = 0x918d86,
+const concrete = 0xb3a38f,
+  seam = 0x958877,
   trim = 0xe9ebea,
   steel = 0x555653
 const centers = [-1.5, -0.5, 0.5, 1.5].map((i) => i * section)
@@ -186,37 +187,31 @@ function grille({ b, line }, u) {
 function longSide(face, yard) {
   const { b, line } = face,
     openings = []
-  centers.forEach((center, i) => {
-    if (yard) entrance(face, center, i)
-    for (const side of [-1, 1]) {
-      const near = center + side * 2.68,
-        far = center + side * 5.04
-      const u = center + side * (section / 2 - 1.54)
-      if (yard) {
-        for (const x of [near, far]) {
+  if (!yard) boulevard51(face, openings, centers, section, base, pitch)
+  else
+    centers.forEach((center, i) => {
+      entrance(face, center, i)
+      for (const side of [-1, 1]) {
+        const near = center + side * 2.68,
+          far = center + side * 5.04
+        const u = center + side * (section / 2 - 1.54)
+        // Между четвёртым подъездом и северным торцом внизу одно окно.
+        const corner = i === centers.length - 1 && side === 1
+        for (const x of corner ? [near] : [near, far]) {
           insert(face, openings, x, 2.11, 1.25, 1.47, 2, i + 1)
           if (x === far || i % 2) grille(face, x)
         }
-      }
-      for (let row = 0; row < 8; row++) {
-        const z = base + row * pitch + 1.58
-        insert(face, openings, near, z, 1.25, 1.47, 2, row + i + 1 + side)
-        insert(face, openings, far, z, 1.25, 1.47, 2, 2 * row + i + 3)
-        if (yard) {
+        for (let row = 0; row < 8; row++) {
+          const z = base + row * pitch + 1.58
+          insert(face, openings, near, z, 1.25, 1.47, 2, row + i + 1 + side)
+          insert(face, openings, far, z, 1.25, 1.47, 2, 2 * row + i + 3)
           balcony(face, openings, u, side, row, i)
           if (side === 1) insert(face, openings, center, z - 0.95, 2.48, 0.81, 3, i + row + 2)
-        } else {
-          insert(face, openings, u, z + 0.16, 2.92, 1.76, 4, row + i)
-          b(u, 0.015, z - 1.16, 2.93, 0.045, 0.85, 0xd0d0cc)
         }
+        for (const dx of [1.71, 3.88, 5.75]) b(center + side * dx, 0.012, roof / 2, 0.031, 0.023, roof, seam)
       }
-      for (const dx of [1.71, 3.88, 5.75]) b(center + side * dx, 0.012, roof / 2, 0.031, 0.023, roof, seam)
-    }
-    if (!yard)
-      for (let row = 0; row < 8; row++)
-        insert(face, openings, center, base + row * pitch + 1.58, 1.26, 1.47, 2, i + row)
-    if (i > 0) b(center - section / 2, 0.014, roof / 2, 0.05, 0.024, roof, seam)
-  })
+      if (i > 0) b(center - section / 2, 0.014, roof / 2, 0.05, 0.024, roof, seam)
+    })
   panels(face, length, openings)
   // Рельефный пояс под карнизом.
   for (let i = 0; i < 76; i++) {
@@ -265,6 +260,7 @@ export function house51() {
   const yard = frame(7, 61.75, -PI / 2)
   longSide(yard, true)
   longSide(frame(-9, 61.75, PI / 2), false)
+  stores51()
   endWall(frame(-1, 26.5, PI))
   endWall(frame(-1, 97))
   const { b, line } = yard

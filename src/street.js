@@ -1,3 +1,5 @@
+import { parkedCar } from './parking.js'
+import { officeFence } from './officeFence.js'
 import { drive } from './yard.js'
 import {
   PI,
@@ -57,7 +59,8 @@ function streets() {
   path(12, 23, 21.76, 29.12, 4.4)
   path(21.3, 27.86, 21.3, 35.05, 4.4)
   path(19.1, 34.87, 68, 34.87, 4.4)
-  path(35, 34, 35, 102, 3.8)
+  path(39.66, 34, 39.66, 66, 2.45)
+  path(35.66, 66, 35.66, 102, 1.98)
   path(-21, -37, -21, 122, 3.22, true)
   path(-57, -20.82, -16, -20.82, 2.4, true)
   path(-18, -21.76, 33.6, -21.76, 3.3, true)
@@ -72,7 +75,8 @@ function streets() {
   path(-22, 27, -10, 27, 2, true)
   path(8.43, 4, 8.43, 26.5, 1.9, true)
   path(8.43, 97, 8.43, 100, 1.9, true)
-  path(73, 25, 73, 102, 1.8, true)
+  path(73, 25, 73, 80, 1.8, true)
+  path(73, 80, 73, 102, 1.8, true)
   path(82, 5, 82, 103, 2, true)
   path(84, 45, 151, 45, 2, true)
   path(115, 45, 115, 61, 1.8, true)
@@ -143,47 +147,12 @@ function stop() {
   b(0, 1.31, 2.61, 4, 0.08, 0.56, blue)
   sign(0, 1.36, 2.61, 3.9, 0.45, 'Бульвар Тухвата Янаби', 'white')
   bench(-23, 35, PI / 2)
+  for (const y of [39, 59, 76, 89]) bench(-16.94, y, -PI / 2)
 }
-const tire = new T.CylinderGeometry(0.5, 0.5, 1, 16),
-  rubber = new T.MeshLambertMaterial()
 function car(x, y, a, paint) {
-  const { at, b } = frame(x, y, a)
   const c = paint ?? pick([0x90352c, 0x344c61, 0xafafaa, 0xe6e1d4, 0x39413b, 0x657785, 0x282e3a])
-  block(x, y, 4.4, 1.91, a)
-  b(0, 0, 0.62, 4.41, 1.83, 0.66, c)
-  b(0.42, 0, 0.978, 3.55, 1.79, 0.11, c)
-  b(-0.205, 0, 1.213, 2.08, 1.622, 0.572, 0x324557)
-  b(-0.24, 0, 1.56, 1.95, 1.69, 0.105, c)
-  for (let s of [-1, 1]) {
-    box(...at(-0.23 + s * 1.226, 0), 1.244, 0.795, 1.62, 0.082, 0x44576a, a, false, undefined, 0, -s * 0.83)
-    b(-0.24, s * 0.837, 1.27, 0.09, 0.063, 0.55, c)
-    b(0.82, s * 0.94, 1.13, 0.221, 0.28, 0.136, c)
-    b(0, s * 0.924, 0.72, 4, 0.03, 0.044, iron)
-    b(s * 2.186, 0, 0.49, 0.13, 1.78, 0.14, iron)
-    b(s * 2.224, 0, 0.632, 0.025, 0.52, 0.123, white)
-    b(s * 2.214, 0, 0.801, 0.018, 0.745, 0.127, iron)
-    b(s * 2.226, 0, 0.8, 0.013, 0.081, 0.087, white)
-    for (let t = -2; t <= 2; t++) b(s * 2.24, t * 0.079, 0.632, 0.013, 0.048, 0.077, iron)
-    for (let j of [-1, 1]) {
-      instance(tire, rubber, 0x202126, ...at(j * 1.39, s * 0.83), 0.36, 0.71, 0.71, 0.274, a, PI / 2)
-      instance(tire, rubber, 0x969da0, ...at(j * 1.39, s * 0.97), 0.36, 0.399, 0.399, 0.045, a, PI / 2)
-      b(s * 2.21, j * 0.605, 0.789, 0.04, 0.438, 0.206, s === 1 ? 0xffebbc : 0xc9332a)
-      box(
-        ...at(-0.23 + s * 1.226, j * 0.816),
-        1.244,
-        0.816,
-        0.06,
-        0.085,
-        c,
-        a,
-        false,
-        undefined,
-        0,
-        -s * 0.83,
-      )
-    }
-  }
-  shadow(x, y, 6.6, 3.2, a)
+  const types = ['vaz2108', 'kalina', 'focus', 'vaz2110', 'rio', 'accent', 'creta', 'niva']
+  parkedCar(x, y, c, types[Math.abs(Math.round(x * 11 + y * 3)) % types.length], a)
 }
 function bench(x, y, a = 0) {
   const { b } = frame(x, y, a)
@@ -279,12 +248,7 @@ function yardSlide(x, y, a) {
 }
 function play() {
   yardSlide(35.7, 22.64, 1.3)
-  rail(24.55, 27.92, 42.66, 27.92, 1.61)
-  rail(24.55, 27.92, 24.55, 32.13, 1.61)
-  rail(45.65, 28.64, 59.55, 28.64, 1.61)
-  rail(59.55, 14.55, 59.55, 28.64, 1.61)
-  rail(59.55, 14.55, 61.2, 14.55, 1.61)
-  rail(70.8, 24.8, 75.42, 24.8, 1.61)
+  officeFence(rail)
   const red = 0xbc4839,
     yellow = 0xfcc047
   for (let s of [-1, 1]) {

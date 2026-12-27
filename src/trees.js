@@ -96,7 +96,14 @@ export function trees() {
   for (let j = 0; j < 72; j++) {
     const x = pick([-18.26, -18.68, 20, 28, 69, 87, 92]),
       y = x < 0 ? pick([-14, 6, 26, 52, 71]) + rand() * 3 : 36 + rand() * 57
-    crown(x, x > 80 && Math.abs(y - 45) < 2 ? y + 5 : y, 0.51, 0.51 + rand() * 0.34, pick(shades), j < 26)
+    crown(
+      x,
+      (x > 80 && Math.abs(y - 45) < 2) || (x === 28 && y < 38) ? y + 5 : y,
+      0.51,
+      0.51 + rand() * 0.34,
+      pick(shades),
+      j < 26,
+    )
   }
   for (let i = 0; i < 1700; i++) {
     const x = pick([-18.4, -17.8, -22.95, 19, 30, 69]),
@@ -319,8 +326,8 @@ function yardTrees() {
   ])
     springTree(x, y, h, birch, tips)
   spruce(31.99, 3.86, 4.96)
-  spruce(51.7, 30.77, 10.84)
-  spruce(39.08, 33.15, 8.9)
+  spruce(57.9, 30.77, 10.84)
+  spruce(42.08, 33.15, 8.9)
   for (const [x1, x2] of [
     [21.85, 29.03],
     [31.81, 38.17],
@@ -347,5 +354,17 @@ function yardTrees() {
         )
     }
   }
+  for (const [x, y, h] of [
+    [32.6, 30, 9.3],
+    [33.5, 31.9, 10],
+    [32.7, 38.2, 9],
+    [33, 41.4, 10.6],
+    [32.9, 45.8, 9.4],
+    [32.4, 51, 10.6],
+    [33, 56.5, 9.5],
+    [32.5, 60.9, 8.9],
+    [27.5, 40.4, 8.8],
+  ])
+    springTree(x, y, h, false, tips)
   garden51((x, y, h) => springTree(x, y, h, false, tips, true))
 }

@@ -233,38 +233,6 @@ function shops() {
   sign(19.15, 0.16, 2.97, 1.49, 1.45, '53', '#164991', '#f9f6e8', 0.93)
   b(19.15, 0.18, 2.24, 1.45, 0.04, 0.1, 0x154684)
   railwayShops()
-  const west = frame(-9, 26.5, PI / 2)
-  for (let i = 0; i < 7; i++) {
-    const u = 5 + i * 10
-    west.b(u, 0.75, 1.94, 9.95, 1.52, 3.9, 0xdfd7bd, true)
-    west.b(
-      u,
-      1.64,
-      3.41,
-      9.96,
-      0.28,
-      0.84,
-      [0x1f498a, 0x9a4332, 0x248da2, 0x5d7659, 0xa15b4e, 0x675583, 0x367669][i],
-    )
-    west.sign(
-      u,
-      1.8,
-      3.43,
-      8,
-      0.78,
-      [
-        'АПТЕКА ПЛЮС',
-        'ЧЕСТНЫЙ КУПЕЦ',
-        'ОПТИК-ЭКСПРЕСС',
-        'ЦВЕТЫ',
-        'СТОМАТОЛОГИЯ',
-        'ПАРИКМАХЕРСКАЯ',
-        'ПРОДУКТЫ',
-      ][i],
-      'white',
-    )
-    for (let j = -1; j <= 1; j++) windowBay(frame(-10.54, 26.5 + u, PI / 2), j * 3, 1.67, 2.65, false, false)
-  }
 }
 export function houses() {
   function yardFront(left, right, y, entries) {
