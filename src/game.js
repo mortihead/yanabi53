@@ -1,3 +1,4 @@
+import { createAnimals } from './animals.js'
 import { entry51Elevation } from './house51.js'
 import * as T from 'three'
 import { scene, camera, PI, finish, lighting, footprints, barriers, roads } from './world.js'
@@ -28,6 +29,7 @@ let playing = false,
   evening = false,
   sound = false,
   renderer,
+  animals,
   updateLight,
   setTime,
   dirty = true
@@ -48,6 +50,8 @@ const viewpoints = new Map([
   ['#shops-corner', [74, -26.5, 2.55, 0.12]],
   ['#railway', [-26, -36.5, 0.35, 0.387]],
   ['#53-1', [79, -33, PI / 2, 0.39]],
+  ['#animals', [16.53, 7.87, -0.25, -0.39]],
+  ['#cat', [38.24, 14.68, 0.54, -0.54]],
   ['#annex', [76.25, 8.52, 2.29, 0.06]],
   ['#drive', [14.18, 10.89, -0.094, 0.072]],
   ['#playground', [38.68, 26.1, -1.803, 0.185]],
@@ -101,6 +105,7 @@ function init() {
   street()
   trees()
   finish()
+  animals = createAnimals(scene)
   setTime = lighting()
   updateLight = setTime(false)
   resize()
@@ -268,6 +273,7 @@ function showMap() {
     ['Вид вдоль дома 53', '#drive'],
     ['Вид из окна дома 53', '#window'],
     ['У карусели', '#playground'],
+    ['Кошка и голуби', '#animals'],
     ['У постройки возле 53/1', '#annex'],
   ]) {
     const button = document.createElement('button')
@@ -429,7 +435,10 @@ function frame(now) {
   const dt = Math.min(0.045, (now - last) / 1000)
   last = now
   elapsed += dt
-  if (playing && !atlas.open) update(dt)
+  if (playing && !atlas.open) {
+    update(dt)
+    animals.update(dt, windowView ? Infinity : x, y)
+  }
   if ((atlas.open || (!playing && started)) && !dirty) {
     requestAnimationFrame(frame)
     return

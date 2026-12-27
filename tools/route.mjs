@@ -66,11 +66,32 @@ const result = await build({
      throw Error('Неверные проёмы дома 51 на этаже '+(floor+1))
  }
  if(facadeX(9,32.91,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of ['#drive','#playground','#stairs','#51','#annex']){
+ for(const hash of ['#drive','#playground','#stairs','#51','#annex','#animals','#cat']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
  }
+ x=66;y=14.05;move(0,.15)
+ if(y>14.12)throw Error('Игрок прошёл сквозь стену постройки у 53/1')
+ animals=createAnimals(new T.Scene())
+ const {birds,cats}=animals
+ const starts=cats.map(cat=>cat.body.position.clone())
+ const homes=birds.map(bird=>bird.body.position.clone())
+ const first=homes[0]
+ for(let i=0;i<10;i++)animals.update(.04,-20,21)
+ if(first.distanceTo(birds[0].body.position)<.07)throw Error('Голубь не ходит')
+ for(let i=0;i<15;i++)animals.update(.04,first.x,first.z)
+ if(birds[0].body.position.y<1)throw Error('Голубь не взлетел при приближении')
+ const landed=new Set()
+ for(let i=0;i<500;i++){
+   animals.update(.04,-20,21)
+   birds.forEach(({body},j)=>{
+     const p=body.position
+     if(p.y<.1 && p.distanceTo(homes[j])>5)landed.add(j)
+   })
+ }
+ if(landed.size!==birds.length)throw Error('Не все голуби долетели до проезда')
+ if(cats.length!==2 || cats.some((cat,i)=>cat.body.position.distanceTo(starts[i])<1))throw Error('Кошки не гуляют по двору')
  x=-22.2;y=21
  // Проверяем ступени, дорожку вдоль парковки и подход к карусели.
  const porches=[19,29.78,41.4,57.8].flatMap(u=>[[u,8.35],[u,2.08],[u,8.35]])
@@ -113,7 +134,7 @@ try {
   assert.equal(check?.count, 5)
   assert.ok(check.stopped < 84 && check.stopped > 83, 'Игрок прошёл сквозь ограду')
   console.log(
-    'Проверены проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через пять точек, крыльца дома 53, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
+    'Проверены прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через пять точек, крыльца дома 53, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
     check.barriers,
   )
 } finally {

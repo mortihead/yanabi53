@@ -129,7 +129,7 @@ function placeSign(x, y, z, a, w, h, material) {
   mesh.receiveShadow = true
   scene.add(mesh)
 }
-const ao = new T.MeshBasicMaterial({
+export const ao = new T.MeshBasicMaterial({
   transparent: true,
   opacity: 0.46,
   depthWrite: false,

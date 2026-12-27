@@ -1,17 +1,4 @@
-import {
-  PI,
-  box,
-  frame,
-  beam,
-  cyl,
-  shadow,
-  block,
-  blob,
-  surface,
-  footprints,
-  rand,
-  setSeed,
-} from './world.js'
+import { PI, box, frame, beam, cyl, shadow, block, surface, footprints, rand, setSeed } from './world.js'
 import { annex } from './annex.js'
 import { parking } from './parking.js'
 
@@ -54,20 +41,6 @@ function bins(x, y, a) {
     }
     shadow(...at(i, 0), 1.69, 1.3, a, 0.096)
   }
-}
-
-function pigeon(x, y, a) {
-  const { at, line } = frame(x, y, a)
-  blob(x, y, 0.155, 0.252, 0.146, 0.156, 0x586371, true)
-  blob(...at(0.104, 0), 0.223, 0.116, 0.115, 0.137, 0x354854, true)
-  blob(...at(0.127, 0), 0.287, 0.088, 0.084, 0.085, 0x394251, true)
-  line(0.141, 0, 0.282, 0.206, 0, 0.27, 0.021, 0x453e30)
-  line(-0.061, 0, 0.169, -0.212, 0, 0.197, 0.056, 0x343542)
-  for (const s of [-1, 1]) {
-    line(-0.119, s * 0.049, 0.183, 0.034, s * 0.064, 0.14, 0.057, 0x424652)
-    line(0, s * 0.029, 0.122, 0.01, s * 0.029, 0.041, 0.013, 0x8e5040)
-  }
-  shadow(x, y, 0.49, 0.28, a, 0.049)
 }
 
 function roundabout(x, y) {
@@ -198,14 +171,6 @@ export function drive(path) {
   parking()
   bins(20.65, 4.99, 0.12)
   bins(43.11, 4.93, -0.05)
-  for (const [x, y] of [
-    [20.52, 5.73],
-    [19.73, 6.08],
-    [20.33, 5.94],
-    [23.36, 6.12],
-    [33.5, 7.45],
-  ])
-    pigeon(x, y, rand() * 6.28)
   concretePole(19.95, 14.92)
   // Тонкие рамы у пешеходной дорожки.
   for (const [x, y, c] of [
