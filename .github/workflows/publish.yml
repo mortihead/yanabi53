@@ -1,0 +1,63 @@
+name: Проверка и публикация
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yanabi53-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Сборка и проверка игры в Chrome
+        run: |
+          npm ci
+          npm run build
+          npm test
+      - name: Автономная версия
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yanabi53
+          path: Yanabi53.html
+          retention-days: 14
+      - name: Публикация на сервере
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: bash
+        env:
+          PUBLISH_KEY: ${{ secrets.YANABI_PUBLISH_KEY }}
+          KNOWN_HOST: ${{ secrets.YANABI_KNOWN_HOST }}
+        run: |
+          umask 077
+          dir=$(mktemp -d)
+          trap 'unlink "$dir/key"; unlink "$dir/known_hosts"; rmdir "$dir"' EXIT
+          printf '%s\n' "$PUBLISH_KEY" > "$dir/key"
+          printf '%s\n' "$KNOWN_HOST" > "$dir/known_hosts"
+          unset PUBLISH_KEY KNOWN_HOST
+          tar -cf - -C dist game.css game.js three-license.txt index.html |
+            ssh -T -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=yes \
+              -o UserKnownHostsFile="$dir/known_hosts" -o IdentitiesOnly=yes -i "$dir/key" \
+              yanabi53@chizra.duckdns.org publish
+      - name: Сверка файлов и проверка опубликованной игры
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          url=https://chizra.duckdns.org/yanabi53/
+          for file in game.css game.js three-license.txt index.html; do
+            curl --fail --silent --show-error --retry 3 "$url$file" | cmp - "dist/$file"
+          done
+          node tools/test.mjs "$url"
