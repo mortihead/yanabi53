@@ -1,3 +1,4 @@
+import { district } from './district.js'
 import { parkedCar } from './parking.js'
 import { officeFence } from './officeFence.js'
 import { drive } from './yard.js'
@@ -38,7 +39,7 @@ function path(x, y, u, v, w, paved = false, curbs = false, material = paved ? st
       frame((x + u) / 2, (y + v) / 2, a).b(0, w * 0.5 * s, 0.056, l, 0.17, 0.148, 0xcac1ae)
 }
 function streets() {
-  box(0, 0, -0.17, 580, 570, 0.34, 0xffffff, 0, false, grass)
+  box(100, 50, -0.17, 800, 700, 0.34, 0xffffff, 0, false, grass)
   path(-33, -140, -33, 185, 13, false, true)
   path(-166, -28, 250, -28, 8, false, true)
   path(-19, 21, 13, 21, 6, false, true)
@@ -50,6 +51,7 @@ function streets() {
   path(78, 11.5, 78, 25, 5)
   path(78, 25, 78, 111, 5, false, true)
   path(66, -17.5, 92, -17.5, 13)
+  for (const x of [156, 173]) path(x, -28, x, 9, 3.85)
   path(70, -10, 88, -10, 9)
   for (const s of [-1, 1]) {
     const x = linkX + s * passageOffset
@@ -382,4 +384,5 @@ export function street() {
     }
   }
   drive(path)
+  district({ path, rail, lamp, bench, yardSlide })
 }

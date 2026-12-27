@@ -244,7 +244,7 @@ dialog {
   border: none;
   border-radius: 26px;
   padding: 22px;
-  width: min(94vw, 560px);
+  width: min(94vw, 820px);
   max-height: 94dvh;
   overflow-y: auto;
   touch-action: pan-y;
@@ -274,7 +274,7 @@ h2 {
 #plan {
   display: block;
   margin: auto;
-  width: min(100%, 60vh);
+  width: min(100%, 78vh);
   border-radius: 16px;
   cursor: pointer;
 }

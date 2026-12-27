@@ -1,3 +1,5 @@
+import { districtViews, residences } from './district.js'
+import { schoolElevation, schoolFence } from './school.js'
 import { storeElevation51 } from './boulevard51.js'
 import { fenceRuns } from './officeFence.js'
 import { createAnimals } from './animals.js'
@@ -44,6 +46,15 @@ let x = -22.2,
   lastStep = 0
 // Ссылки на вид с улицы сохраняют обычный старт для главной страницы.
 const viewpoints = new Map([
+  ...districtViews,
+  ['#20', [253, 17, -0.37, 0.37]],
+  ['#20-1', [199, 14, -0.94, 0.39]],
+  ['#20-2', [164, 17, -1.57, 0.48]],
+  ['#22А', [261, 68, -0.46, 0.19]],
+  ['#262', [115, 48, 1.57, 0.15]],
+  ['#school', [96, 188, 0, 0.18]],
+  ['#field', [114, 121, 0, 0.026]],
+  ['#264', [182, 76, -1.23, 0.206]],
   ['#boulevard51', [-35, 61.75, 0, 0.39]],
   ['#stores51', [-19, 55, 0.52, 0.163]],
   ['#51', [45.16, 14.19, 2.29, 0.32]],
@@ -178,12 +189,15 @@ function visit() {
     )
   })
 }
+const mapScale = 2.67,
+  mapLeft = 144,
+  mapTop = 119
 function drawMap() {
   const p = plan.getContext('2d')
   p.setTransform(1, 0, 0, 1, 0, 0)
   p.fillStyle = '#cedbb8'
   p.fillRect(0, 0, 1000, 800)
-  p.setTransform(5, 0, 0, 5, 220, 220)
+  p.setTransform(mapScale, 0, 0, mapScale, mapLeft, mapTop)
   for (const [u, v, i, j, w, s] of roads) {
     p.strokeStyle = s ? '#f4ecdb' : '#fffdf5'
     p.lineWidth = w
@@ -201,40 +215,68 @@ function drawMap() {
       p.fillStyle = '#fffdf5'
       for (const s of [-1, 1]) p.fillRect(linkX + s * passageOffset - 1.63, v, 3.26, d)
     }
+  }
+  p.fillStyle = '#935b38'
+  for (const [, x, y, n, a] of residences) {
+    for (let j = 0; j < n; j++) {
+      const u = (j + 0.5 - n / 2) * 17.625
+      p.beginPath()
+      p.arc(x + u * Math.cos(a) - 7 * Math.sin(a), y + u * Math.sin(a) + 7 * Math.cos(a), 1.03, 0, 2 * PI)
+      p.fill()
+    }
+  }
+  for (const [u, v, w, d, id] of footprints) {
+    if (!id) continue
     p.fillStyle = '#24342c'
-    p.font = 'bold 3.2px Arial'
-    if (id && (w > 16 || id === '51')) p.fillText(id, u + w / 2, v + d / 2)
+    p.font = 'bold 7px Arial'
+    const textWidth = Math.min(p.measureText(id).width, id === 'Лицей № 68' ? 43 : Math.max(w - 1, 16))
+    const cx = u + w / 2,
+      cy = v + d / 2
+    p.fillStyle = '#faf8eb'
+    p.beginPath()
+    p.roundRect(cx - textWidth / 2 - 1.6, cy - 4.4, textWidth + 3.2, 8.8, 1.8)
+    p.fill()
+    p.fillStyle = '#24342c'
+    p.fillText(id, cx, cy + 0.24, textWidth)
     if (id === '51/1') {
-      p.font = '2.9px Arial'
+      p.font = '4px Arial'
       p.fillText('Военкомат', 55, 44.5)
     }
   }
   p.strokeStyle = '#315e45'
   p.lineWidth = 0.68
   p.beginPath()
-  for (const [x, y, u, v] of fenceRuns) {
+  for (const [x, y, u, v] of [...fenceRuns, ...schoolFence]) {
     p.moveTo(x, y)
     p.lineTo(u, v)
   }
   p.stroke()
   p.fillStyle = '#566056'
-  p.font = '3.3px Arial'
+  p.font = '5px Arial'
   p.fillText('Железнодорожный пер.', 40, -28)
+  p.save()
+  p.translate(300, 106)
+  p.rotate(-PI / 2)
+  p.fillText('Улица Ферина', 0, 0)
+  p.restore()
   p.save()
   p.translate(-33, 38)
   p.rotate(-PI / 2)
   p.fillText('Бульвар Тухвата Янаби', 0, 0)
   p.restore()
+  p.fillStyle = '#849f69'
+  p.fillRect(126, 111, 46, 18)
+  p.fillRect(151, 139.5, 20, 27)
   points.forEach(([, u, v], i) => {
     p.fillStyle = visited.has(i) ? '#246553' : '#ffda60'
     p.strokeStyle = '#fff'
     p.lineWidth = 0.6
     p.beginPath()
-    p.arc(u, v, 4.35, 0, PI * 2)
+    p.arc(u, v, 5.12, 0, PI * 2)
     p.fill()
     p.stroke()
     p.fillStyle = visited.has(i) ? '#fff' : '#102724'
-    p.font = 'bold 4.5px Arial'
+    p.font = 'bold 6px Arial'
     p.fillText(i + 1, u, v + 0.23)
   })
   p.translate(x, y)
@@ -263,11 +305,16 @@ function jump(i) {
 }
 plan.onclick = (e) => {
   const r = plan.getBoundingClientRect()
-  const u = (((e.clientX - r.left) * 1000) / r.width - 220) / 5,
-    v = (((e.clientY - r.top) * 800) / r.height - 220) / 5
-  const i = points.findIndex(([, a, b]) => Math.hypot(a - u, b - v) < 5.2)
+  const u = (((e.clientX - r.left) * 1000) / r.width - mapLeft) / mapScale,
+    v = (((e.clientY - r.top) * 800) / r.height - mapTop) / mapScale
+  const i = points.findIndex(([, a, b]) => Math.hypot(a - u, b - v) < 5.6)
   if (i >= 0) jump(i)
   else if (u >= -9 && u <= 7 && v >= 26.5 && v <= 97) openView('#51')
+  else {
+    const lot = footprints.find(([x, y, w, d]) => u >= x && u <= x + w && v >= y && v <= y + d)
+    if (u >= 81 && u <= 181 && v >= 107 && v <= 223) openView(v < 138 ? '#field' : '#school')
+    else if (lot?.[4]) openView('#' + lot[4].replace('/', '-'))
+  }
 }
 function showMap() {
   if (atlas.open) {
@@ -287,6 +334,12 @@ function showMap() {
     $('#places').append(btn)
   })
   for (const [label, hash] of [
+    ['Лицей № 68', '#school'],
+    ['Спортивная площадка лицея', '#field'],
+    ['Двор дома 49', '#49'],
+    ['Двор дома 24', '#24'],
+    ['Дом 22', '#22'],
+    ['Детский сад № 264', '#264'],
     ['Вид вдоль дома 53', '#drive'],
     ['Вид из окна дома 53', '#window'],
     ['У карусели', '#playground'],
@@ -421,8 +474,8 @@ function move(dx, dy) {
       x -= dist * s
     }
   }
-  x = T.MathUtils.clamp(x, -42, 153)
-  y = T.MathUtils.clamp(y, -38, 109)
+  x = T.MathUtils.clamp(x, -42, 307)
+  y = T.MathUtils.clamp(y, -38, 249)
 }
 function update(dt) {
   const key = (k) => Number(keys.has(k))
@@ -475,6 +528,7 @@ function frame(now) {
   let stepHeight = Math.max(
     entry51Elevation(x, y),
     storeElevation51(x, y),
+    schoolElevation(x, y),
     linkElevation(x, y),
     courtyardElevation(x, y),
     shopElevation(x, y),

@@ -79,7 +79,7 @@ function balcony(face, openings, u, side, row, index) {
   }
 }
 
-function entrance({ b, sign, at }, u, index) {
+export function entrance({ b, sign, at, angle }, u, index) {
   const green = 0x368142
   // Дверь на уровне тротуара, под козырьком только открытая площадка.
   b(u, 0.044, 1.31, 1.94, 0.09, 2.52, green)
@@ -93,7 +93,7 @@ function entrance({ b, sign, at }, u, index) {
   b(u, 0.92, 0.065, 2.91, 1.84, 0.13, 0x89847a)
   b(u - 1.11, 0.694, 1.255, 0.165, 1.39, 2.41, 0xc8b599, true)
   b(u - 1.11, 0.694, 0.172, 0.177, 1.41, 0.295, 0x847865)
-  const screen = frame(...at(u - 1.018, 0.85), -PI)
+  const screen = frame(...at(u - 1.018, 0.85), angle - PI / 2)
   screen.b(0, 0.01, 1.49, 0.57, 0.036, 0.83, 0x544d42)
   for (let i = 0; i < 3; i++) {
     screen.b(0, 0.038, 1.76 - i * 0.267, 0.51, 0.025, 0.248, [0xeee7d6, 0xc2cacc, 0xe2d5a5][i])

@@ -45,7 +45,7 @@ function crown(x, y, z, r, p, detail) {
       }
   }
 }
-function tree(x, y, h, detail = true) {
+export function tree(x, y, h, detail = true) {
   const p = pick(shades),
     birch = rand() < 0.49,
     c = birch ? 0xd4d0b9 : 0x564835,
@@ -145,7 +145,6 @@ export function trees() {
     [81, 82, 8],
   ])
     tree(x, y, h, false)
-  for (let i = 0; i < 16; i++) tree(10 + i * 8.6, 111 + rand() * 6, 9 + rand() * 5, false)
   for (let i = 0; i < 6; i++) tree(46.4 + i * 3.86, 31.32, 2.7 + rand(), false)
   yardTrees()
 }
@@ -283,7 +282,7 @@ function springTree(x, y, h, birch, tips, whitewash = false) {
   }
 }
 
-function spruce(x, y, h) {
+export function spruce(x, y, h) {
   block(x, y, 0.23, 0.23)
   limb(x, y, 0, x, y, h, 0.22, 0x625143)
   for (let i = 0; i < 11; i++) {

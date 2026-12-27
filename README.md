@@ -4,6 +4,15 @@
 
 Для игры без сети скачайте архив Yanabi53 из успешного запуска [GitHub Actions](https://github.com/mortihead/Yanabi53/actions), распакуйте и откройте Yanabi53.html в браузере с WebGL 2. Звук включается кнопкой с динамиком.
 
+## Новая часть квартала
+
+- [Лицей № 68](https://chizra.duckdns.org/yanabi53/#school) и [спортивная площадка](https://chizra.duckdns.org/yanabi53/#field)
+- [Дом 49](https://chizra.duckdns.org/yanabi53/#49), [49/1](https://chizra.duckdns.org/yanabi53/#49-1), [49/2](https://chizra.duckdns.org/yanabi53/#49-2), [49/3](https://chizra.duckdns.org/yanabi53/#49-3)
+- [Дом 24](https://chizra.duckdns.org/yanabi53/#24), [24/1](https://chizra.duckdns.org/yanabi53/#24-1), [24/2](https://chizra.duckdns.org/yanabi53/#24-2), [24/3](https://chizra.duckdns.org/yanabi53/#24-3)
+- [Дом 22](https://chizra.duckdns.org/yanabi53/#22) и [детский сад № 264](https://chizra.duckdns.org/yanabi53/#264)
+
+Нажатие на контур дома на карте открывает вид из двора. Точки у стен новых домов отмечают подъезды. В src/district.js заданы девять девятиэтажек и 32 подъезда. Для дома 24/2 принято два подъезда по аналогии с 49/2. В src/school.js собраны корпуса лицея и спортивные площадки. Размеры, ориентация входов и озеленение оценены по плану и фото. Дома у улицы Ферина и детсад № 264 показаны упрощённо.
+
 ## Виды для сверки с панорамами
 
 - [Дом 51 с бульвара](https://chizra.duckdns.org/yanabi53/#boulevard51)
@@ -69,7 +78,7 @@
 
 Для публикации используется содержимое dist. Не требуется серверное приложение, база данных или внешняя загрузка моделей.
 
-Снимки 26 ракурсов можно обновить командой `node tools/facade.mjs`.
+Снимки 38 ракурсов можно обновить командой `node tools/facade.mjs`.
 
 ## Автоматическая публикация
 

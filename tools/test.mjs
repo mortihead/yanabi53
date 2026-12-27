@@ -53,9 +53,19 @@ try {
   await page.keyboard.press('m')
   const plan = page.locator('#plan')
   const bounds = await plan.boundingBox()
-  await plan.click({ position: { x: bounds.width * 0.215, y: bounds.height * 0.66 } })
+  await plan.click({ position: { x: bounds.width * 0.141, y: bounds.height * 0.355 } })
   await page.waitForSelector('dialog[open]', { state: 'detached' })
   await shot(page, 'map51')
+  for (const [x, y, id] of [
+    [0.133, 0.692, '49'],
+    [0.83, 0.692, '24'],
+    [0.48, 0.78, '68'],
+  ]) {
+    await page.keyboard.press('m')
+    await plan.click({ position: { x: bounds.width * x, y: bounds.height * y } })
+    await page.waitForSelector('dialog[open]', { state: 'detached' })
+    await shot(page, 'map' + id)
+  }
   await page.keyboard.press('m')
   for (const label of ['Вид вдоль дома 53', 'У карусели']) {
     await page.getByText(label, { exact: true }).click()

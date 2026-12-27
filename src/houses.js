@@ -3,7 +3,7 @@ import { panelWall } from './openings.js'
 import { yardEntries, cornerFacade, yardDepth, yardFacade } from './yardFacade.js'
 import { courtyardOffice } from './courtyard.js'
 import { linkHouse } from './linkHouse.js'
-import { boulevardFacade, railwayFacade, railwayShops, easternShops } from './frontage.js'
+import { glazing, boulevardFacade, railwayFacade, railwayShops, easternShops } from './frontage.js'
 import { PI, box, beam, frame, pane, footprints, wall, rand, pick, shadow, setSeed } from './world.js'
 const cream = 0xe6d6b3,
   white = 0xf5f2e4,
@@ -305,19 +305,74 @@ export function houses() {
     [-81, -17, 23, 108, 9],
     [7, -76, 78, 17, 10],
     [111, -73, 65, 21, 9],
-    [-30, 133, 91, 16, 10],
-    [80, 124, 80, 18, 8],
-    [182, -18, 18, 104, 11],
+    [-30, 268, 91, 16, 10],
+    [80, 267, 80, 18, 8],
+    [324, -18, 18, 104, 11],
     [-75, -77, 43, 21, 13],
     [-90, 118, 20, 55, 9],
-    [43, 171, 120, 16, 9],
+    [176, 267, 120, 16, 9],
   ]) {
-    building(x, y, x + w, y + d, h, pick([0xbeb9af, 0xd1bea4, 0xd2cbb8]), [
-      'far',
-      'far',
-      y > 120 ? 'regular' : 'far',
-      'far',
-    ])
+    building(x, y, x + w, y + d, h, pick([0xbeb9af, 0xd1bea4, 0xd2cbb8]), ['far', 'far', 'far', 'far'])
   }
+  const surrounding = ['far', 'far', 'far', 'far']
+  // У вставки оставляем проезды к переулку.
+  box(164.5, 0, 16.1, 25, 10, 24, 0xd7cbb0)
+  for (const [x, w] of [
+    [153, 2],
+    [164.5, 13],
+    [176, 2],
+  ])
+    box(x, 0, 2.05, w, 10, 4.1, 0xc0ad8e, 0, true)
+  footprints.push([152, -5, 25, 10, '20/2'])
+  for (const s of [-1, 1]) {
+    const f = frame(164.5, s * 5, s > 0 ? 0 : PI)
+    for (let i = 0; i < 8; i++) {
+      for (const u of [-10.5, -8, -2, 2, 8, 10.5]) glazing(f, u, 5.7 + i * 2.9, 1.24, 2, white, i, 0.03, 1.51)
+      for (const u of [-5, 5]) {
+        glazing(f, u, 6 + i * 2.9, 3.37, 4, white, i, 0.41, 1.77)
+        f.b(u, 0.27, 4.58 + i * 2.9, 3.44, 0.55, 1.04, 0xc0b398)
+      }
+    }
+  }
+  building(177, -17, 257, 1, 9, 0xe2d6c1, surrounding, '20/1')
+  building(263, -15, 282, 38, 9, 0xcac1ab, surrounding, '20')
+  building(268, 52, 284, 79, 2, 0xd5b98d, surrounding, '22А')
+  building(194, 36, 207, 78, 2, 0xe1c48a, surrounding, '264')
+  building(178, 52, 194, 66, 2, 0xe0ca9e, surrounding)
+  for (const [x, y, a, l] of [
+    [186, 66, 0, 16],
+    [200.5, 78, 0, 13],
+    [207, 57, -PI / 2, 42],
+    [194, 44, PI / 2, 16],
+    [178, 59, PI / 2, 14],
+    [186, 52, PI, 16],
+    [194, 72, PI / 2, 12],
+    [200.5, 36, PI, 13],
+    [217, 1, 0, 80],
+    [217, -17, PI, 80],
+    [263, 11, PI / 2, 52],
+    [282, 11, -PI / 2, 52],
+    [268, 65, PI / 2, 26],
+  ]) {
+    const f = frame(x, y, a)
+    for (let j = -Math.floor((l - 3) / 8); j <= Math.floor((l - 3) / 8); j++) {
+      glazing(
+        f,
+        j * 4,
+        j === 0 ? 1.38 : 1.98,
+        j === 0 ? 1.94 : 2.81,
+        j === 0 ? 2 : 4,
+        white,
+        Math.abs(j),
+        0.13,
+        j === 0 ? 2.72 : 1.87,
+        true,
+      )
+    }
+    f.b(0, 0.84, 3.01, 3.07, 1.77, 0.122, 0x476c75)
+  }
+  frame(186, 66).sign(0, 0.1, 3.54, 6.3, 0.65, 'ДЕТСКИЙ САД № 264', 'white', '#267267')
+  frame(268, 65, PI / 2).sign(0, 0.1, 3.26, 7, 0.8, 'НАХОДКА', 'white', '#286546')
+  frame(217, -17, PI).sign(0, 0.1, 3.3, 14, 0.77, 'ДЕТСКОЕ ОТДЕЛЕНИЕ № 7', 'white', '#236a80')
   shops()
 }
