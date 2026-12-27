@@ -40,8 +40,10 @@ function streets() {
   path(-166, -28, 250, -28, 8, false, true)
   path(-19, 21, 13, 21, 6, false, true)
   path(12, 24, 12, 101, 5, false, true)
-  path(67, 9, 192, 9, 5, false, true)
-  path(78, 9, 78, 111, 5, false, true)
+  path(67, 9, 80.5, 9, 5)
+  path(80.5, 9, 192, 9, 5, false, true)
+  path(78, 11.5, 78, 25, 5)
+  path(78, 25, 78, 111, 5, false, true)
   path(66, -17.5, 92, -17.5, 13)
   path(70, -10, 88, -10, 9)
   for (const s of [-1, 1]) {
@@ -66,7 +68,7 @@ function streets() {
   path(-14.8, 24, -14.8, 97, 3.4, true)
   path(-22, 27, -10, 27, 2, true)
   path(8.43, 4, 8.43, 100, 1.9, true)
-  path(73, 5, 73, 102, 1.8, true)
+  path(73, 25, 73, 102, 1.8, true)
   path(82, 5, 82, 103, 2, true)
   path(84, 45, 151, 45, 2, true)
   path(115, 45, 115, 61, 1.8, true)
@@ -275,7 +277,10 @@ function play() {
   yardSlide(35.7, 22.64, 1.3)
   rail(24.55, 27.92, 42.66, 27.92, 1.61)
   rail(24.55, 27.92, 24.55, 32.13, 1.61)
-  rail(45.65, 28.64, 66.18, 28.64, 1.61)
+  rail(45.65, 28.64, 59.55, 28.64, 1.61)
+  rail(59.55, 14.55, 59.55, 28.64, 1.61)
+  rail(59.55, 14.55, 61.2, 14.55, 1.61)
+  rail(70.8, 24.8, 75.42, 24.8, 1.61)
   const red = 0xbc4839,
     yellow = 0xfcc047
   for (let s of [-1, 1]) {
@@ -388,7 +393,7 @@ export function street() {
   car(84.23, -10.46, -PI / 2 + 0.17, 0x42454a)
   for (const x of [15.3, 35.8, 51.4, 62.2]) bench(x, 1.53)
   bench(52, 26.08, PI)
-  bench(62, 26.08, PI)
+  bench(56.48, 26.08, PI)
   for (let i = 0; i < 2; i++) {
     const x = i ? -41 : -25,
       y = i ? -35 : -21

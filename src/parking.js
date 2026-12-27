@@ -185,9 +185,13 @@ export function parking() {
     [53.72, 11.93, 0xb7b9b8, 'compact', -0.039],
     [56.45, 11.83, 0x633f3b, 'wagon', 0.023],
     [59.24, 11.82, 0x353b47, 'compact', -0.014],
-    [62.14, 11.91, 0x9ea09b, 'compact', PI],
+    [62.96, 11.83, 0x2454a2, 'compact', PI],
+    [65.6, 11.82, 0xdadcda, 'compact', -0.02],
+    [68.33, 11.86, 0xf1eee5, 'compact', 0.02],
   ])
     parkedCar(x, y, paint, style, turn - PI / 2)
+  parkedCar(73.46, 15.04, 0xb72627, 'compact', 0.03)
+  parkedCar(73.49, 17.65, 0xdadada, 'wagon', PI - 0.05)
   parkedCar(61.46, 6.11, 0xf1f0eb, 'compact', PI + 0.04)
   parkedCar(66.17, 6.08, 0xd1d6db, 'wagon', PI - 0.02)
 }

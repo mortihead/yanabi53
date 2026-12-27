@@ -48,6 +48,7 @@ const viewpoints = new Map([
   ['#shops-corner', [74, -26.5, 2.55, 0.12]],
   ['#railway', [-26, -36.5, 0.35, 0.387]],
   ['#53-1', [79, -33, PI / 2, 0.39]],
+  ['#annex', [76.25, 8.52, 2.29, 0.06]],
   ['#drive', [14.18, 10.89, -0.094, 0.072]],
   ['#playground', [38.68, 26.1, -1.803, 0.185]],
   ['#yard', [11.2, 32.57, -1.07, 0.356]],
@@ -267,6 +268,7 @@ function showMap() {
     ['Вид вдоль дома 53', '#drive'],
     ['Вид из окна дома 53', '#window'],
     ['У карусели', '#playground'],
+    ['У постройки возле 53/1', '#annex'],
   ]) {
     const button = document.createElement('button')
     button.textContent = label

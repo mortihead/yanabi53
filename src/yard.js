@@ -12,6 +12,7 @@ import {
   rand,
   setSeed,
 } from './world.js'
+import { annex } from './annex.js'
 import { parking } from './parking.js'
 
 const red = 0xc43936,
@@ -148,9 +149,11 @@ function paving(path) {
   ]) {
     path(a, 4.31, b, 4.31, 2.74, true)
   }
-  path(15, 15.72, 68, 15.72, 1.46, true)
+  lane(64.43, 12.02, 75.5, 12.02, 4.98)
+  lane(70.8, 19.7, 75.5, 19.7, 10.38)
+  path(15, 15.72, 59, 15.72, 1.46, true)
   path(44, 14.4, 44, 33, 1.75, true)
-  path(46, 27.38, 72, 27.38, 1.42, true)
+  path(46, 27.38, 59.55, 27.38, 1.42, true)
   path(14, 24, 30.25, 22.69, 1.41, true)
   path(17.88, 14.45, 17.88, 15.72, 1.44, true)
   const verge = surface('#92865a', 0.135, 4, true)
@@ -213,14 +216,14 @@ export function drive(path) {
     box(x, y, 2.09, 0.062, 3.05, 0.062, c)
   }
   gardenFence(31, 16.87, 42.37, 16.87, 5)
-  gardenFence(45.65, 16.87, 65.72, 16.87, 9)
+  gardenFence(45.65, 16.87, 59, 16.87, 6)
   gardenFence(31, 16.87, 31, 20.44, 2)
   gardenFence(31, 24.38, 31, 26.22, 1)
-  gardenFence(65.72, 16.87, 65.72, 26.22, 4)
+  annex(bins)
   const sand = surface('#c1a47d', 0.117, 4.2)
   for (const [x, y, w, d] of [
     [37.33, 21.97, 10.94, 8.36],
-    [55.16, 21.86, 19.05, 8.28],
+    [52.16, 21.86, 13.05, 8.28],
   ]) {
     box(x, y, 0.003, w, d, 0.076, 0xfffcf4, 0, false, sand)
   }
