@@ -1,0 +1,440 @@
+:root {
+  --accent: #ffda60;
+  --ink: #17201f;
+  --pad: clamp(22px, 4.6vw, 86px);
+  font:
+    16px -apple-system,
+    BlinkMacSystemFont,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  color: white;
+  background: #202925;
+}
+* {
+  box-sizing: border-box;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+}
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+#view,
+.shade,
+#loading {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#view {
+  outline: none;
+}
+.shade {
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #0b192c55, transparent 25%),
+    linear-gradient(32deg, #091517ec 0%, #0915179e 18%, #09151700 58%);
+  transition: opacity 0.4s;
+}
+header,
+.brand,
+button,
+nav,
+.actions,
+.bar,
+.eyebrow,
+#tip {
+  display: flex;
+  align-items: center;
+}
+header {
+  position: fixed;
+  inset: max(24px, env(safe-area-inset-top)) var(--pad) auto;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.brand {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2.6px;
+  gap: 14px;
+  text-shadow: 0 1px 5px #0006;
+}
+.brand svg {
+  height: 34px;
+  width: 34px;
+  color: var(--accent);
+  stroke-width: 2;
+}
+em {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+nav,
+.actions {
+  gap: 10px;
+}
+button {
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 550;
+  letter-spacing: -0.3px;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #ffffff3d;
+  border-radius: 50px;
+  height: 46px;
+  min-width: 46px;
+  padding: 0;
+  background: #12202475;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    background 0.16s,
+    transform 0.16s;
+  pointer-events: auto;
+}
+button:hover {
+  background: #1b292eaf;
+  transform: translateY(-1px);
+}
+button:active {
+  transform: scale(0.97);
+}
+button:focus-visible {
+  outline: 3px solid #ffbc42;
+  outline-offset: 3px;
+}
+#time {
+  padding: 0 18px;
+  font-size: 15px;
+}
+#time svg {
+  color: var(--accent);
+}
+svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#menu {
+  position: fixed;
+  left: var(--pad);
+  bottom: max(9vh, 32px);
+  pointer-events: none;
+}
+.eyebrow {
+  gap: 13px;
+  font-size: clamp(11px, 1vw, 15px);
+  font-weight: 650;
+  letter-spacing: 2.6px;
+  text-shadow: 0 2px 6px #0005;
+}
+.eyebrow span {
+  width: 37px;
+  height: 3px;
+  background: var(--accent);
+}
+h1 {
+  font-size: clamp(78px, 9vw, 162px);
+  letter-spacing: -0.058em;
+  margin: 0.13em 0 0.11em -0.05em;
+  line-height: 1.03;
+  font-weight: 700;
+}
+p {
+  margin: 0;
+  font-size: clamp(19px, 1.66vw, 28px);
+  font-weight: 400;
+  letter-spacing: -0.5px;
+}
+.actions {
+  margin-top: clamp(28px, 5vh, 58px);
+  gap: 14px;
+}
+.actions button {
+  height: 60px;
+  padding: 0 26px;
+  font-size: 17px;
+}
+.actions .primary {
+  background: var(--accent);
+  color: var(--ink);
+  border: 0;
+  font-weight: 650;
+  padding: 0 30px;
+}
+.primary:hover {
+  background: #ffe488;
+}
+.ingame,
+.playing #menu,
+.playing .brand {
+  display: none;
+}
+.playing .ingame {
+  display: flex;
+}
+.playing .shade {
+  opacity: 0;
+}
+#hud {
+  position: fixed;
+  bottom: 32px;
+  left: var(--pad);
+  right: var(--pad);
+  pointer-events: none;
+}
+#hud button {
+  padding: 0 16px;
+}
+#hud svg {
+  color: var(--accent);
+}
+#tip,
+#toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #102021bf;
+  padding: 14px 21px;
+  border-radius: 30px;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.45s;
+  font-size: 14px;
+  min-height: 46px;
+}
+#toast {
+  bottom: auto;
+  top: 15vh;
+  font-size: 18px;
+  font-weight: 600;
+  opacity: 0;
+  text-align: center;
+}
+kbd {
+  font-size: 12px;
+  font-family: inherit;
+  border: 1px solid #fff7;
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+dialog {
+  background: #f9f6ec;
+  color: var(--ink);
+  border: none;
+  border-radius: 26px;
+  padding: 22px;
+  width: min(94vw, 560px);
+  max-height: 94dvh;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+dialog * {
+  touch-action: pan-y;
+}
+dialog::backdrop {
+  background: #07141a85;
+  backdrop-filter: blur(6px);
+}
+h2 {
+  font-size: 24px;
+  letter-spacing: -1px;
+  margin: 0;
+}
+.bar {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+#closeMap {
+  background: #e8e6dd;
+  min-width: 36px;
+  height: 36px;
+  color: var(--ink);
+}
+#plan {
+  display: block;
+  margin: auto;
+  width: min(100%, 60vh);
+  border-radius: 16px;
+  cursor: pointer;
+}
+#legend {
+  font-size: 14px;
+  color: #565c50;
+  margin: 16px 0 10px;
+}
+#places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+#places button {
+  background: #edebe1;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 4px 8px;
+  line-height: 1.15;
+  height: auto;
+  min-height: 40px;
+  border-radius: 13px;
+}
+#places button:hover {
+  background: #ffe797;
+}
+#places b {
+  min-width: 24px;
+  line-height: 24px;
+  text-align: center;
+  border-radius: 50%;
+  background: #ffda60;
+}
+#places button.found b {
+  background: #246553;
+  color: white;
+}
+#loading {
+  display: grid;
+  place-items: center;
+  background: #142526;
+  color: #f8df99;
+}
+#stick {
+  display: none;
+  position: fixed;
+  width: 106px;
+  height: 106px;
+  border-radius: 50%;
+  border: 1px solid #fffa;
+  background: #17282842;
+}
+#stick i {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 30px;
+  border-radius: 50%;
+  background: #fffe;
+}
+@media (pointer: coarse) {
+  #stick {
+    display: block;
+    left: 34px;
+    bottom: 36px;
+  }
+  #hud {
+    justify-content: flex-end;
+  }
+  kbd {
+    display: none;
+  }
+  #tip {
+    bottom: 165px;
+  }
+}
+@media (max-width: 760px), (max-height: 500px) {
+  :root {
+    --pad: 22px;
+  }
+  header {
+    top: max(16px, env(safe-area-inset-top));
+  }
+  .brand {
+    font-size: 10px;
+    gap: 7px;
+    letter-spacing: 1px;
+  }
+  .brand svg {
+    width: 26px;
+  }
+  nav {
+    gap: 6px;
+  }
+  nav button,
+  #pauseBtn {
+    min-width: 39px;
+    height: 39px;
+  }
+  #time {
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .actions {
+    gap: 8px;
+    margin-top: 24px;
+  }
+  .actions button,
+  .actions .primary {
+    height: 52px;
+    padding: 0 18px;
+    font-size: 15px;
+    gap: 7px;
+  }
+  h1 {
+    font-size: clamp(58px, 16vw, 92px);
+  }
+  #tip {
+    white-space: normal;
+    width: max-content;
+    max-width: 90vw;
+    text-align: center;
+  }
+  #toast {
+    font-size: 15px;
+    max-width: 94vw;
+    white-space: normal;
+    width: max-content;
+  }
+  dialog {
+    padding: 14px;
+  }
+  .shade {
+    background: linear-gradient(180deg, #09152777, transparent 21%, transparent 34%, #091517e3);
+  }
+}
+@media (max-height: 500px) {
+  #menu {
+    bottom: 22px;
+  }
+  h1 {
+    font-size: 60px;
+  }
+  .actions {
+    margin-top: 14px;
+  }
+  #tip {
+    bottom: 100px;
+  }
+}
+@media (max-width: 375px) {
+  .brand svg,
+  #time span {
+    display: none;
+  }
+  .actions button,
+  .actions .primary {
+    padding: 0 13px;
+  }
+}

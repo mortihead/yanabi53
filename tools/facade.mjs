@@ -1,0 +1,44 @@
+import { chromium } from 'playwright'
+import { pathToFileURL } from 'node:url'
+import assert from 'node:assert/strict'
+
+// Фиксированные виды для сравнения обеих сторон дома с исходными панорамами.
+const url = process.argv[2] || pathToFileURL('Yanabi53.html').href
+const browser = await chromium.launch({
+  channel: 'chrome',
+  headless: true,
+  args: ['--enable-unsafe-swiftshader'],
+})
+try {
+  const page = await browser.newPage()
+  const errors = []
+  page.on('pageerror', (e) => errors.push(String(e)))
+  for (const [name, w, h, hash] of [
+    ['Drive53', 1780, 785, '#drive'],
+    ['Playground53', 1450, 870, '#playground'],
+    ['Stairs53', 920, 1320, '#stairs'],
+    ['ShopsCorner53', 1280, 780, '#shops-corner'],
+    ['RailwayCorner53', 1460, 980, '#railway-corner'],
+    ['House51', 1600, 880, '#51'],
+    ['Entrance51', 1450, 1010, '#51-yard'],
+    ['Yard53', 1600, 900, '#yard'],
+    ['Corner53', 1250, 1000, '#corner'],
+    ['Shop53', 1360, 950, '#shop'],
+    ['Window53', 1460, 1010, '#window'],
+    ['Courtyard51', 1400, 850, '#51-1'],
+    ['Insert53', 1360, 994, '#53-1'],
+    ['East53', 1520, 880, '#53-2'],
+    ['Facade53', 1200, 940, '#53'],
+    ['Railway53', 1550, 910, '#railway'],
+  ]) {
+    await page.setViewportSize({ width: w, height: h })
+    await page.goto(url + hash)
+    await page.waitForSelector('body.playing', { state: 'attached', timeout: 8000 })
+    await page.waitForTimeout(380)
+    await page.locator('#view').evaluate((canvas) => (canvas.style.zIndex = 10))
+    await page.screenshot({ path: name + '.jpg', quality: 94 })
+  }
+  assert.deepEqual(errors, [])
+} finally {
+  await browser.close()
+}

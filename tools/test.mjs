@@ -1,0 +1,91 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import { pathToFileURL } from 'node:url'
+const browser = await chromium.launch({
+  channel: 'chrome',
+  headless: true,
+  args: ['--enable-unsafe-swiftshader'],
+})
+const errors = []
+async function open(mobile) {
+  const page = await browser.newPage({
+    viewport: mobile ? { width: 390, height: 844 } : { width: 1160, height: 740 },
+    hasTouch: mobile,
+    isMobile: mobile,
+  })
+  page.setDefaultTimeout(11000)
+  page.on('pageerror', (e) => errors.push(String(e)))
+  page.on('console', (e) => {
+    if (e.type() === 'error') errors.push(e.text())
+  })
+  await page.goto(process.argv[2] || pathToFileURL('Yanabi53.html').href)
+  await page.waitForSelector('#loading', { state: 'detached' })
+  return page
+}
+async function shot(page, name) {
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: '/tmp/yanabi-' + name + '.jpg', quality: 90 })
+}
+try {
+  const page = await open(false)
+  await page.click('#time')
+  assert.equal(await page.textContent('#time span'), 'Вечер')
+  await shot(page, 'dusk')
+  await page.click('#sound')
+  await page.click('#sound')
+  await page.click('#time')
+  await page.click('#start')
+  await page.waitForSelector('.playing #hud')
+  await page.keyboard.down('KeyW')
+  await page.waitForTimeout(600)
+  await page.keyboard.up('KeyW')
+  await page.keyboard.press('m')
+  await page.waitForSelector('dialog[open]')
+  await page.click('#closeMap')
+  for (let i = 1; i <= 5; i++) {
+    await page.keyboard.press('m')
+    await page.click('#places button:nth-child(' + i + ')')
+    await page.waitForSelector('.playing #hud')
+    if (i === 1 || i >= 4) await shot(page, 'point' + i)
+  }
+  assert.equal(await page.textContent('#score'), 'Места 5 / 5')
+  await page.keyboard.press('m')
+  const plan = page.locator('#plan')
+  const bounds = await plan.boundingBox()
+  await plan.click({ position: { x: bounds.width * 0.215, y: bounds.height * 0.66 } })
+  await page.waitForSelector('dialog[open]', { state: 'detached' })
+  await shot(page, 'map51')
+  await page.keyboard.press('m')
+  for (const label of ['Вид вдоль дома 53', 'У карусели']) {
+    await page.getByText(label, { exact: true }).click()
+    await page.waitForSelector('dialog[open]', { state: 'detached' })
+    await page.keyboard.down('KeyW')
+    await page.waitForTimeout(140)
+    await page.keyboard.up('KeyW')
+    await page.keyboard.press('m')
+  }
+  await page.getByText('Вид из окна дома 53', { exact: true }).click()
+  assert.match(await page.textContent('#toast'), /Вид из окна/)
+  await page.keyboard.down('KeyW')
+  await page.waitForTimeout(300)
+  await page.keyboard.up('KeyW')
+  assert.equal(await page.locator('#toast').evaluate((n) => n.style.opacity), '0')
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('#menu:visible')
+  await page.close()
+  const phone = await open(true)
+  await shot(phone, 'phone')
+  await phone.tap('#start')
+  await phone.waitForSelector('.playing #hud')
+  await phone.tap('#hud .atlas')
+  await phone.tap('#places button:nth-child(4)')
+  await shot(phone, 'phone-walk')
+  assert.equal(await phone.textContent('#score'), 'Места 1 / 5')
+  await phone.tap('#pauseBtn')
+  await phone.waitForSelector('#menu:visible')
+  console.log('Проверены старт, смена времени, звук, карта, 5 точек, пауза и сенсорное управление.')
+} finally {
+  await browser.close()
+  if (errors.length) console.error(errors)
+}
+assert.deepEqual(errors, [])

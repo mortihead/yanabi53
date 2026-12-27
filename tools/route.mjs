@@ -1,0 +1,121 @@
+import { build } from 'esbuild'
+import { readFile } from 'node:fs/promises'
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+
+// Чтобы не добавлять тестовые команды в игру, собираем отдельный сценарий в памяти.
+const script = await readFile('src/game.js', 'utf8')
+const result = await build({
+  stdin: {
+    resolveDir: process.cwd() + '/src',
+    contents:
+      script.slice(0, script.search(/try\s*\{\s*init\(/)) +
+      `
+ houses();street();trees()
+ finish()
+ scene.updateMatrixWorld(true)
+ // Проверяем реальные поверхности в собранной сцене. Первый луч попадает в
+ // простенок, остальные в лоджию, окно квартиры и угловую нишу.
+ function facadeY(u,z){
+   const ray=new T.Raycaster(new T.Vector3(u,z,2),new T.Vector3(0,0,-1),0,3)
+   return ray.intersectObjects(scene.children)[0]?.point.z
+ }
+ function railwayY(x,z){
+   const ray=new T.Raycaster(new T.Vector3(x,z,-23),new T.Vector3(0,0,1),0,6)
+   return ray.intersectObjects(scene.children)[0]?.point.z
+ }
+ for(let floor=0;floor<8;floor++){
+   const z=5.38+floor*3.13
+   // У арки остался только край панели, затем одна лоджия и простенок.
+   const cornerY=railwayY(65.81,z+.07)
+   const loggiaY=railwayY(65.1,z+.07)
+   if(!(Math.abs(cornerY+18.2)<.01 && loggiaY-cornerY>.12 && loggiaY-cornerY<.2 && Math.abs(railwayY(61.45,z)-cornerY)<.01))
+     throw Error('Неверное положение лоджии на углу дома 53 на этаже '+(floor+2))
+   const landing=z-3.13/2
+   const [glassX]=facadeX(8.7,.91,landing)
+   const [wallX]=facadeX(8.7,.91,z+.06)
+   const [aboveX]=facadeX(8.7,.91,landing+.5)
+   const [belowX]=facadeX(8.7,.91,landing-.5)
+   if(!(wallX-glassX>.15 && wallX-glassX<.25 && Math.abs(aboveX-wallX)<.01 && Math.abs(belowX-wallX)<.01))
+     throw Error('Неверная высота окна на лестничной площадке дома 53, этаж '+(floor+2)+' '+[wallX,glassX,aboveX,belowX])
+   const wallY=facadeY(19.8,z)
+   const balcony=wallY-facadeY(16.16,z)
+   const flat=wallY-facadeY(21.33,z)
+   const niche=wallY-facadeY(8.65,z)
+   if(!(balcony>.09 && balcony<.27 && flat>.12 && flat<.3 && niche>.85 && niche<1.4))
+     throw Error('Неверная глубина проёмов на этаже '+(floor+2)+' '+[wallY,balcony,flat,niche])
+ }
+ // Смотрим на окна снаружи, вдоль оси X. На дальнем доме
+ // проверяем и отступ от фасада, и расстояние до стены за стеклом.
+ function facadeX(x,y,z){
+   const ray=new T.Raycaster(new T.Vector3(x,z,y),new T.Vector3(-1,0,0),0,3)
+   return ray.intersectObjects(scene.children).map(hit=>hit.point.x)
+ }
+ const frontY=railwayY(64.42,2)
+ const [gateX]=facadeX(67.8,-19.48,1.9)
+ if(!(railwayY(64.42,8)-frontY>3 && railwayY(63.53,2)-frontY>.12 && gateX>65.69 && gateX<65.89))
+   throw Error('Неверный вынос пристройки или положение ворот у арки 53/1')
+ const [glass,back]=facadeX(-56,37,5.23)
+ const [panel]=facadeX(-56,38.38,5.23)
+ if(!(panel-glass>.12 && glass-back>.10)) throw Error('Стекло дальнего дома совпало со стеной')
+ for(let floor=0;floor<9;floor++){
+   const z=floor===0?2.11:5.48+(floor-1)*2.89
+   const [flat]=facadeX(9,32.91,z)
+   const [stair]=facadeX(9,35.6,z-.95)
+   if(!(flat<6.9 && flat>6.75 && (!floor || stair<6.9 && stair>6.75)))
+     throw Error('Неверные проёмы дома 51 на этаже '+(floor+1))
+ }
+ if(facadeX(9,32.91,28.37).length) throw Error('Лишний этаж дома 51')
+ for(const hash of ['#drive','#playground','#stairs','#51']){
+   const [startX,startY]=viewpoints.get(hash)
+   x=startX;y=startY;move(0,0)
+   if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
+ }
+ x=-22.2;y=21
+ // Проверяем ступени, дорожку вдоль парковки и подход к карусели.
+ const porches=[19,29.78,41.4,57.8].flatMap(u=>[[u,8.35],[u,2.08],[u,8.35]])
+ const route=[[-21,33],[-21,21],[-25,21],[-25,12.4],[-16.62,12.4],[-25,12.4],[-25,21],[12,21],[12,23],[21.3,29],[21.3,34.87],[44,34.87],[21.3,34.87],[21.3,29],[12,23],[12,35.31],[8.65,35.31],[12,35.31],[12,8.35],[8.46,8.35],[8.46,.57],[8.46,8.35],[14.65,8.35],...porches,[44,8.35],
+ [44,15.72],[17.88,15.72],[44,15.72],[44,25],[38.68,26.1],[38.68,23.1],[38.68,26.1],[44,25],[51,25],[44,25],[44,39],[61.9,39],[61.9,46.69],[61.9,39],[71,39],[71,25],[78,25],[78,9],
+ [69.15,9],[69.15,-14],[79,-14],[79,-6.2],[74.44,-6.2],[83.56,-6.2],[79,-6.2],
+ [79,-14],[88.85,-14],[88.85,-21.2],[69.15,-21.2],[67,-19.48],[67,-22.85],[48,-22.85],[32.75,-22.45],[-16,-22.45],
+ [-2.74,-22.45],[-2.74,-20.94],[-2.74,-22.45],[1.47,-22.45],[1.47,-20.94],[1.47,-22.45],
+ [32.75,-22.45],[48,-22.85],[67,-22.85],[69.15,-21.2],[88.85,-21.2],[88.85,9],[78,9],[78,45],[80.6,45]]
+ for(const [u,v] of route){
+  let n=0
+  while(Math.hypot(u-x,v-y)>.1&&n++<1000){
+   yaw=Math.atan2(v-y,u-x)
+   keys.add('KeyW');update(.04)
+  }
+  if(v===2.08 && porchElevation(x,y)<.36)throw Error('Нет подъёма на крыльцо дома 53 у '+u)
+  if(u===8.65&&entry51Elevation(x,y)<.3)throw Error("Недоступно крыльцо дома 51")
+  if(v===-20.94&&shopElevation(x,y)<.32)throw Error('Не удалось подняться по ступеням у магазина')
+  if(v===46.69&&courtyardElevation(x,y)<.4)throw Error('Не удалось подняться на крыльцо 51/1')
+  if(v===-6.2&&linkElevation(x,y)<1.1)throw Error('Не удалось подняться на крыльцо 53/1')
+  if(n>=1000)throw Error('Препятствие '+[x,y]+' на пути к '+[u,v])
+ }
+ if(visited.size!==5)throw Error('Не все точки доступны')
+ for(let i=0;i<120;i++)move(.1,-.2)
+ window.check={count:visited.size,barriers:barriers.length,stopped:x}
+ `,
+  },
+  bundle: true,
+  write: false,
+})
+const browser = await chromium.launch({ channel: 'chrome', headless: true })
+try {
+  const page = await browser.newPage()
+  page.on('pageerror', console.error)
+  await page.setContent(
+    (await readFile('src/index.html', 'utf8')).replace('<script src="game.js"></script>', ''),
+  )
+  await page.addScriptTag({ content: result.outputFiles[0].text })
+  const check = await page.evaluate(() => window.check)
+  assert.equal(check?.count, 5)
+  assert.ok(check.stopped < 84 && check.stopped > 83, 'Игрок прошёл сквозь ограду')
+  console.log(
+    'Проверены проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через пять точек, крыльца дома 53, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
+    check.barriers,
+  )
+} finally {
+  await browser.close()
+}

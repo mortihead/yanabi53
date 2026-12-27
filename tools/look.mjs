@@ -1,0 +1,16 @@
+import { chromium } from 'playwright'
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader'] })
+const page = await b.newPage({ viewport: { width: 1440, height: 900 } })
+page.on('pageerror', console.error)
+page.on('console', (m) => {
+  if (m.type() !== 'log') console.log(m.text().slice(0, 1000))
+})
+await page.goto(process.argv[2] || 'file://' + process.cwd() + '/Yanabi53.html')
+await page.waitForTimeout(1000)
+await page.screenshot({ path: '/tmp/yanabi-intro.jpg', quality: 90 })
+await page.click('.atlas:visible')
+await page.screenshot({ path: '/tmp/yanabi-map.jpg', quality: 85 })
+await page.click('#places button:nth-child(3)')
+await page.waitForTimeout(650)
+await page.screenshot({ path: '/tmp/yanabi-entry.jpg', quality: 88 })
+await b.close()

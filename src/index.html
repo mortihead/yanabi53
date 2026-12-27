@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23ffda60%22%20rx%3D%2214%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2246%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22%2317201f%22%3E53%3C/text%3E%3C/svg%3E">
+<title>Янаби, 53 · Прогулка по Уфе</title>
+<meta name="theme-color" content="#1e302d">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.4 2.4m11.2 11.2L20 20M4 20l2.4-2.4M17.6 6.4 20 4"/></symbol>
+<symbol id="dusk" viewBox="0 0 24 24"><path d="M2 17h20M6 21h12M6 14a6 6 0 0 1 12 0M12 1v3M2 6l3 2m17-2-3 2"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM17 10l5 5m0-5-5 5"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+</defs></svg>
+<canvas id="view"></canvas>
+<div class="shade"></div>
+<header>
+<div class="brand"><svg viewBox="0 0 34 34"><path d="M2 31V10l16-7v28M18 10l13 6v15M6 14l8-3m-8 8 8-3m-8 8 8-3m9-4v2m4 0v2m-4 2v2m4 0v2M1 31h32"/></svg>УФА <em></em> ИНОРС</div>
+<button id="pauseBtn" class="ingame" aria-label="Пауза"><svg><use href="#pause"/></svg></button>
+<nav>
+<button id="time" title="Сменить время суток"><svg><use href="#sun"/></svg><span>День</span></button>
+<button id="sound" aria-label="Звук" title="Включить звуки двора"><svg><use href="#muted"/></svg></button>
+<button id="full" title="На весь экран" aria-label="На весь экран"><svg><use href="#expand"/></svg></button>
+</nav>
+</header>
+<section id="menu">
+<div class="eyebrow"><span></span>БУЛЬВАР ТУХВАТА ЯНАБИ</div>
+<h1>Янаби, 53</h1>
+<p id="intro">Прогулка по кварталу детства</p>
+<div class="actions">
+<button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></svg><span>Начать прогулку</span></button>
+<button class="atlas"><svg><use href="#map"/></svg>Карта</button>
+</div>
+</section>
+<div class="ingame" id="hud">
+<button class="atlas"><svg><use href="#map"/></svg><span id="score">Места 0 / 5</span><kbd>M</kbd></button>
+<div id="tip"></div><div id="stick"><i></i></div>
+</div>
+<div id="toast" role="status"></div>
+<dialog id="atlas">
+<div class="bar"><h2>Карта квартала</h2><button id="closeMap" aria-label="Закрыть"><svg><use href="#close"/></svg></button></div>
+<canvas id="plan" width="1000" height="800"></canvas>
+<p id="legend">Выберите место, чтобы перенестись туда</p>
+<div id="places"></div>
+</dialog>
+<div id="loading">Загружаем квартал...</div>
+<script src="game.js"></script>
+</body></html>
