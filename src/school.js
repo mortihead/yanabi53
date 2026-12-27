@@ -1,3 +1,4 @@
+import { schoolSports } from './sports.js'
 import { PI, box, frame, canvas, plaque, footprints, shadow, wall, asphalt } from './world.js'
 import { glazing } from './frontage.js'
 import { spruce, tree } from './trees.js'
@@ -135,9 +136,14 @@ export function school(path, rail, bench) {
   path(88, 203, 93, 203, 2, true)
   box(99, 188, 0.011, 36, 16, 0.061, 0xffffff, 0, false, asphalt)
   path(159, 190, 181, 190, 3)
-  path(167, 190, 167, 136, 2, true)
+  path(174, 190, 174, 136, 2, true)
+  path(174, 153, 172, 153, 1.8, true)
+  path(148, 136, 148, 174, 1.9, true)
+  path(148, 153, 151, 153, 1.8, true)
+  path(148, 174, 115, 174, 1.8, true)
+  path(119, 136, 119, 151, 2.7, true)
   path(88, 190, 88, 128, 2, true)
-  path(88, 136, 167, 136, 2, true)
+  path(88, 136, 174, 136, 2, true)
   path(88, 179, 117, 179, 2, true)
   for (const [x, y] of [
     [112, 181],
@@ -160,19 +166,5 @@ export function school(path, rail, bench) {
     }
     sign(2.16, 0.104, 1.32, 1.28, 0.39, 'ЛИЦЕЙ № 68', '#ffffff', '#234969')
   }
-  for (const [x, y, w, d] of [
-    [149, 120, 46, 18],
-    [161, 153, 20, 27],
-  ]) {
-    box(x, y, 0.031, w, d, 0.065, 0x678550)
-    for (const s of [-1, 1]) {
-      box(x, y + s * (d / 2 - 1), 0.072, w - 2, 0.092, 0.012, white)
-      box(x + s * (w / 2 - 1), y, 0.072, 0.092, d - 2, 0.012, white)
-      if (w > 30) {
-        for (const t of [-1, 1]) box(x + s * 22, y + t * 2, 1.15, 0.095, 0.095, 2.3, white, 0, true)
-        box(x + s * 22, y, 2.3, 0.095, 4.1, 0.095, white)
-      }
-    }
-    box(x, y, 0.072, 0.092, d - 2, 0.012, white)
-  }
+  schoolSports(rail)
 }

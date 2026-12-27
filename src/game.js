@@ -1,3 +1,5 @@
+import { landscaping, grove, gardenFences } from './landscape.js'
+import { track } from './sports.js'
 import { districtViews, residences } from './district.js'
 import { schoolElevation, schoolFence } from './school.js'
 import { storeElevation51 } from './boulevard51.js'
@@ -53,7 +55,9 @@ const viewpoints = new Map([
   ['#22А', [261, 68, -0.46, 0.19]],
   ['#262', [115, 48, 1.57, 0.15]],
   ['#school', [96, 188, 0, 0.18]],
-  ['#field', [114, 121, 0, 0.026]],
+  ['#field', [116, 131, -0.29, -0.065]],
+  ['#court', [157, 164, -1.34, 0.04]],
+  ['#trail', [17, 119, 0.84, 0.03]],
   ['#264', [182, 76, -1.23, 0.206]],
   ['#boulevard51', [-35, 61.75, 0, 0.39]],
   ['#stores51', [-19, 55, 0.52, 0.163]],
@@ -124,6 +128,7 @@ function init() {
   houses()
   street()
   trees()
+  landscaping()
   finish()
   animals = createAnimals(scene)
   setTime = lighting()
@@ -206,6 +211,12 @@ function drawMap() {
     p.lineTo(i, j)
     p.stroke()
   }
+  p.fillStyle = '#87a874'
+  for (const [a, b, r] of grove) {
+    p.beginPath()
+    p.arc(a, b, r, 0, 2 * PI)
+    p.fill()
+  }
   p.textAlign = 'center'
   p.textBaseline = 'middle'
   for (const [u, v, w, d, id] of footprints) {
@@ -246,7 +257,7 @@ function drawMap() {
   p.strokeStyle = '#315e45'
   p.lineWidth = 0.68
   p.beginPath()
-  for (const [x, y, u, v] of [...fenceRuns, ...schoolFence]) {
+  for (const [x, y, u, v] of [...fenceRuns, ...gardenFences, ...schoolFence]) {
     p.moveTo(x, y)
     p.lineTo(u, v)
   }
@@ -264,9 +275,11 @@ function drawMap() {
   p.rotate(-PI / 2)
   p.fillText('Бульвар Тухвата Янаби', 0, 0)
   p.restore()
-  p.fillStyle = '#849f69'
-  p.fillRect(126, 111, 46, 18)
-  p.fillRect(151, 139.5, 20, 27)
+  track(p)
+  p.fillStyle = '#61434b'
+  p.fillRect(151, 138, 21, 30)
+  p.fillStyle = '#a45646'
+  p.fillRect(89.2, 144, 6.8, 22)
   points.forEach(([, u, v], i) => {
     p.fillStyle = visited.has(i) ? '#246553' : '#ffda60'
     p.strokeStyle = '#fff'
@@ -312,7 +325,8 @@ plan.onclick = (e) => {
   else if (u >= -9 && u <= 7 && v >= 26.5 && v <= 97) openView('#51')
   else {
     const lot = footprints.find(([x, y, w, d]) => u >= x && u <= x + w && v >= y && v <= y + d)
-    if (u >= 81 && u <= 181 && v >= 107 && v <= 223) openView(v < 138 ? '#field' : '#school')
+    if (u >= 81 && u <= 181 && v >= 107 && v <= 223)
+      openView(v < 138 ? '#field' : u > 150 && v < 169 ? '#court' : '#school')
     else if (lot?.[4]) openView('#' + lot[4].replace('/', '-'))
   }
 }
@@ -335,7 +349,9 @@ function showMap() {
   })
   for (const [label, hash] of [
     ['Лицей № 68', '#school'],
-    ['Спортивная площадка лицея', '#field'],
+    ['Беговые дорожки лицея', '#field'],
+    ['Баскетбольная площадка', '#court'],
+    ['Тропинки у дома 49', '#trail'],
     ['Двор дома 49', '#49'],
     ['Двор дома 24', '#24'],
     ['Дом 22', '#22'],

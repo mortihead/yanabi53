@@ -1,3 +1,4 @@
+import { gardenFences, trails } from './landscape.js'
 import { district } from './district.js'
 import { parkedCar } from './parking.js'
 import { officeFence } from './officeFence.js'
@@ -33,7 +34,18 @@ function path(x, y, u, v, w, paved = false, curbs = false, material = paved ? st
     a = Math.atan2(v - y, u - x)
   roads.push([x, y, u, v, w, paved])
   const z = paved ? 0.061 : 0.021
-  box((x + u) / 2, (y + v) / 2, z - 0.051 + roads.length * 0.00032, l, w, 0.102, 0xffffff, a, false, material)
+  box(
+    (x + u) / 2,
+    (y + v) / 2,
+    z - 0.051 + Math.min(roads.length, 70) * 0.00032 + Math.max(0, roads.length - 70) * 0.00005,
+    l,
+    w,
+    0.102,
+    0xffffff,
+    a,
+    false,
+    material,
+  )
   if (curbs)
     for (const s of [-1, 1])
       frame((x + u) / 2, (y + v) / 2, a).b(0, w * 0.5 * s, 0.056, l, 0.17, 0.148, 0xcac1ae)
@@ -267,11 +279,7 @@ function play() {
   box(55, 19, 3.06, 2.3, 2.34, 0.154, yellow)
   for (let j = 0; j < 5; j++) box(55, 20.22 + 0.225 * j, 1.36 - 0.259 * j, 0.96, 0.243, 0.12, blue)
   box(57.34, 19, 0.839, 3.14, 0.91, 0.14, red, 0, true, undefined, 0, -0.452)
-  rail(84, 21, 84, 42)
-  rail(84, 48, 84, 95)
-  rail(84, 95, 151, 95)
-  rail(151, 21, 151, 95)
-  rail(84, 21, 151, 21)
+  for (const run of gardenFences) rail(...run)
   const gate = frame(84, 45, PI / 2)
   gate.b(-2.28, 0, 1.5, 0.13, 0.13, 3, blue, true)
   gate.b(2.28, 0, 1.5, 0.13, 0.13, 3, blue, true)
@@ -385,4 +393,5 @@ export function street() {
   }
   drive(path)
   district({ path, rail, lamp, bench, yardSlide })
+  trails(path)
 }

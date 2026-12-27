@@ -15,6 +15,8 @@ try {
   page.on('pageerror', (e) => errors.push(String(e)))
   for (const [name, w, h, hash] of [
     ['School68', 1440, 950, '#school'],
+    ['Court68', 1460, 860, '#court'],
+    ['Trail49', 1460, 860, '#trail'],
     ['Field68', 1520, 840, '#field'],
     ['Garden264', 1400, 850, '#264'],
     ...['49', '49-1', '49-2', '49-3', '24', '24-1', '24-2', '24-3', '22'].map((id) => [
