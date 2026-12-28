@@ -14,6 +14,9 @@ try {
   const errors = []
   page.on('pageerror', (e) => errors.push(String(e)))
   for (const [name, w, h, hash] of [
+    ['House20', 1440, 1000, '#20'],
+    ['Ferina20', 1440, 960, '#ferina'],
+    ['Peace20', 1400, 1050, '#peace'],
     ['School68', 1440, 950, '#school'],
     ['Court68', 1460, 860, '#court'],
     ['Trail49', 1460, 860, '#trail'],

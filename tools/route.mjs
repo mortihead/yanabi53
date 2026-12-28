@@ -74,10 +74,22 @@ const result = await build({
  if(Math.abs(facadeX(7.5,30.27,2.11)[0]-7)>.01 || facadeX(7.5,32.6325,2.11)[0]<7.05)
    throw Error('У угла дома 51 должно быть одно окно с решёткой')
  if(facadeX(9,32.91,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of [...districtViews.map(([name])=>name),'#20','#20-1','#20-2','#22А','#262','#school','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat']){
+ for(const hash of [...districtViews.map(([name])=>name),'#20','#ferina','#peace','#20-1','#20-2','#22А','#262','#school','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
+ }
+ // Из двора доходим до каждой двери и проверяем открытые переходы над ней.
+ for(const v of [2.5,22.5]){
+   x=254;y=v
+   for(let j=0;j<85;j++)move(.1,0)
+   if(x<261.8||x>262.1||elevation20(x,y)<.8)throw Error('Закрыт вход дома 20 у '+v)
+   const hit=(z)=>new T.Raycaster(new T.Vector3(260,z,v-1),new T.Vector3(1,0,0),0,4).intersectObjects(scene.children)[0]?.point.x
+   for(let j=0;j<11;j++){
+     const base=3.92+2.89*j
+     if(!(hit(base+.5)<261.2&&hit(base+1.6)>262))throw Error('Неверная глубина перехода дома 20, этаж '+(j+2))
+   }
+   if(hit(39))throw Error('Лишний этаж над домом 20')
  }
  const counts={'49':6,'49/1':2,'49/2':2,'49/3':4,'24':6,'24/1':2,'24/2':2,'24/3':4,'22':4}
  for(const [id,cx,cy,n,a] of residences){

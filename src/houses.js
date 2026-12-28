@@ -1,3 +1,4 @@
+import { house20 } from './house20.js'
 import { house51 } from './house51.js'
 import { panelWall } from './openings.js'
 import { yardEntries, cornerFacade, yardDepth, yardFacade } from './yardFacade.js'
@@ -334,8 +335,9 @@ export function houses() {
       }
     }
   }
-  building(177, -17, 257, 1, 9, 0xe2d6c1, surrounding, '20/1')
-  building(263, -15, 282, 38, 9, 0xcac1ab, surrounding, '20')
+  building(177, -17, 257, 1, 9, 0xe2d6c1, ['far', 'far', 'far'], '20/1')
+  building(263, -15, 282, 38, 12, 0xa49780, ['far'], '20')
+  house20()
   building(268, 52, 284, 79, 2, 0xd5b98d, surrounding, '22А')
   building(194, 36, 207, 78, 2, 0xe1c48a, surrounding, '264')
   building(178, 52, 194, 66, 2, 0xe0ca9e, surrounding)
@@ -350,8 +352,6 @@ export function houses() {
     [200.5, 36, PI, 13],
     [217, 1, 0, 80],
     [217, -17, PI, 80],
-    [263, 11, PI / 2, 52],
-    [282, 11, -PI / 2, 52],
     [268, 65, PI / 2, 26],
   ]) {
     const f = frame(x, y, a)

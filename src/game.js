@@ -5,6 +5,7 @@ import { schoolElevation, schoolFence } from './school.js'
 import { storeElevation51 } from './boulevard51.js'
 import { fenceRuns } from './officeFence.js'
 import { createAnimals } from './animals.js'
+import { entries20, elevation20 } from './house20.js'
 import { entry51Elevation } from './house51.js'
 import * as T from 'three'
 import { scene, camera, PI, finish, lighting, footprints, barriers, roads } from './world.js'
@@ -49,7 +50,9 @@ let x = -22.2,
 // Ссылки на вид с улицы сохраняют обычный старт для главной страницы.
 const viewpoints = new Map([
   ...districtViews,
-  ['#20', [253, 17, -0.37, 0.37]],
+  ['#20', [231, 15, -0.09, 0.391]],
+  ['#ferina', [313, 11.5, PI, 0.353]],
+  ['#peace', [269, -41, 1.66, 0.431]],
   ['#20-1', [199, 14, -0.94, 0.39]],
   ['#20-2', [164, 17, -1.57, 0.48]],
   ['#22А', [261, 68, -0.46, 0.19]],
@@ -91,7 +94,16 @@ function openView(hash = location.hash) {
   if (!viewPoint) return
   windowView = hash === '#window'
   // Панорама снята выше глаз. При ходьбе камера плавно опускается.
-  panoramaLift = hash === '#drive' ? 0.83 : hash === '#garden51' ? 0.51 : 0
+  panoramaLift =
+    hash === '#peace'
+      ? 2.7
+      : hash === '#ferina'
+        ? 1.5
+        : hash === '#drive'
+          ? 0.83
+          : hash === '#garden51'
+            ? 0.51
+            : 0
   resize()
   ;[x, y, yaw, pitch] = viewPoint
   dirty = true
@@ -228,6 +240,11 @@ function drawMap() {
     }
   }
   p.fillStyle = '#935b38'
+  for (const v of entries20) {
+    p.beginPath()
+    p.arc(263, v, 1.03, 0, 2 * PI)
+    p.fill()
+  }
   for (const [, x, y, n, a] of residences) {
     for (let j = 0; j < n; j++) {
       const u = (j + 0.5 - n / 2) * 17.625
@@ -325,7 +342,9 @@ plan.onclick = (e) => {
   else if (u >= -9 && u <= 7 && v >= 26.5 && v <= 97) openView('#51')
   else {
     const lot = footprints.find(([x, y, w, d]) => u >= x && u <= x + w && v >= y && v <= y + d)
-    if (u >= 81 && u <= 181 && v >= 107 && v <= 223)
+    if (u >= 263 && u <= 288.26 && v >= -21.2 && v < -15) openView('#peace')
+    else if (u > 282 && u <= 288.26 && v >= -15 && v <= 38) openView('#ferina')
+    else if (u >= 81 && u <= 181 && v >= 107 && v <= 223)
       openView(v < 138 ? '#field' : u > 150 && v < 169 ? '#court' : '#school')
     else if (lot?.[4]) openView('#' + lot[4].replace('/', '-'))
   }
@@ -354,6 +373,9 @@ function showMap() {
     ['Тропинки у дома 49', '#trail'],
     ['Двор дома 49', '#49'],
     ['Двор дома 24', '#24'],
+    ['Дом 20 со двора', '#20'],
+    ['Дом 20 с улицы Ферина', '#ferina'],
+    ['Панно Нет войне!', '#peace'],
     ['Дом 22', '#22'],
     ['Детский сад № 264', '#264'],
     ['Вид вдоль дома 53', '#drive'],
@@ -490,8 +512,8 @@ function move(dx, dy) {
       x -= dist * s
     }
   }
-  x = T.MathUtils.clamp(x, -42, 307)
-  y = T.MathUtils.clamp(y, -38, 249)
+  x = T.MathUtils.clamp(x, -42, 314)
+  y = T.MathUtils.clamp(y, -41, 249)
 }
 function update(dt) {
   const key = (k) => Number(keys.has(k))
@@ -542,6 +564,7 @@ function frame(now) {
   const a = intro ? (camera.aspect < 1 ? -0.7 : -0.83) + 0.022 * Math.sin(elapsed * 0.21) : yaw
   const h = intro ? (camera.aspect < 1 ? 0.18 : 0.32) : pitch
   let stepHeight = Math.max(
+    elevation20(x, y),
     entry51Elevation(x, y),
     storeElevation51(x, y),
     schoolElevation(x, y),
