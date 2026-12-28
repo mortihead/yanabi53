@@ -9,7 +9,10 @@ const pitch = 2.89,
   concrete = 0xa49780,
   trim = 0xe0ded4,
   iron = 0x383935
-export const entries20 = [2.5, 22.5]
+export const north20 = -3
+export const south20 = north20 + 53
+export const center20 = (north20 + south20) / 2
+export const entries20 = [center20 - 9, center20 + 11]
 export function elevation20(x, y) {
   if (x > 263 || x < 259.45 || !entries20.some((v) => Math.abs(y - v) < 1.64)) return 0
   return Math.min(0.84, (x - 259.45) * 0.49)
@@ -133,14 +136,14 @@ function facade(f, street) {
 
 export function house20() {
   ends()
-  const yard = frame(263, 11.5, PI / 2)
+  const yard = frame(263, center20, PI / 2)
   facade(yard, false)
-  for (const y of entries20) tower(yard, y - 11.5)
+  for (const y of entries20) tower(yard, y - center20)
   glazing(yard, 0, 2.13, 5.72, 7, trim, 2, 0.4, 1.68, true)
-  const street = frame(282, 11.5, -PI / 2)
+  const street = frame(282, center20, -PI / 2)
   facade(street, true)
   street.b(0, 3.13, 2.06, 53, 6.26, 4.12, 0xbdb6a8, true)
-  footprints.push([282, -15, 6.26, 53])
+  footprints.push([282, north20, 6.26, 53, null, '#ferina'])
   street.b(0, 3.16, 4.2, 53.35, 6.47, 0.16, iron)
   street.b(0, 6.28, 0.36, 53, 0.16, 0.72, 0x686457)
   for (let j = -8; j <= 8; j++) {
@@ -154,17 +157,18 @@ export function house20() {
 }
 
 export function yard20(path, lamp) {
-  path(254, 2, 254, 36, 6.2)
+  path(254, 9, 254, south20 - 2, 6.2)
   path(249, 9, 254, 9, 5)
-  path(254, 3, 259, 3, 3.8)
-  path(254, 22.5, 259, 22.5, 3.8)
-  path(260, 1.4, 260, 36, 5.8, true)
-  path(290, -22, 290, -15, 3.36, true)
+  for (const y of entries20) path(254, y, 259, y, 3.8)
+  path(260, 6, 260, south20 - 2, 5.8, true)
+  path(290, -22, 290, south20, 3.36, true)
   path(258, -23, 290, -23, 3.2, true)
-  path(259, -23, 259, 2, 3.2, true)
-  tree(246, 24.5, 10)
-  tree(257, 16, 6.6)
-  path(290, -15, 290, 38, 3.36, true)
+  path(262.5, -28, 262.5, -10, 3.2, true)
+  path(262.5, -10, 260.5, 1, 3.2, true)
+  path(260.5, 1, 258, 6, 3.2, true)
+  path(258, 6, 254, 9, 3.2, true)
+  tree(246, 26.8, 10)
+  tree(257, 44, 6.6)
   lamp(246.1, 14, PI / 2)
   for (const [x, y, c, model] of [
     [249, 12, 0xe3e0d9, 'creta'],
@@ -202,7 +206,7 @@ function endBays(f, u, width, count, base, light) {
   }
 }
 function ends() {
-  const north = frame(272.5, -15, PI)
+  const north = frame(272.5, north20, PI)
   endBays(north, 5.25, 8.19, 11, 3.92, 0xa7a699)
   north.b(-4.3, 0.28, 18.3, 9.94, 0.56, 36.6, 0x897d6d)
   for (let i = -3; i <= 3; i++)
@@ -211,12 +215,25 @@ function ends() {
     north.b(-4.3, 0.73, 32.35 - (y * 26.72) / 2048, 8.56, 0.09, 0.093, iron)
   }
   plaque(...north.at(-4.3, 0.82), 18.99, PI, 8.49, 26.72, peacePoster())
-  north.b(-3.13, 3.1, 2.06, 25.32, 6.2, 4.12, 0xb8a789, true)
-  north.b(-3.13, 3.16, 4.19, 25.55, 6.45, 0.14, iron)
-  footprints.push([263, -21.2, 25.26, 6.2])
-  for (let j = 0; j < 5; j++) glazing(north, 7.76 - j * 3.13, 1.92, 2.48, 3, trim, j, 6.28, 1.96, true)
-  const corner = frame(288.26, -18.1, -PI / 2)
-  glazing(corner, 0, 1.92, 5.46, 7, trim, 2, 0.07, 1.96, true)
+  // Узкая часть соединяет магазин с домом только со стороны Ферина.
+  for (const [x, y, w, d] of [
+    [265, -19, 23.26, 11],
+    [274, -8, 14.26, north20 + 8],
+  ]) {
+    const wing = frame(x + w / 2, y + d / 2)
+    wing.b(0, 0, 2.06, w, d, 4.12, 0xb8a789, true)
+    wing.b(0, 0, 4.19, w + 0.18, d + 0.18, 0.14, iron)
+    footprints.push([x, y, w, d, null, '#peace'])
+  }
+  const shop = frame(276.63, -19, PI)
+  for (let j = -3; j <= 3; j++)
+    glazing(shop, j * 3.16, 1.92, 2.48, 3, trim, j + 3, 0.08, 1.96, true)
+  const corner = frame(288.26, -11, -PI / 2)
+  for (const x of [-5.2, 5.2]) glazing(corner, x, 1.92, 4.65, 5, trim, 2, 0.07, 1.96, true)
+  glazing(corner, 0, 1.46, 2.65, 2, trim, 3, 0.08, 2.8, true)
+  corner.sign(0, 0.13, 3.43, 6, 0.89, 'МОНЕТКА', 'white', '#378649')
+  const side = frame(265, -13.5, PI / 2)
+  for (const x of [-3.4, 0, 3.4]) glazing(side, x, 1.92, 2.53, 3, trim, 2, 0.08, 1.96, true)
   const other = frame(257, -8, -PI / 2)
   for (const u of [-4.26, 4.26]) endBays(other, u, 8.25, 8, 3.8, 0xd7d1c3)
   other.b(0, 0.69, 13.66, 0.56, 1.56, 27.32, 0xd7d1c3)

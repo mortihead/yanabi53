@@ -6,7 +6,7 @@ import { storeElevation51 } from './boulevard51.js'
 import { fenceRuns } from './officeFence.js'
 import { createAnimals } from './animals.js'
 import { doors201, elevation201 } from './house201.js'
-import { entries20, elevation20 } from './house20.js'
+import { center20, entries20, elevation20 } from './house20.js'
 import { entry51Elevation } from './house51.js'
 import * as T from 'three'
 import { scene, camera, PI, finish, lighting, footprints, barriers, roads } from './world.js'
@@ -51,9 +51,9 @@ let x = -22.2,
 // Ссылки на вид с улицы сохраняют обычный старт для главной страницы.
 const viewpoints = new Map([
   ...districtViews,
-  ['#20', [231, 15, -0.09, 0.391]],
-  ['#ferina', [313, 11.5, PI, 0.353]],
-  ['#peace', [269, -41, 1.66, 0.431]],
+  ['#20', [232, 16, 0.22, 0.391]],
+  ['#ferina', [313, center20, PI, 0.353]],
+  ['#peace', [269, -37, 1.66, 0.381]],
   ['#railway201', [245, -39, 2.01, 0.421]],
   ['#20-1', [243, 19, -2.35, 0.43]],
   ['#bins201', [212, 8.35, 2.83, -0.065]],
@@ -237,8 +237,8 @@ function drawMap() {
   }
   p.textAlign = 'center'
   p.textBaseline = 'middle'
-  for (const [u, v, w, d, id] of footprints) {
-    p.fillStyle = id === '53' ? '#d18b50' : '#a9a899'
+  for (const [u, v, w, d, id, annexView] of footprints) {
+    p.fillStyle = annexView ? '#c6bcaa' : id === '53' ? '#d18b50' : '#a9a899'
     p.fillRect(u, v, w, d)
     if (id === '53/1') {
       p.fillStyle = '#fffdf5'
@@ -353,8 +353,7 @@ plan.onclick = (e) => {
   else if (u >= -9 && u <= 7 && v >= 26.5 && v <= 97) openView('#51')
   else {
     const lot = footprints.find(([x, y, w, d]) => u >= x && u <= x + w && v >= y && v <= y + d)
-    if (u >= 263 && u <= 288.26 && v >= -21.2 && v < -15) openView('#peace')
-    else if (u > 282 && u <= 288.26 && v >= -15 && v <= 38) openView('#ferina')
+    if (lot?.[5]) openView(lot[5])
     else if (u >= 81 && u <= 181 && v >= 107 && v <= 223)
       openView(v < 138 ? '#field' : u > 150 && v < 169 ? '#court' : '#school')
     else if (lot?.[4]) openView('#' + lot[4].replace('/', '-'))

@@ -1,5 +1,5 @@
 import { house201 } from './house201.js'
-import { house20 } from './house20.js'
+import { house20, north20, south20 } from './house20.js'
 import { house51 } from './house51.js'
 import { panelWall } from './openings.js'
 import { yardEntries, cornerFacade, yardDepth, yardFacade } from './yardFacade.js'
@@ -338,7 +338,7 @@ export function houses() {
   }
   building(177, -17, 257, 1, 9, 0xe2d6c1, [null, 'far'], '20/1')
   house201()
-  building(263, -15, 282, 38, 12, 0xa49780, ['far'], '20')
+  building(263, north20, 282, south20, 12, 0xa49780, ['far'], '20')
   house20()
   building(268, 52, 284, 79, 2, 0xd5b98d, surrounding, '22А')
   building(194, 36, 207, 78, 2, 0xe1c48a, surrounding, '264')

@@ -79,8 +79,19 @@ const result = await build({
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
  }
+ // Над пристройками остаётся просвет, справа магазин примыкает к дому.
+ function northFace(u,z){
+   return new T.Raycaster(new T.Vector3(u,z,-24),new T.Vector3(0,0,1),0,26).intersectObjects(scene.children)[0]?.point.z
+ }
+ if(!(northFace(277,9)>-4 && northFace(277,9)<-3 && northFace(277,2)<-18.9 &&
+      northFace(259,2)<-21 && !northFace(259,9)))throw Error('Смешаны контуры пристроек и жилых этажей')
+ x=262.5;y=-27
+ for(let j=0;j<170;j++)move(0,.1)
+ for(let j=0;j<110;j++)move(-2/110,.1)
+ for(let j=0;j<50;j++)move(-.05,.1)
+ if(Math.hypot(x-258,y-6)>.01)throw Error('Закрыт проход между домами 20 и 20/1')
  // Из двора доходим до каждой двери и проверяем открытые переходы над ней.
- for(const v of [2.5,22.5]){
+ for(const v of entries20){
    x=254;y=v
    for(let j=0;j<85;j++)move(.1,0)
    if(x<261.8||x>262.1||elevation20(x,y)<.8)throw Error('Закрыт вход дома 20 у '+v)
