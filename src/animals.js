@@ -129,7 +129,7 @@ function cat({ root, part, shadow }, ginger, route) {
       node.rotation.y = 0.17 * sin(time * 2 - i * 0.47)
     })
   }
-  return { body, update }
+  return { body, update, kind: 'cat', pitch: ginger ? 1.01 : 0.88 }
 }
 
 function pigeon({ root, part, shadow }, index, home, away, delay) {
@@ -225,7 +225,15 @@ function pigeon({ root, part, shadow }, index, home, away, delay) {
     shade.position.copy(pos)
     shade.position.y += 0.009
   }
-  return { body, update }
+  return {
+    body,
+    update,
+    kind: 'pigeon',
+    pitch: 0.91 + 0.035 * (index % 4),
+    get flying() {
+      return flight !== null
+    },
+  }
 }
 
 export function createAnimals(scene) {
@@ -272,6 +280,36 @@ export function createAnimals(scene) {
     birds.forEach((animal, i) => animal.update(dt, time + i, px, py, cats))
     draw()
   }
+  const greeted = new Set()
+  let nextCoo = 0
+  function listen(now, x, y) {
+    // Два порога, чтобы кошка не реагировала на каждый шаг у границы слышимости.
+    for (const cat of cats) {
+      const p = cat.body.position
+      const d = Math.hypot(p.x - x, p.z - y)
+      if (d > 6) greeted.delete(cat)
+      if (d < 3.8 && !greeted.has(cat)) {
+        greeted.add(cat)
+        nextCoo = Math.max(nextCoo, now + 1.05)
+        return cat
+      }
+    }
+    if (now < nextCoo) return
+    // В стае воркует один голубь, пока он на земле или на парапете.
+    let nearest,
+      range = 6.5
+    for (const bird of birds) {
+      if (bird.flying) continue
+      const p = bird.body.position,
+        d = Math.hypot(p.x - x, p.z - y, p.y)
+      if (d < range) {
+        nearest = bird
+        range = d
+      }
+    }
+    if (nearest) nextCoo = now + 3.4 + Math.random() * 2.8
+    return nearest
+  }
   update(0, Infinity, Infinity)
-  return { cats, birds, update }
+  return { cats, birds, update, listen }
 }

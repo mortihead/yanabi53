@@ -257,10 +257,21 @@ const result = await build({
  const starts=cats.map(cat=>cat.body.position.clone())
  const homes=birds.map(bird=>bird.body.position.clone())
  const first=homes[0]
+ const {listen}=animals
+ if(listen(0,-20,21))throw Error('Слышны далёкие животные')
+ if(listen(1,16.53,7.87)!==cats[0] || listen(1.2,16.53,7.87))throw Error('Кошка должна мяукнуть один раз при встрече')
+ if(!birds.includes(listen(2.2,16.53,7.87))||listen(2.3,16.53,7.87))throw Error('Голуби должны ворковать по одному с паузой')
+ listen(3,-20,21)
+ if(listen(4,16.53,7.87)!==cats[0])throw Error('Кошка не отреагировала на возвращение')
+ for(const cat of cats.slice(1)){
+   const p=cat.body.position
+   if(listen(5,p.x,p.z)!==cat)throw Error('Кошка не мяукает')
+ }
  for(let i=0;i<10;i++)animals.update(.04,-20,21)
  if(first.distanceTo(birds[0].body.position)<.07)throw Error('Голубь не ходит')
  for(let i=0;i<15;i++)animals.update(.04,first.x,first.z)
- if(birds[0].body.position.y<1)throw Error('Голубь не взлетел при приближении')
+ if(!birds[0].flying || birds[0].body.position.y<1)throw Error('Голубь не взлетел при приближении')
+ if(listen(10,first.x,first.z)?.flying)throw Error('Голубь воркует в полёте')
  const landed=new Set()
  for(let i=0;i<500;i++){
    animals.update(.04,-20,21)
@@ -301,6 +312,7 @@ const result = await build({
  `,
   },
   bundle: true,
+  loader: { '.mp3': 'binary' },
   write: false,
 })
 const browser = await chromium.launch({ channel: 'chrome', headless: true })

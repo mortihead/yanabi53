@@ -1,3 +1,4 @@
+import { windTime } from './wind.js'
 import { infillElevation } from './infill202.js'
 import { center51, driveY, north51, railwayCenterY } from './layout53.js'
 import { landscaping, grove, gardenFences } from './landscape.js'
@@ -592,7 +593,7 @@ function update(dt) {
   walked += Math.hypot(oldX - x, oldY - y)
   const step = walked - lastStep > (speed > 4 ? 1.53 : 1.08)
   if (step) lastStep = walked
-  if (sound) audioTick(step)
+  if (sound) audioTick(step, animals, windowView ? Infinity : x, y, yaw)
   visit()
 }
 let last = 0,
@@ -602,6 +603,7 @@ function frame(now) {
   const dt = Math.min(0.045, (now - last) / 1000)
   last = now
   elapsed += dt
+  if (!started || (playing && !atlas.open)) windTime.value += dt
   if (playing && !atlas.open) {
     update(dt)
     animals.update(dt, windowView ? Infinity : x, y)

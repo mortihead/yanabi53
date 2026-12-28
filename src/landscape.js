@@ -1,3 +1,4 @@
+import { yardTree } from './wind.js'
 import {
   PI,
   beam,
@@ -144,7 +145,7 @@ function clear(x, y) {
     return (x - u - dx * t) ** 2 + (y - v - dy * t) ** 2 < (w * 0.5 + 0.71) ** 2
   })
 }
-function sapling(x, y) {
+const sapling = yardTree(function (x, y) {
   const h = 6.4 + rand() * 5.6,
     r = h * (0.22 + rand() * 0.12)
   const tint = [0x476637, 0x617b39, 0x547543, 0x3e633f, 0x738945][Math.floor(rand() * 5)]
@@ -160,7 +161,7 @@ function sapling(x, y) {
   }
   blob(x, y, h * 0.81, r * 1.58, r * 1.52, h * 0.41, tint, true)
   shadow(x, y, r * 3.2, r * 2.7)
-}
+})
 export function landscaping() {
   setSeed(68049)
   // Границы посадок по спутниковому снимку. В середине дворов оставлены поляны.

@@ -1,3 +1,4 @@
+import { yardTree } from './wind.js'
 import { garden51 } from './garden51.js'
 import { canvas, setSeed, PI, beam, blob, block, shadow, rand, pick, instance } from './world.js'
 import * as T from 'three'
@@ -45,7 +46,7 @@ function crown(x, y, z, r, p, detail) {
       }
   }
 }
-export function tree(x, y, h, detail = true, autumnBirch = false) {
+export const tree = yardTree(function (x, y, h, detail = true, autumnBirch = false) {
   const p = autumnBirch ? pick([shades[2], [0x6d753b, 0x9b9e46, 0xc3b448]]) : pick(shades),
     birch = autumnBirch || rand() < 0.49,
     c = birch ? 0xd4d0b9 : 0x564835,
@@ -68,7 +69,7 @@ export function tree(x, y, h, detail = true, autumnBirch = false) {
     crown(u, v, z, h * ((autumnBirch ? 0.105 : 0.141) + rand() * 0.054), p, detail)
   }
   shadow(x, y, h * 0.92, h * 0.79)
-}
+})
 export function trees() {
   setSeed(530951)
   for (const [x, y, h] of [
@@ -199,7 +200,7 @@ function limb(x, y, z, u, v, t, r, c) {
   )
 }
 
-function springTree(x, y, h, birch, tips, whitewash = false) {
+const springTree = yardTree(function (x, y, h, birch, tips, whitewash = false) {
   const c = birch ? 0xd4cab4 : 0x624b3c
   const diameter = h * (birch ? 0.021 : 0.033)
   block(x, y, diameter, diameter)
@@ -278,9 +279,9 @@ function springTree(x, y, h, birch, tips, whitewash = false) {
       }
     }
   }
-}
+})
 
-export function spruce(x, y, h) {
+export const spruce = yardTree(function (x, y, h) {
   block(x, y, 0.23, 0.23)
   limb(x, y, 0, x, y, h, 0.22, 0x625143)
   for (let i = 0; i < 11; i++) {
@@ -300,7 +301,7 @@ export function spruce(x, y, h) {
     }
   }
   shadow(x, y, h * 0.36, h * 0.34)
-}
+})
 
 function yardTrees() {
   setSeed(535103)

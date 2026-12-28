@@ -1,3 +1,4 @@
+import { windMaterial } from './wind.js'
 import * as T from 'three'
 import { bulb, halo, illuminate, lightPool, night, setNight, windowMaterial } from './night.js'
 export const scene = new T.Scene(),
@@ -28,6 +29,7 @@ mat.onBeforeCompile = illuminate
 const vec = new T.Vector3(),
   obj = new T.Object3D()
 export function instance(g, m, color, x, y, z, w, d, h, a = 0, tilt = 0, roll = 0, casts = true) {
+  m = windMaterial(m)
   obj.position.set(x, z, y)
   obj.scale.set(w, h, d)
   obj.rotation.set(tilt, -a, roll, 'YXZ')
