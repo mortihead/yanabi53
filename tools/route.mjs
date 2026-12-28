@@ -47,6 +47,15 @@ const result = await build({
    if(!(Math.abs(cornerY+18.2)<.01 && loggiaY-cornerY>.12 && loggiaY-cornerY<.2 && Math.abs(railwayY(61.45,z)-cornerY)<.01))
      throw Error('Неверное положение лоджии на углу дома 53 на этаже '+(floor+2))
    const landing=z-3.13/2
+   // Измеряем оба края проёмов в долях ширины фасадной плиты.
+   const tile=(8.42-.035)/18
+   for(const [left,right,h] of [[1,5,z],[8,11,z],[12.5,14,z],[16,18,landing]]){
+     for(const [u,inside] of [[left-.09,false],[left+.09,true],[right-.09,true],[right+.04,false]]){
+       const [surface]=facadeX(7.6,8.5-u*tile,h+.12)
+       if(!(inside ? surface<7.21 && surface>7 : surface>7.31))
+         throw Error('Край проёма у плиты '+u+' на этаже '+(floor+2)+' у дома 53, X='+surface)
+     }
+   }
    const [glassX]=facadeX(8.7,.91,landing)
    const [wallX]=facadeX(8.7,.91,z+.06)
    const [aboveX]=facadeX(8.7,.91,landing+.5)
@@ -89,7 +98,7 @@ const result = await build({
  if(Math.abs(facadeX(7.5,30.27,2.11)[0]-7)>.01 || facadeX(7.5,32.6325,2.11)[0]<7.05)
    throw Error('У угла дома 51 должно быть одно окно с решёткой')
  if(facadeX(9,32.91,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of [...districtViews.map(([name])=>name),'#20','#ferina','#peace','#20-1','#bins201','#railway201','#yanabi-south','#yanabi-north','#east68','#20-2','#22А','#262','#school','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat']){
+ for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#bins201','#railway201','#yanabi-south','#yanabi-north','#east68','#20-2','#22А','#262','#school','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)

@@ -159,37 +159,84 @@ export function yardFacade(left, right, y, entries, floors, pitch, height) {
   shadow(left + nicheWidth, y, 4.2, 3.32)
 }
 
+// Вертикальные швы продолжаются над и под окнами, но не пересекают рамы.
+function cornerJoints({ b }, tile, width, height, pitch, flats, landings) {
+  const openings = [...flats, ...landings]
+  for (const n of [1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 12.5, 14, 15, 16, 17]) {
+    const x = n * tile
+    let low = base
+    for (const [u, z, w, h] of openings) {
+      if (Math.abs(u - x) >= w / 2 - 0.001) continue
+      const high = z - h / 2
+      if (high > low) b(x, sideDepth + 0.004, (low + high) / 2, 0.014, 0.012, high - low, seam)
+      low = z + h / 2
+    }
+    b(x, sideDepth + 0.004, (low + height) / 2, 0.014, 0.012, height - low, seam)
+  }
+  // Ряды облицовки совпадают с верхом и низом окон квартир.
+  for (const [, z] of landings) {
+    const center = z + pitch / 2
+    for (const s of [-1, 1]) {
+      b(0.5 * tile, sideDepth + 0.003, center + s * 0.77, tile, 0.012, 0.018, seam)
+      b(3 * tile, sideDepth + 0.003, center + s * 0.89, 4 * tile, 0.012, 0.018, seam)
+      b((width + 5 * tile) / 2, sideDepth + 0.003, center + s * 0.77, width - 5 * tile, 0.012, 0.018, seam)
+    }
+  }
+  b(width / 2, sideDepth + 0.003, height - 0.9, width, 0.012, 0.018, seam)
+}
+
 // Перпендикулярное крыло у бульвара замыкает нишу слева.
 export function cornerFacade(y, floors, pitch, height) {
   const face = frame(7, 8.5, -PI / 2)
   const width = 8.5 - y + recess
-  const stairEdge = width - 1.32
-  const wide = 4.39,
-    narrow = 6.29
-  residentialWall(face, 0, stairEdge, sideDepth, sideDepth, height, pitch, floors, [
-    [1.58, 2.45, 4],
-    [wide, 1.71, 3],
-    [narrow, 0.96, 2],
-  ])
   const { b, line } = face
+  const tile = (width - 0.035) / 18
+  // Положение левого края и ширина проёма в плитах, затем число створок.
+  const bays = [
+    [1, 4, 4],
+    [8, 3, 3],
+    [12.5, 1.5, 2],
+    [16, 2, 2],
+  ]
+  const columns = bays.map(([start, span, panes]) => [(start + span / 2) * tile, span * tile, panes])
+  const [, [wide, hallWidth], [narrow, kitchenWidth]] = columns
+  const stairEdge = 16 * tile
   b(width / 2, sideDepth / 2, height + 0.085, width, sideDepth + 0.28, 0.168, roof)
-  // Нижняя площадка пересекает границу первого этажа. В этой полосе
-  // проёмы прорезаются от цоколя, без перемычки на уровне перекрытия.
-  const stair = width - 0.65
-  const openings = []
+  const flats = [],
+    landings = []
   for (let row = 0; row < floors; row++) {
-    const z = 5.38 + (row - 0.5) * pitch
-    openings.push([stair, z, 1.02, 0.76])
-    glazing(face, stair, z, 1.02, 2, white, row, sideDepth - 0.25, 0.76)
-    b(stair, sideDepth - 0.112, z + 0.37, 1.02, 0.222, 0.045, 0x897f71)
-    b(stairEdge, sideDepth + 0.006, z + pitch / 2, 0.016, 0.014, pitch, seam)
-    b(stair, sideDepth + 0.005, z + pitch / 2, 1.3, 0.016, 0.019, seam)
+    for (const [index, [u, w, panes]] of columns.entries()) {
+      const stair = index === 3
+      const z = 5.38 + (row - (stair ? 0.5 : 0)) * pitch
+      const h = stair ? 0.76 : index === 0 ? 1.78 : 1.54
+      const wood = index === 0 && row === 1
+      const openings = stair ? landings : flats
+      openings.push([u, z, w, h])
+      glazing(
+        face,
+        u,
+        z,
+        w,
+        panes,
+        wood ? timber : white,
+        row + index,
+        sideDepth - (index === 0 ? 0.21 : 0.25),
+        h,
+        wood,
+      )
+      b(u, sideDepth - 0.112, z + h / 2 - 0.022, w, 0.222, 0.044, 0x897f71)
+      b(u, sideDepth - 0.078, z - h / 2 + 0.006, w, 0.151, 0.044, 0x928c81)
+    }
   }
-  panelWall(face, stairEdge, width, 0, height, sideDepth, sideDepth, panel, openings)
+  // Низ первого лестничного окна заходит на первый этаж.
+  panelWall(face, 0, stairEdge, base, height, sideDepth, sideDepth, panel, flats)
+  panelWall(face, stairEdge, width, 0, height, sideDepth, sideDepth, panel, landings)
+  cornerJoints(face, tile, width, height, pitch, flats, landings)
+  b(wide, sideDepth + 0.01, height - 1.24, 0.11, 0.025, 0.16, 0x584e42)
   block(...face.at(width / 2, sideDepth / 2), width, sideDepth, face.angle)
   const ground = [
-    [wide, 2.14, 1.71, 1.58],
-    [narrow, 2.14, 0.96, 1.58],
+    [wide, 2.14, hallWidth, 1.58],
+    [narrow, 2.14, kitchenWidth, 1.58],
   ]
   panelWall(face, 2.98, stairEdge, 0, base, sideDepth, sideDepth, 0xe7be7e, ground)
   for (const [u, z, w, h] of ground) {
@@ -213,14 +260,14 @@ export function cornerFacade(y, floors, pitch, height) {
       0x868179,
     )
   for (const [u, row] of [
-    [4.83, 0],
-    [3.92, 2],
-    [3.82, 4],
-    [3.85, 7],
+    [wide + tile, 0],
+    [wide - tile, 2],
+    [wide - tile, 4],
+    [wide - tile, 7],
   ]) {
     const z = 4.26 + pitch * row
     compressor(face, u, z, sideDepth)
-    const outer = row === 0 ? 5.57 : 3.3
+    const outer = row === 0 ? 11.7 * tile : 7.3 * tile
     line(u, 0.36, z, outer, 0.36, z + 0.27, 0.031, 0x635e53)
     line(outer, 0.36, z + 0.27, outer - 0.09, 0.36, z + 1.67, 0.031, 0x635e53)
   }

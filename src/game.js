@@ -90,7 +90,7 @@ const viewpoints = new Map([
   ['#playground', [38.68, 26.1, -1.803, 0.185]],
   ['#yard', [11.2, 32.57, -1.07, 0.356]],
   ['#stairs', [25.5, 8.67, 3.38, 0.48]],
-  ['#corner', [7.92, 6.28, -1.077, 0.79]],
+  ['#corner', [16, 5, -3.064, 0.685]],
   ['#window', [11.5, 2.1, 0.995, -0.124]],
   ['#51-1', [33, 35.9, 0.81, 0.103]],
   ['#53-2', [122, -38, PI / 2, 0.431]],
@@ -103,7 +103,7 @@ function openView(hash = location.hash) {
   panoramaLift =
     hash === '#peace'
       ? 2.7
-      : hash === '#ferina'
+      : hash === '#ferina' || hash === '#corner'
         ? 1.5
         : hash === '#drive'
           ? 0.83
