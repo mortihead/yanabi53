@@ -25,6 +25,8 @@
 ## Новая часть квартала
 
 - [Лицей № 68](https://mortihead.github.io/yanabi53/#school), [беговые дорожки](https://mortihead.github.io/yanabi53/#field) и [баскетбольная площадка](https://mortihead.github.io/yanabi53/#court)
+- [Парковка и трансформаторная будка у лицея](https://mortihead.github.io/yanabi53/#parking68)
+- [Двор дома 49](https://mortihead.github.io/yanabi53/#yard49) и [кошки с голубями у контейнеров](https://mortihead.github.io/yanabi53/#bins49)
 - [Тропинки у дома 49](https://mortihead.github.io/yanabi53/#trail)
 - [Дом 49](https://mortihead.github.io/yanabi53/#49), [49/1](https://mortihead.github.io/yanabi53/#49-1), [49/2](https://mortihead.github.io/yanabi53/#49-2), [49/3](https://mortihead.github.io/yanabi53/#49-3)
 - [Дом 24](https://mortihead.github.io/yanabi53/#24), [24/1](https://mortihead.github.io/yanabi53/#24-1), [24/2](https://mortihead.github.io/yanabi53/#24-2), [24/3](https://mortihead.github.io/yanabi53/#24-3)

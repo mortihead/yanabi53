@@ -1,3 +1,4 @@
+import { puddles } from './puddles.js'
 import { passenger } from './passenger.js'
 import { createWeather, forecast, rain } from './weather.js'
 import { createBus } from './bus.js'
@@ -57,6 +58,7 @@ let playing = false,
   sound = false,
   renderer,
   animals,
+  water,
   bus,
   rider,
   weather,
@@ -83,12 +85,15 @@ const viewpoints = new Map([
   ['#20-2', [164, 17, -1.57, 0.48]],
   ['#22А', [261, 68, -0.46, 0.19]],
   ['#262', [115, 48, 1.57, 0.15]],
+  ['#parking68', [79.65, 103.3, 0.601, -0.186]],
   ['#north68', [162.8, 104.7, 1.962, -0.01]],
   ['#east68', [170, 184.6, -3.04, 0.302]],
   ['#school', [96, 188, 0, 0.18]],
   ['#field', [116, 134, -0.29, -0.065]],
   ['#court', [157, 164, -1.34, 0.04]],
-  ['#trail', [17, 119, 0.84, 0.03]],
+  ['#yard49', [27.4, 104.7, 2.035, -0.135]],
+  ['#bins49', [27.48, 106.6, 1.22, -0.155]],
+  ['#trail', [20.4, 122, 0.84, 0.03]],
   ['#264', [182, 76, -1.23, 0.206]],
   ['#boulevard51', [-35, center51, 0, 0.39]],
   ['#stores51', [-19, 64.5, 0.52, 0.163]],
@@ -133,6 +138,8 @@ function openView(hash = location.hash) {
     {
       '#railway-annexes': 10.5,
       '#clinic-corner': 0.87,
+      '#yard49': 1.3,
+      '#parking68': 1.2,
       '#north68': 0.98,
       '#peace': 2.7,
       '#ferina': 1.5,
@@ -183,6 +190,7 @@ function init() {
   street()
   trees()
   landscaping()
+  water = puddles()
   finish()
   animals = createAnimals(scene)
   bus = createBus(scene)
@@ -435,12 +443,15 @@ function showMap() {
   for (const [label, hash] of [
     ['ЛиАЗ № 110 у остановки', '#bus'],
     ['Лицей № 68', '#school'],
+    ['Парковка у школьного забора', '#parking68'],
     ['Лицей со стороны садиков', '#north68'],
     ['Торец лицея со стороны Ферина', '#east68'],
     ['Беговые дорожки лицея', '#field'],
     ['Баскетбольная площадка', '#court'],
     ['Тропинки у дома 49', '#trail'],
-    ['Двор дома 49', '#49'],
+    ['Двор дома 49', '#yard49'],
+    ['Кошки и голуби у дома 49', '#bins49'],
+    ['Балконы дома 49', '#49'],
     ['Двор дома 24', '#24'],
     ['Магазины дома 53/2', '#53-2'],
     ['Пристройки 53/2 и 20/1', '#railway-annexes'],
@@ -806,6 +817,7 @@ function frame(now) {
     renderer.shadowMap.needsUpdate = true
     dirty = false
   }
+  water.visible = Math.hypot(cx - 90, cy - 111) < 47
   renderer.render(scene, camera)
   requestAnimationFrame(frame)
 }

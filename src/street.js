@@ -5,6 +5,8 @@ import { gardenFences, trails } from './landscape.js'
 import { district } from './district.js'
 import { parkedCar } from './parking.js'
 import { officeFence } from './officeFence.js'
+import { yard49 } from './yard49.js'
+import { parking68 } from './parking68.js'
 import { drive } from './yard.js'
 import {
   PI,
@@ -79,7 +81,8 @@ function streets() {
   path(67, 9, 80.5, 9, 5)
   path(80.5, 9, 192, 9, 5, false, true)
   path(78, 11.5, 78, 25, 5)
-  path(78, 25, 78, 111, 5, false, true)
+  path(78, 25, 78, 99.5, 5, false, true)
+  path(78, 99.5, 78, 102, 5)
   path(66, -17.5, 92, -17.5, 13)
   path(70, -10, 88, -10, 9)
   for (const s of [-1, 1]) {
@@ -440,4 +443,6 @@ export function street() {
   district({ path, rail, lamp, bench, yardSlide })
   trails(path)
   railwayPlantings(lamp)
+  parking68(lamp)
+  yard49(path, lamp, cable)
 }

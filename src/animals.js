@@ -165,7 +165,7 @@ function pigeon({ root, part, shadow }, index, home, away, delay) {
     const pos = body.position
     elapsed += dt
     const startled =
-      pos.y < 1 &&
+      pos.y < 2.5 &&
       (Math.hypot(pos.x - px, pos.z - py) < 2.05 ||
         cats.some(({ body }) => body.position.distanceTo(pos) < 1.17))
     if (!flight && (elapsed >= delay || startled)) {
@@ -259,6 +259,19 @@ export function createAnimals(scene) {
       [200.5, 0.05, 10.54],
       [207.9, 0.05, 10.74],
     ]),
+    cat(shapes, true, [
+      [27.05, 0.058, 111.58],
+      [31.35, 0.058, 111.53],
+      [30.68, 0.058, 110.26],
+      [26.42, 0.058, 110.32],
+    ]),
+    cat(shapes, false, [
+      [28.95, 0.058, 110.36],
+      [26.97, 0.058, 108.94],
+      [21.45, 0.058, 109.02],
+      [27.61, 0.058, 107.85],
+      [31.28, 0.058, 108.53],
+    ]),
   ]
   const birds = [
     [[19.59, asphalt, 6.63], [34, asphalt, 7.64], 7],
@@ -271,6 +284,10 @@ export function createAnimals(scene) {
     [[204.8, 0.05, 11.77], [213, 0.05, 9.2], 9],
     [[204.1, 0.05, 11.32], [214.6, 0.05, 8.48], 11],
     [[203.42, 0.05, 12.03], [212.47, 0.05, 10.17], 13],
+    [[26.59, 2.24, 112.83], [27.7, 0.006, 119.54], 8],
+    [[27.73, 2.24, 112.81], [29.51, 0.006, 119.35], 10],
+    [[29.29, 2.24, 113.02], [31.2, 0.006, 118.9], 12],
+    [[30.98, 2.24, 112.81], [30.15, 0.006, 118.46], 14],
   ].map(([home, away, delay], i) => pigeon(shapes, i, home, away, delay))
   const draw = shapes.finish()
   let time = 0

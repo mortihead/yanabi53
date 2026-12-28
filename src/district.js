@@ -1,13 +1,14 @@
 import { railwayCenterY } from './layout53.js'
 import * as T from 'three'
 import { windowMaterial } from './night.js'
-import { PI, box, canvas, instance, frame, footprints, shadow, wall, setSeed } from './world.js'
+import { PI, box, block, canvas, instance, frame, footprints, shadow, wall, setSeed } from './world.js'
 import { entrance } from './house51.js'
 import { compressor } from './frontage.js'
 import { parkedCar } from './parking.js'
 import { tree } from './trees.js'
 import { yard201 } from './house201.js'
 import { yard20 } from './house20.js'
+import { yardFacade49 } from './house49.js'
 import { school } from './school.js'
 
 const east = -PI / 2,
@@ -30,6 +31,7 @@ export const residences = [
   ['22', 249.5, 73.25, 4, west],
 ]
 export const districtViews = residences.map(([id, x, y, count, a]) => {
+  if (id === '49') return ['#49', [25.7, 117.1, 2.72, 0.448]]
   const offset = id === '22' ? 14 : count === 2 ? 5 : count === 6 ? 34 : 22
   return [
     '#' + id.replace('/', '-'),
@@ -104,7 +106,10 @@ function residential([id, x, y, count, a], index, path) {
     d = vertical ? length : depth
   footprints.push([x - w / 2, y - d / 2, w, d, id])
   const tone = [0xb8a991, 0xb1a696, 0xc0ad98, 0xb9afa0][index % 4]
-  box(x, y, height / 2, w, d, height, tone, 0, true, wall)
+  // На доме 49 оставляем место под панели с настоящими оконными проёмами.
+  const inset = id === '49' ? 0.3 : 0
+  box(x - inset / 2, y, height / 2, w - inset, d - 2 * inset, height, tone, 0, false, wall)
+  block(x, y, w, d)
   box(x, y, 0.4, w + 0.08, d + 0.08, 0.8, 0x797773)
   box(x, y, height + 0.08, w + 0.25, d + 0.25, 0.16, 0x565557)
   const axis = frame(x, y, a)
@@ -113,6 +118,10 @@ function residential([id, x, y, count, a], index, path) {
     const yard = side === 1
     shadow(...f.at(0, 0), length * 1.3, 5, f.angle)
     for (let row = 0; row <= 8; row++) f.b(0, 0.01, 3.9 + row * pitch, length, 0.028, 0.036, 0x897d70)
+    if (yard && id === '49') {
+      yardFacade49(f, count, section, pitch, height, depth, path)
+      continue
+    }
     for (let i = 0; i < count; i++) {
       const u = (i + 0.5) * section - length / 2
       if (yard) {
@@ -195,6 +204,7 @@ function residential([id, x, y, count, a], index, path) {
     }
     if (yard) f.b(0, 0.12, 3.22, length - 0.48, 0.098, 0.098, 0xe3aa38)
     f.sign(-length / 2 + 1.3, 0.07, 3.46, 2, 0.56, id, 'white', '#265781')
+    if (id === '49') continue
     const end = frame(...axis.at((side * length) / 2, 0), a - (side * PI) / 2)
     for (let row = 0; row < 9; row++) {
       for (const t of [-1, 1])
@@ -267,6 +277,7 @@ export function district({ path, rail, lamp, bench, yardSlide }) {
             : [116, 201]
     const s = [9, 210, 220].includes(x) ? 1 : -1
     for (let y = start; y <= end; y += 16) {
+      if (x === 9 && y === 116) continue
       lamp(x + s * 3.14, y, PI / 2)
       path(x + s * 2.35, y + 4.4, x + s * 5.36, y + 4.4, 5.75)
       parkedCar(
@@ -297,6 +308,7 @@ export function district({ path, rail, lamp, bench, yardSlide }) {
       )
         continue
       if (y >= 168 && (x === 224 || x === 31)) continue
+      if ((x === 18 || x === 31) && y < 130) continue
       tree(x, y, 6 + ((y + x) % 6), false)
     }
   }

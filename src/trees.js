@@ -366,3 +366,14 @@ function yardTrees() {
     springTree(x, y, h, false, tips)
   garden51((x, y, h) => springTree(x, y, h, false, tips, true))
 }
+
+export function shrubs(x, y, r) {
+  shadow(x, y, 3.3 * r, 2.7 * r)
+  for (let i = 0; i < 9; i++) {
+    const u = x + Math.sin(2.4 * i) * r * 0.58,
+      v = y + Math.cos(2.4 * i) * r * 0.47
+    const h = (0.38 + rand() * 0.49) * r
+    beam(x, y, 0.04, u, v, h, 0.034, 0x594a35)
+    blob(u, v, h, r * 0.88, r * 0.81, r * 0.83, [0x617331, 0x4b6233, 0x738a39, 0x9c9b3d][i % 4], true)
+  }
+}
