@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { windowMaterial } from './night.js'
 import { PI, box, canvas, instance, frame, footprints, shadow, wall, setSeed } from './world.js'
 import { entrance } from './house51.js'
 import { compressor } from './frontage.js'
@@ -42,6 +43,14 @@ const plane = new T.PlaneGeometry()
 // У повторяющихся секций рамы и откосы объединены на одной текстуре. Плиты и парапеты объёмные.
 function sash(count, wood = false) {
   return new T.MeshLambertMaterial({
+    emissiveMap: canvas(80 * count, 154, (p) => {
+      const g = p.createLinearGradient(0, 14, 0, 145)
+      g.addColorStop(0, '#fff')
+      g.addColorStop(1, '#999')
+      p.fillStyle = g
+      for (let j = 0; j < count; j++) p.fillRect(7 + j * 80, 14, 66, 131)
+      if (wood) p.clearRect(0, 48, count * 80, 5)
+    }),
     map: canvas(80 * count, 154, (p, w, h) => {
       p.fillStyle = '#50483d'
       p.fillRect(0, 0, w, h)
@@ -83,7 +92,8 @@ const patterned = new T.MeshLambertMaterial({
 })
 function windowPanel(f, u, v, z, w, h, type, key) {
   const tint = [0xffffff, 0xccc8be, 0xdddfe2, 0xf2eeea, 0xb6b8bf][key % 5]
-  instance(plane, panes[type], tint, ...f.at(u, v), z, w, 1, h, f.angle, 0, 0, false)
+  const center = f.at(u, v)
+  instance(plane, windowMaterial(panes[type], center, z), tint, ...center, z, w, 1, h, f.angle, 0, 0, false)
   f.b(u, v + 0.026, z - h / 2, w + 0.07, 0.142, 0.054, 0x918b82)
 }
 function residential([id, x, y, count, a], index, path) {

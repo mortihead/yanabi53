@@ -8,7 +8,7 @@ import {
   endPanel,
 } from './cladding.js'
 import * as T from 'three'
-import { instance } from './world.js'
+import { instance, lampLight } from './world.js'
 import { panelWall } from './openings.js'
 import { PI, block, box, frame, footprints, wall, shadow } from './world.js'
 import { glazing, compressor } from './frontage.js'
@@ -185,6 +185,7 @@ function yardEntrance({ b, line, sign, at }) {
   door.b(-0.81, 0.197, 1.6, 0.139, 0.111, 0.285, 0x3c3934)
   door.sign(0, 0.302, 2.14, 0.42, 0.205, '№ 1', 'white', '#254c70')
   door.b(1.13, 0.97, 1.55, 0.208, 1.95, 3.1, green, true)
+  lampLight(...door.at(0, 1), 3, door.angle)
   door.b(0, 1.01, 3.118, 2.64, 2.08, 0.154, 0x81946b)
   door.b(0, 1.044, 3.202, 2.73, 2.16, 0.061, 0x545851)
   door.b(0, 0.855, 0.222, 2.14, 1.71, 0.444, 0xb89c7a)

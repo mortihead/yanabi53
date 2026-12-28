@@ -20,7 +20,15 @@ export function glazing(face, u, z, width, count, trim, row, depth, height, tran
   for (let i = 0; i < count; i++) {
     const x = u + (i - (count - 1) / 2) * span
     const color = glass[(row + (i % 3 === 1 ? 2 : 0)) % glass.length]
-    pane(...at(x, depth + 0.045), angle, (span - 0.065) * (face.widthScale ?? 1), height - 0.12, z, color)
+    pane(
+      ...at(x, depth + 0.045),
+      angle,
+      (span - 0.065) * (face.widthScale ?? 1),
+      height - 0.12,
+      z,
+      color,
+      at(u, depth),
+    )
     if (transom) b(x, depth + 0.07, z + 0.34, span, 0.045, 0.047, trim)
   }
   b(u, depth + 0.064, z - height / 2, width + 0.045, 0.19, 0.055, 0x726f66)

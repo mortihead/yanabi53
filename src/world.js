@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { bulb, halo, illuminate, lightPool, night, setNight, windowMaterial } from './night.js'
 export const scene = new T.Scene(),
   sun = new T.DirectionalLight(),
   hemi = new T.HemisphereLight()
@@ -23,6 +24,7 @@ const pole = new T.CylinderGeometry(0.5, 0.5, 1, 10),
   batches = new Map()
 const mat = new T.MeshLambertMaterial(),
   bark = new T.MeshLambertMaterial({ flatShading: true })
+mat.onBeforeCompile = illuminate
 const vec = new T.Vector3(),
   obj = new T.Object3D()
 export function instance(g, m, color, x, y, z, w, d, h, a = 0, tilt = 0, roll = 0, casts = true) {
@@ -115,7 +117,7 @@ function label(x, y, z, a, w, h, str, fg, bg, sz) {
       p.textBaseline = 'middle'
       p.fillText(str, W / 2, H * 0.54, W * 0.94)
     })
-    labels.set(k, new T.MeshLambertMaterial({ map, alphaTest: 0.42 }))
+    labels.set(k, new T.MeshLambertMaterial({ map, emissiveMap: map, alphaTest: 0.42 }))
   }
   placeSign(x, y, z, a, w, h, labels.get(k))
 }
@@ -143,6 +145,13 @@ export const ao = new T.MeshBasicMaterial({
   }),
 })
 const plane = new T.PlaneGeometry()
+export function lampLight(x, y, z, angle, w = 0.48, d = 0.22, h = 0.08) {
+  const street = z > 6
+  box(x, y, z, w, d, h, 0xece7d7, angle, false, bulb)
+  const size = street ? 4.6 : 1.9
+  instance(plane, halo, 0xffffff, x, y, z - h / 2 - 0.03, size, 1, size, 0, 0, 0, false)
+  lightPool(x, y, street)
+}
 export function shadow(x, y, w, d, a = 0, z = 0.105) {
   instance(plane, ao, 0xffffff, x, y, z, w, 1, d, a, -PI / 2, 0, false)
 }
@@ -167,6 +176,7 @@ export function surface(base, contrast, size, grass = false) {
   map.wrapS = map.wrapT = T.RepeatWrapping
   const m = new T.MeshLambertMaterial({ map })
   m.onBeforeCompile = (s) => {
+    illuminate(s)
     s.vertexShader = s.vertexShader.replace(
       '#include <uv_vertex>',
       `#include <uv_vertex>
@@ -196,6 +206,7 @@ export function lighting() {
       side: T.BackSide,
       depthWrite: false,
       uniforms: {
+        night,
         top: { value: new T.Color() },
         low: { value: new T.Color() },
         light: { value: new T.Vector3() },
@@ -203,15 +214,26 @@ export function lighting() {
       },
       vertexShader:
         'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec3 dir;uniform vec3 top,low,light,cloud;
+      fragmentShader: `varying vec3 dir;uniform vec3 top,low,light,cloud;uniform bool night;
  float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
  void main(){vec3 v=normalize(dir);float t=max(v.y,0.);
  vec3 col=mix(low,top,pow(smoothstep(0.,.86,t),.39));
  vec2 uv=v.xz/(t+.08)*vec2(1.7,3.8);
  float f=.5*noise(uv)+.26*noise(uv*2.2)+.14*noise(uv*4.4)+.065*noise(uv*9.)+.035*noise(uv*18.);
- col=mix(col,cloud,smoothstep(.52,.78,f)*smoothstep(.025,.25,t)*.88);
- float s=max(0.,dot(v,light));col+=cloud*(pow(s,8.)*.23+pow(s,200.)*.58+smoothstep(.99983,.99991,s)*2.);
+ float clouds=smoothstep(.52,.78,f)*smoothstep(.025,.25,t);
+ float s=max(0.,dot(v,light));
+ if(night){
+   vec2 grid=v.xz/(1.+t)*155.;
+   float seed=hash(floor(grid));
+   float r=length(fract(grid)-.5);
+   float star=smoothstep(.97,1.,seed)*(1.-smoothstep(.015,.16,r));
+   col+=vec3(.72,.82,1.)*(star*smoothstep(.04,.44,t)+.065*pow(s,85.)+.15*pow(s,650.)+smoothstep(.99976,.99984,s));
+   col=mix(col,cloud,clouds*.65);
+ }else{
+   col=mix(col,cloud,clouds*.88);
+   col+=cloud*(pow(s,8.)*.23+pow(s,200.)*.58+smoothstep(.99983,.99991,s)*2.);
+ }
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
  }`,
@@ -220,17 +242,45 @@ export function lighting() {
   scene.add(sky)
   scene.fog = new T.FogExp2(0xdce9ec, 0.0064)
   const u = sky.material.uniforms
-  return (evening) => {
-    const v = u.light.value.set(-0.83, evening ? 0.31 : 1.04, 0.64).normalize()
-    u.top.value.set(evening ? 0x5274a7 : 0x2873c6)
-    u.low.value.set(evening ? 0xffbe88 : 0xe9f3f6)
-    u.cloud.value.set(evening ? 0xffdbb1 : 0xfffefa)
+  const presets = {
+    day: {
+      direction: [-0.83, 1.04, 0.64],
+      sky: [0x2873c6, 0xe9f3f6, 0xfffefa],
+      direct: [0xffecd0, 2.48],
+      ambient: [0xd9eaff, 0xe0cdb9, 1.96],
+    },
+    evening: {
+      direction: [-0.83, 0.31, 0.64],
+      sky: [0x5274a7, 0xffbe88, 0xffdbb1],
+      direct: [0xffac66, 3.5],
+      ambient: [0xc2ccfa, 0xbc8c79, 1.26],
+    },
+    night: {
+      direction: [0.7, 0.84, -0.55],
+      sky: [0x060d24, 0x38456b, 0x253961],
+      direct: [0xabc8ff, 0.49],
+      ambient: [0x96b4ff, 0x656da5, 0.41],
+    },
+  }
+  return (time) => {
+    const {
+      direction,
+      sky: [top, low, cloud],
+      direct: [light, strength],
+      ambient: [skyColor, ground, intensity],
+    } = presets[time]
+    setNight(time === 'night')
+    for (const m of labels.values()) m.emissive.set(night.value ? 0x999999 : 0x000000)
+    const v = u.light.value.set(...direction).normalize()
+    u.top.value.set(top)
+    u.low.value.set(low)
+    u.cloud.value.set(cloud)
     scene.fog.color.copy(u.low.value)
-    sun.color.set(evening ? 0xffac66 : 0xffecd0)
-    sun.intensity = evening ? 3.5 : 2.48
-    hemi.color.set(evening ? 0xc2ccfa : 0xd9eaff)
-    hemi.groundColor.set(evening ? 0xbc8c79 : 0xe0cdb9)
-    hemi.intensity = evening ? 1.26 : 1.96
+    sun.color.set(light)
+    sun.intensity = strength
+    hemi.color.set(skyColor)
+    hemi.groundColor.set(ground)
+    hemi.intensity = intensity
     return (x, y) => {
       sky.position.copy(camera.position)
       sun.target.position.set(Math.round(x), 0, Math.round(y))
@@ -259,6 +309,29 @@ glassMaterial.onBeforeCompile = (shader) => {
  diffuseColor.rgb += vec3(.012,.026,.046);`,
     )
 }
-export function pane(x, y, a, w, h, z, color) {
-  box(x, y, z, w, 0.024, h, color, a, false, glassMaterial)
+glassMaterial.emissiveMap = canvas(64, 96, (p, w, h) => {
+  const g = p.createLinearGradient(0, 0, 0, h)
+  g.addColorStop(0, '#fff')
+  g.addColorStop(0.62, '#d6d6d6')
+  g.addColorStop(1, '#ababab')
+  p.fillStyle = g
+  p.fillRect(0, 0, w, h)
+  for (let i = 0; i < w; i += 5) {
+    p.fillStyle = 'rgba(0,0,0,0.07)'
+    p.fillRect(i, 0, 2, h)
+  }
+})
+export function pane(x, y, a, w, h, z, color, center) {
+  box(
+    x,
+    y,
+    z,
+    w,
+    0.024,
+    h,
+    color,
+    a,
+    false,
+    center ? windowMaterial(glassMaterial, center, z) : glassMaterial,
+  )
 }

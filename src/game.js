@@ -23,6 +23,11 @@ const $ = (s) => document.querySelector(s),
   atlas = $('#atlas'),
   plan = $('#plan')
 const touch = matchMedia('(pointer:coarse)').matches
+const times = [
+  ['day', 'День', '#sun'],
+  ['evening', 'Вечер', '#dusk'],
+  ['night', 'Ночь', '#moon'],
+]
 const points = [
   ['Уфа-печать', -16.62, 12.4, -0.23, 0.092],
   ['Остановка', -21, 33, 2.4, 0.09],
@@ -34,7 +39,7 @@ let windowView = false,
   panoramaLift = 0
 let playing = false,
   started = false,
-  evening = false,
+  timeIndex = 0,
   sound = false,
   renderer,
   animals,
@@ -150,7 +155,9 @@ function init() {
   finish()
   animals = createAnimals(scene)
   setTime = lighting()
-  updateLight = setTime(false)
+  const initialTime = new URLSearchParams(location.search).get('time')
+  const index = times.findIndex(([id]) => id === initialTime)
+  changeTime(index < 0 ? 0 : index)
   resize()
   addEventListener('resize', resize)
   if (!document.fullscreenEnabled) $('#full').remove()
@@ -423,13 +430,16 @@ $('#sound').onclick = () => {
   $('#sound use').setAttribute('href', sound ? '#volume' : '#muted')
   $('#sound').title = sound ? 'Выключить звук' : 'Включить звуки двора'
 }
-$('#time').onclick = () => {
-  evening = !evening
-  updateLight = setTime(evening)
+function changeTime(index) {
+  timeIndex = index
+  const [id, label, icon] = times[index]
+  updateLight = setTime(id)
   dirty = true
-  $('#time use').setAttribute('href', evening ? '#dusk' : '#sun')
-  $('#time span').textContent = evening ? 'Вечер' : 'День'
+  $('#time use').setAttribute('href', icon)
+  $('#time span').textContent = label
+  $('#time').setAttribute('aria-label', label + '. Сменить время суток')
 }
+$('#time').onclick = () => changeTime((timeIndex + 1) % times.length)
 $('#full').onclick = () =>
   document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()
 addEventListener('keydown', (e) => {

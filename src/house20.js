@@ -1,6 +1,6 @@
 import { endPanel } from './cladding.js'
 import { peacePoster } from './peace.js'
-import { plaque, PI, frame, footprints, shadow } from './world.js'
+import { plaque, PI, lampLight, frame, footprints, shadow } from './world.js'
 import { panelWall } from './openings.js'
 import { compressor, glazing } from './frontage.js'
 import { tree } from './trees.js'
@@ -40,7 +40,7 @@ function entrance(f, u) {
   }
   b(u - 2.46, 0.82, 0.94, 1.24, 0.15, 1.83, 0x525451)
   b(u + 1, 0.84, 2.19, 0.14, 0.12, 0.31, iron)
-  b(u, 1, 3.45, 0.47, 0.35, 0.11, trim)
+  lampLight(...f.at(u, 1), 3.45, f.angle, 0.47, 0.35, 0.11)
   sign(u - 1.11, 0.8, 2.38, 0.61, 0.43, '20', 'white', '#285880')
   shadow(...f.at(u, 1.9), 4, 8)
 }

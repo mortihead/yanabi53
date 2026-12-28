@@ -7,7 +7,7 @@ import {
   railwayJoint,
   railwayJoints,
 } from './cladding.js'
-import { PI, box, cyl, frame, footprints, shadow, setSeed } from './world.js'
+import { PI, box, cyl, lampLight, frame, footprints, shadow, setSeed } from './world.js'
 import { glazing, compressor } from './frontage.js'
 import { panelWall } from './openings.js'
 import { tree } from './trees.js'
@@ -43,6 +43,7 @@ function porch(f, x, index) {
       0.28,
       [white, cream, 0xe2ad8a][j % 3],
     )
+  lampLight(...f.at(x, 2.62), 3.71, f.angle)
   b(x, 2.37, 3.84, 6.96, 1.92, 0.17, white)
   b(x, 2.72, 0.29, 2.79, 1.56, 0.58, 0x9f9788)
   for (let j = 0; j < 3; j++) b(x, 3.66 + j * 0.33, 0.225 - 0.065 * j, 2.79, 0.33, 0.45 - 0.13 * j, 0xada494)

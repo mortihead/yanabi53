@@ -6,6 +6,7 @@ import { officeFence } from './officeFence.js'
 import { drive } from './yard.js'
 import {
   PI,
+  lampLight,
   box,
   cyl,
   beam,
@@ -148,6 +149,7 @@ function kiosk() {
   sign(0, 1.244, 2.425, 3.2, 0.354, 'У Ф А - П Е Ч А Т Ь', 'white')
   sign(0, 1.01, 0.31, 4, 0.34, 'Г А З Е Т Ы       Ж У Р Н А Л Ы', 'white')
   b(0, 1.25, 2.67, 4.72, 0.66, 0.085, iron, false, 0.11)
+  lampLight(-13.55, 10.36, 2.59, PI / 2, 2.8, 0.13, 0.065)
   const water = frame(-11.52, 14.95, PI / 2)
   water.b(0, 0, 1.14, 1.22, 1.12, 2.28, 0x16478f, true)
   water.b(0, 0, 2.32, 1.3, 1.18, 0.08, white)
@@ -189,23 +191,23 @@ function bench(x, y, a = 0) {
   shadow(x, y, 3.5, 1.47, a)
 }
 function lamp(x, y, a) {
-  const { line, b } = frame(x, y, a)
+  const { line, b, at } = frame(x, y, a)
   cyl(x, y, 4.15, 0.105, 8.3, 0x686865, true)
   cyl(x, y, 0.97, 0.136, 1.94, white)
   line(0, 0, 8.24, 0, 0.46, 8.89, 0.129, iron)
   line(0, 0.46, 8.89, 0, 2.14, 9.43, 0.101, iron)
   b(0, 2.2, 9.45, 0.32, 1, 0.161, iron)
-  b(0, 2.22, 9.356, 0.295, 0.85, 0.047, white)
+  lampLight(...at(0, 2.22), 9.356, a, 0.295, 0.85, 0.047)
 }
 function yardLamp(x, y) {
-  const { line, b } = frame(x, y, -PI / 2)
+  const { line, b, at } = frame(x, y, -PI / 2)
   cyl(x, y, 4.46, 0.133, 8.92, 0x867565, true)
   cyl(x, y, 1.06, 0.152, 2.12, white)
   for (const s of [-1, 1]) {
     line(0, 0, 8.9, s * 0.36, 0, 9.69, 0.105, 0x815b39)
     line(s * 0.36, 0, 9.69, s * 1.94, 0, 10.48, 0.105, 0x815b39)
     b(s * 2.08, 0, 10.51, 0.97, 0.45, 0.213, 0xc3bdb0)
-    b(s * 2.08, 0, 10.373, 0.86, 0.37, 0.09, white)
+    lampLight(...at(s * 2.08, 0), 10.373, -PI / 2, 0.86, 0.37, 0.09)
   }
 }
 function cable(x, y, u, v, h = 7.8) {

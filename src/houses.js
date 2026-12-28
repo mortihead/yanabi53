@@ -23,7 +23,20 @@ import {
 import { courtyardOffice } from './courtyard.js'
 import { linkHouse } from './linkHouse.js'
 import { glazing, boulevardFacade, railwayFacade, railwayShops, easternShops } from './frontage.js'
-import { PI, box, beam, frame, pane, footprints, wall, rand, pick, shadow, setSeed } from './world.js'
+import {
+  PI,
+  box,
+  beam,
+  frame,
+  pane,
+  lampLight,
+  footprints,
+  wall,
+  rand,
+  pick,
+  shadow,
+  setSeed,
+} from './world.js'
 const cream = 0xe6d6b3,
   white = 0xf5f2e4,
   steel = 0x424953,
@@ -44,7 +57,15 @@ function windowBay(face, u, z, w, balcony = false, detail = true) {
     c = pick(glasses)
   for (let j = 0; j < n; j++) {
     const x = u - w / 2 + (w / n) * (j + 0.5)
-    pane(...at(x, v + 0.082), face.angle, w / n - 0.075, h - 0.13, z, rand() < 0.25 ? pick(glasses) : c)
+    pane(
+      ...at(x, v + 0.082),
+      face.angle,
+      w / n - 0.075,
+      h - 0.13,
+      z,
+      rand() < 0.25 ? pick(glasses) : c,
+      at(u, v),
+    )
     if (detail && rand() < 0.24)
       b(x, v + 0.115, z + 0.46, w / n - 0.078, 0.017, 0.41, pick([0x9ca9a5, 0xc0baac, 0x8c9393]))
   }
@@ -193,6 +214,7 @@ function entry(x, y, num) {
   const face = frame(x, y)
   const { b, sign, line } = face
   const corner = num === 1 && x < 66
+  lampLight(x, y + 1.32, !corner && x < 66 ? 3.37 : 3.14, 0)
   b(0, 0.27, 1.64, 3.55, 0.56, 3.3, corner ? 0x679d41 : x < 66 ? 0x7dc557 : 0x75ac66, true)
   b(0, 0.565, 1.58, 1.42, 0.09, 2.46, 0x333e3e)
   b(0, 0.63, 1.55, 1.26, 0.056, 2.3, 0x6a726c)

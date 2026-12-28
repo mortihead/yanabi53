@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { illuminate } from './night.js'
 import { PI, instance, frame, block, shadow } from './world.js'
 
 // Длина, полуширина, высота, база, радиус колеса, задняя и передняя
@@ -21,14 +22,16 @@ finish.onBeforeCompile = (shader) => {
   shader.fragmentShader = shader.fragmentShader.replace(
     '#include <opaque_fragment>',
     `
+ float reflection=night ? .085 : 1.;
  vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
  float sky=smoothstep(.03,.43,ray.y);
  float rim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
  outgoingLight*=.73+.43*sky;
- outgoingLight+=vec3(.09,.113,.139)*(sky*.67+rim*.81);
- outgoingLight+=vec3(.043,.047,.05)*exp(-25.*abs(ray.y-.23));
+ outgoingLight+=reflection*vec3(.09,.113,.139)*(sky*.67+rim*.81);
+ outgoingLight+=reflection*vec3(.043,.047,.05)*exp(-25.*abs(ray.y-.23));
  #include <opaque_fragment>`,
   )
+  illuminate(shader)
 }
 const glass = new T.MeshPhongMaterial({ shininess: 85, specular: 0x919ba7 })
 // Светлая полоса неба в отражении меняется при обходе автомобиля.
@@ -36,12 +39,14 @@ glass.onBeforeCompile = (shader) => {
   shader.fragmentShader = shader.fragmentShader.replace(
     '#include <opaque_fragment>',
     `
+ float reflection=night ? .085 : 1.;
  vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
  float sky=smoothstep(-.05,.48,ray.y);
- outgoingLight+=vec3(.11,.155,.21)*sky;
- outgoingLight+=vec3(.032,.039,.045)*smoothstep(.76,.97,sin(10.*ray.x+4.*ray.y));
+ outgoingLight+=reflection*vec3(.11,.155,.21)*sky;
+ outgoingLight+=reflection*vec3(.032,.039,.045)*smoothstep(.76,.97,sin(10.*ray.x+4.*ray.y));
  #include <opaque_fragment>`,
   )
+  illuminate(shader)
 }
 const wheel = new T.CylinderGeometry(0.5, 0.5, 1, 24)
 const tire = new T.TorusGeometry(0.79, 0.21, 8, 24)

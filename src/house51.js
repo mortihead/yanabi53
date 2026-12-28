@@ -1,6 +1,6 @@
 import { boulevard51, stores51 } from './boulevard51.js'
 import * as T from 'three'
-import { PI, cyl, instance, block, box, frame, footprints, shadow, wall } from './world.js'
+import { PI, cyl, lampLight, instance, block, box, frame, footprints, shadow, wall } from './world.js'
 import { panelWall } from './openings.js'
 import { glazing, compressor } from './frontage.js'
 
@@ -113,6 +113,7 @@ export function entrance({ b, sign, at, angle }, u, index) {
     cyl(...at(u + s * 1.175, 1.52), 0.19, 0.066, 0.24, steel)
     b(u + s * 1.175, 0.85, 2.614, 0.082, 1.68, 0.083, steel)
   }
+  lampLight(...at(u, 0.89), 2.61, angle)
   b(u, 0.891, 2.697, 2.98, 1.8, 0.091, 0x868984, false, 0.041)
   b(u, 1.785, 2.586, 3.01, 0.094, 0.291, 0xae3026)
   for (const s of [-1, 1]) {
