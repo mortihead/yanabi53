@@ -5,6 +5,7 @@ import { schoolElevation, schoolFence } from './school.js'
 import { storeElevation51 } from './boulevard51.js'
 import { fenceRuns } from './officeFence.js'
 import { createAnimals } from './animals.js'
+import { doors201, elevation201 } from './house201.js'
 import { entries20, elevation20 } from './house20.js'
 import { entry51Elevation } from './house51.js'
 import * as T from 'three'
@@ -53,10 +54,12 @@ const viewpoints = new Map([
   ['#20', [231, 15, -0.09, 0.391]],
   ['#ferina', [313, 11.5, PI, 0.353]],
   ['#peace', [269, -41, 1.66, 0.431]],
-  ['#20-1', [199, 14, -0.94, 0.39]],
+  ['#20-1', [243, 19, -2.35, 0.43]],
+  ['#bins201', [212, 8.35, 2.83, -0.065]],
   ['#20-2', [164, 17, -1.57, 0.48]],
   ['#22А', [261, 68, -0.46, 0.19]],
   ['#262', [115, 48, 1.57, 0.15]],
+  ['#east68', [170, 184.6, -3.04, 0.302]],
   ['#school', [96, 188, 0, 0.18]],
   ['#field', [116, 131, -0.29, -0.065]],
   ['#court', [157, 164, -1.34, 0.04]],
@@ -71,6 +74,8 @@ const viewpoints = new Map([
   ['#entry531', [68.3, 8.54, -0.46, 0.08]],
   ['#garden51', [11.62, 26.67, 2.29, -0.107]],
   ['#51-yard', [31, 34.4, 2.95, 0.408]],
+  ['#yanabi-south', [-36, 23.2, -0.63, 0.24]],
+  ['#yanabi-north', [-33, -0.7, 0.62, 0.18]],
   ['#53', [-35, -5.7, 0, 0.395]],
   ['#shop', [-14.65, -26.6, 0.337, 0.234]],
   ['#railway-corner', [73, -38, 1.879, 0.447]],
@@ -240,6 +245,11 @@ function drawMap() {
     }
   }
   p.fillStyle = '#935b38'
+  for (const u of doors201) {
+    p.beginPath()
+    p.arc(u, 1, 1.03, 0, 2 * PI)
+    p.fill()
+  }
   for (const v of entries20) {
     p.beginPath()
     p.arc(263, v, 1.03, 0, 2 * PI)
@@ -368,16 +378,21 @@ function showMap() {
   })
   for (const [label, hash] of [
     ['Лицей № 68', '#school'],
+    ['Торец лицея со стороны Ферина', '#east68'],
     ['Беговые дорожки лицея', '#field'],
     ['Баскетбольная площадка', '#court'],
     ['Тропинки у дома 49', '#trail'],
     ['Двор дома 49', '#49'],
     ['Двор дома 24', '#24'],
+    ['Лоджии дома 20/1', '#20-1'],
+    ['Кот и голуби у 20/1', '#bins201'],
     ['Дом 20 со двора', '#20'],
     ['Дом 20 с улицы Ферина', '#ferina'],
     ['Панно Нет войне!', '#peace'],
     ['Дом 22', '#22'],
     ['Детский сад № 264', '#264'],
+    ['Дом 53 с бульвара Янаби', '#yanabi-south'],
+    ['Киоск и рекламный щит', '#yanabi-north'],
     ['Вид вдоль дома 53', '#drive'],
     ['Вид из окна дома 53', '#window'],
     ['У карусели', '#playground'],
@@ -564,6 +579,7 @@ function frame(now) {
   const a = intro ? (camera.aspect < 1 ? -0.7 : -0.83) + 0.022 * Math.sin(elapsed * 0.21) : yaw
   const h = intro ? (camera.aspect < 1 ? 0.18 : 0.32) : pitch
   let stepHeight = Math.max(
+    elevation201(x, y),
     elevation20(x, y),
     entry51Elevation(x, y),
     storeElevation51(x, y),

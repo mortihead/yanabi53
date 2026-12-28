@@ -1,3 +1,4 @@
+import { house201 } from './house201.js'
 import { house20 } from './house20.js'
 import { house51 } from './house51.js'
 import { panelWall } from './openings.js'
@@ -335,7 +336,8 @@ export function houses() {
       }
     }
   }
-  building(177, -17, 257, 1, 9, 0xe2d6c1, ['far', 'far', 'far'], '20/1')
+  building(177, -17, 257, 1, 9, 0xe2d6c1, [null, 'far', 'far'], '20/1')
+  house201()
   building(263, -15, 282, 38, 12, 0xa49780, ['far'], '20')
   house20()
   building(268, 52, 284, 79, 2, 0xd5b98d, surrounding, '22А')
@@ -350,7 +352,6 @@ export function houses() {
     [186, 52, PI, 16],
     [194, 72, PI / 2, 12],
     [200.5, 36, PI, 13],
-    [217, 1, 0, 80],
     [217, -17, PI, 80],
     [268, 65, PI / 2, 26],
   ]) {

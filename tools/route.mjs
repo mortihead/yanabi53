@@ -74,7 +74,7 @@ const result = await build({
  if(Math.abs(facadeX(7.5,30.27,2.11)[0]-7)>.01 || facadeX(7.5,32.6325,2.11)[0]<7.05)
    throw Error('У угла дома 51 должно быть одно окно с решёткой')
  if(facadeX(9,32.91,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of [...districtViews.map(([name])=>name),'#20','#ferina','#peace','#20-1','#20-2','#22А','#262','#school','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat']){
+ for(const hash of [...districtViews.map(([name])=>name),'#20','#ferina','#peace','#20-1','#bins201','#yanabi-south','#yanabi-north','#east68','#20-2','#22А','#262','#school','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
@@ -91,6 +91,17 @@ const result = await build({
    }
    if(hit(39))throw Error('Лишний этаж над домом 20')
  }
+ for(const door of [190.5,217,243.5]){
+   x=door;y=9
+   for(let j=0;j<67;j++)move(0,-.1)
+   if(elevation201(x,y)<.5||y>3.4)throw Error('Закрыт вход дома 20/1 у '+door)
+ }
+ x=170;y=183.5
+ for(let j=0;j<110;j++)move(-.1,0)
+ if(schoolElevation(x,y)<1||x<159)throw Error('Закрыта лестница на торце лицея')
+ x=-14.8;y=15
+ for(let j=0;j<120;j++)move(0,.1)
+ if(y<26.9)throw Error('Закрыт проход с тротуара у киоска')
  const counts={'49':6,'49/1':2,'49/2':2,'49/3':4,'24':6,'24/1':2,'24/2':2,'24/3':4,'22':4}
  for(const [id,cx,cy,n,a] of residences){
    if(n!==counts[id])throw Error('Неверное количество подъездов '+id)
@@ -128,7 +139,7 @@ const result = await build({
    })
  }
  if(landed.size!==birds.length)throw Error('Не все голуби долетели до проезда')
- if(cats.length!==2 || cats.some((cat,i)=>cat.body.position.distanceTo(starts[i])<1))throw Error('Кошки не гуляют по двору')
+ if(cats.length!==3 || cats.some((cat,i)=>cat.body.position.distanceTo(starts[i])<1))throw Error('Кошки не гуляют по двору')
  x=-22.2;y=21
  // Проверяем ступени, дорожку вдоль парковки и подход к карусели.
  const porches=[19,29.78,41.4,57.8].flatMap(u=>[[u,8.35],[u,2.08],[u,8.35]])

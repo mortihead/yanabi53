@@ -26,7 +26,7 @@ function gardenFence(x, y, u, v, count) {
   b(l, 0, 0.252, 0.047, 0.052, 0.505, blue)
 }
 
-function bins(x, y, a) {
+export function bins(x, y, a) {
   const { b, at } = frame(x, y, a)
   for (const i of [-0.54, 0.54]) {
     b(i, 0, 0.545, 0.96, 0.78, 0.825, 0x444946, true)

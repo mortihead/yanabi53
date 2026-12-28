@@ -1,3 +1,4 @@
+import { masonry } from './annex.js'
 import { schoolSports } from './sports.js'
 import { PI, box, frame, canvas, plaque, footprints, shadow, wall, asphalt } from './world.js'
 import { glazing } from './frontage.js'
@@ -86,6 +87,8 @@ function crest() {
 const steps = 7,
   rise = 0.15
 export function schoolElevation(x, y) {
+  if (x >= 159 && x <= 162.58 && Math.abs(y - 183.5) < 1.43)
+    return Math.min(steps, Math.floor((162.58 - x) / 0.34) + 1) * rise
   if (x < 112.4 || x > 117 || Math.abs(y - 188) > 3.5) return 0
   return Math.min(steps, Math.floor((x - 112.4) / 0.34) + 1) * rise
 }
@@ -116,10 +119,54 @@ function portal() {
     line(3.62 * s, 0.45, 2.03, 3.62 * s, 2.21, 2.03, 0.089, steel)
   }
 }
+function eastEnd() {
+  const { b, line } = frame(159, 183.5, -PI / 2)
+  const tile = [0xebe9de, 0xe5e2d7, 0xe8e5da, 0xe1dfd5]
+  b(0, 0.063, 5.6, 13, 0.075, 9.94, 0x928e84)
+  for (let row = 0; row < 8; row++) {
+    for (let j = 0; j < 10; j++)
+      b((j - 4.5) * 1.3, 0.16, 1.27 + row * 1.24, 1.283, 0.14, 1.219, tile[(j * 3 + row * 5) % 4])
+  }
+  const opening = frame(159.25, 183.5, -PI / 2)
+  for (const z of [4.17, 7.89]) {
+    b(0, 0.245, z + 1.2, 2.61, 0.026, 2.49, steel)
+    masonry(opening, 0, z, 2.53, 8)
+    masonry(opening, 0, z + 0.8, 2.53, 16, false, false, [0xcac2af, 0xbfb8a8, 0xb7b09c, 0xccc6b5])
+    b(0, 0.31, z - 0.05, 2.72, 0.23, 0.095, white)
+  }
+  b(0, 0.27, 2.47, 2.62, 0.12, 2.91, 0x796451)
+  b(0, 0.41, 3.98, 2.93, 0.48, 0.21, white)
+  for (const s of [-1, 1]) {
+    const u = s * 0.61
+    b(u, 0.36, 2.46, 1.19, 0.1, 2.71, 0xc3a17f)
+    for (const h of [1.19, 1.88, 3.46, 3.73]) b(u, 0.43, h, 1.17, 0.055, 0.068, 0xdec29e)
+    for (const edge of [-0.54, 0.54]) b(u + edge, 0.43, 2.46, 0.06, 0.052, 2.66, 0xe0c29f)
+    b(1.48 * s, 0.71, 0.64, 0.19, 1.42, 1.28, 0x89857e, true)
+    for (const [v, h] of [
+      [0.62, 1.99],
+      [1.27, 1.99],
+      [2.33, 1.53],
+      [3.57, 0.96],
+    ])
+      b(s * 1.46, v, h / 2, 0.045, 0.045, h, steel, true)
+    for (const h of [1.99, 1.49]) {
+      line(s * 1.46, 0.62, h, s * 1.46, 1.27, h, 0.052, steel)
+      line(s * 1.46, 1.27, h, s * 1.46, 3.57, h - 1.03, 0.052, steel)
+    }
+  }
+  b(-0.61, 0.46, 2.54, 0.32, 0.017, 0.45, white)
+  b(0, 0.6, 0.525, 2.86, 1.2, 1.05, 0x999386)
+  for (let i = 0; i < steps; i++) {
+    const h = (steps - i) * rise
+    b(0, 1.37 + i * 0.34, h / 2, 2.86, 0.34, h, 0xa49a8d)
+    b(0, 1.54 + i * 0.34, h - 0.029, 2.88, 0.038, 0.058, 0xd3cbbc)
+  }
+}
 export function school(path, rail, bench) {
   wing(117, 184, 19, 12, 10.96, [2], 'Лицей № 68')
   wing(93, 196, 26, 13, 10.56, [1, 3])
-  wing(132, 177, 27, 13, 10.57, [1, 2, 3])
+  wing(132, 177, 27, 13, 10.57, [1, 3])
+  eastEnd()
   wing(117, 170, 6, 14, 4.55, [0, 2])
   wing(107, 151, 23, 19, 8.1, [0, 1, 2])
   wing(119, 196, 19, 6, 4.55, [3])

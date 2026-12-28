@@ -1,3 +1,4 @@
+import { billboard } from './billboard.js'
 import { gardenFences, trails } from './landscape.js'
 import { district } from './district.js'
 import { parkedCar } from './parking.js'
@@ -52,9 +53,15 @@ function path(x, y, u, v, w, paved = false, curbs = false, material = paved ? st
 }
 function streets() {
   box(100, 50, -0.17, 800, 700, 0.34, 0xffffff, 0, false, grass)
-  path(-33, -140, -33, 185, 13, false, true)
+  path(-33, -140, -33, 185, 13)
+  box(-39.5, 22.5, 0.056, 0.17, 325, 0.148, 0xcac1ae)
+  for (const [a, b] of [
+    [-140, 18],
+    [24, 185],
+  ])
+    box(-26.5, (a + b) / 2, 0.056, 0.17, b - a, 0.148, 0xcac1ae)
   path(-166, -28, 250, -28, 8, false, true)
-  path(-19, 21, 13, 21, 6, false, true)
+  path(-19, 21, 13, 21, 6)
   path(12, 24, 12, 101, 5, false, false, surface('#92877a', 0.119, 5))
   box(14.5, 62.5, 0.056, 0.17, 77, 0.148, 0xcac1ae)
   path(8.3, 26.5, 8.3, 97, 2.61, false, false, surface('#9f9080', 0.126, 4.7))
@@ -75,7 +82,8 @@ function streets() {
   path(19.1, 34.87, 68, 34.87, 4.4)
   path(39.66, 34, 39.66, 66, 2.45)
   path(35.66, 66, 35.66, 102, 1.98)
-  path(-21, -37, -21, 122, 3.22, true)
+  path(-21, -37, -21, -20.82, 3.22, true)
+  path(-21, 24, -21, 122, 3.22, true)
   path(-57, -20.82, -16, -20.82, 2.4, true)
   path(-18, -21.76, 33.6, -21.76, 3.3, true)
   path(32.1, -21.76, 49, -21.76, 3.3, true)
@@ -84,7 +92,7 @@ function streets() {
   path(-11.8, -21.68, -11.8, -17.2, 3.6, true)
   path(-28, 21, -14, 21, 6)
   path(-18, 10, -10, 10, 3, true)
-  path(-14.8, -19, -14.8, 18, 3.4, true)
+  path(-14.8, -21, -14.8, 18, 3.4, true)
   path(-14.8, 24, -14.8, 97, 3.4, true)
   path(-22, 27, -10, 27, 2, true)
   path(8.43, 4, 8.43, 26.5, 1.9, true)
@@ -112,8 +120,8 @@ function streets() {
 }
 function kiosk() {
   const { b, sign } = frame(-12.15, 10.36, PI / 2)
-  b(0, 0, 1.29, 4.42, 1.95, 2.54, blue, true)
-  b(0, 0, 2.64, 4.81, 2.25, 0.17, 0xe3e0cc)
+  b(0, 0, 1.29, 4.42, 1.95, 2.54, 0x244863, true)
+  b(0, 0, 2.64, 4.81, 2.25, 0.17, 0x383c40)
   b(0, 0, 2.73, 4.82, 2.26, 0.051, iron)
   b(0, 1, 1.39, 4.21, 0.09, 1.79, 0x263e50)
   for (let i = 0; i < 5; i++) {
@@ -134,11 +142,11 @@ function kiosk() {
     }
     b(0, 1.09, 0.51 + i * 0.345, 4.2, 0.085, 0.035, 0x94acb3)
   }
-  for (let j = -2; j <= 2; j++) b(j * 1.057, 1.12, 1.45, 0.089, 0.15, 2.24, blue)
-  b(0, 1.16, 2.415, 4.47, 0.15, 0.36, blue)
+  for (let j = -2; j <= 2; j++) b(j * 1.057, 1.12, 1.45, 0.089, 0.15, 2.24, 0x244863)
+  b(0, 1.16, 2.415, 4.47, 0.15, 0.36, 0x333739)
   sign(0, 1.244, 2.425, 3.2, 0.354, 'У Ф А - П Е Ч А Т Ь', 'white')
   sign(0, 1.01, 0.31, 4, 0.34, 'Г А З Е Т Ы       Ж У Р Н А Л Ы', 'white')
-  b(0, 1.25, 2.67, 4.72, 0.66, 0.085, white, false, 0.11)
+  b(0, 1.25, 2.67, 4.72, 0.66, 0.085, iron, false, 0.11)
   const water = frame(-11.52, 14.95, PI / 2)
   water.b(0, 0, 1.14, 1.22, 1.12, 2.28, 0x16478f, true)
   water.b(0, 0, 2.32, 1.3, 1.18, 0.08, white)
@@ -340,17 +348,30 @@ export function street() {
   kiosk()
   stop()
   play()
-  for (let y = -59; y < 130; y += 32) {
-    lamp(-25, y, PI / 2)
-    for (let dx of [0, 0.38]) cable(-25 + dx, y, -25 + dx, y + 32, 7.44 + dx)
+  const posts = [-59, -27, 16.54, 37, 69, 101, 133]
+  for (const [j, y] of posts.slice(0, -1).entries()) {
+    lamp(-24.4, y, PI / 2)
+    for (let dx of [0, 0.38]) cable(-24.4 + dx, y, -24.4 + dx, posts[j + 1], 7.44 + dx)
   }
   for (let x = 80; x < 154; x += 33) {
     lamp(x, 11.99, PI)
     cable(x, 11.99, x + 33, 11.99)
   }
-  for (let y of [-6, 7]) cable(-25, 5, -7, y, 7.88)
-  rail(-24, 17.58, -10, 17.58, 0.57, white)
-  rail(-18, 24.5, -11, 24.5, 0.57, white)
+  for (let y of [-6, 7]) cable(-24.4, 16.54, -7, y, 7.88)
+  billboard()
+  // Разрыв напротив тротуара продолжается по обе стороны въезда во двор.
+  for (const s of [-1, 1]) {
+    for (const [a, b] of [
+      [s < 0 ? -24.4 : -18.5, -16.5],
+      [-13.1, -10],
+    ]) {
+      const y = 21 + s * 3.48
+      box((a + b) / 2, 21 + s * 3, 0.056, b - a, 0.17, 0.148, 0xcac1ae)
+      box((a + b) / 2, y, 0.53, b - a, 0.055, 0.055, white, 0, true)
+      const n = Math.ceil((b - a) / 2.45)
+      for (let j = 0; j <= n; j++) cyl(a + ((b - a) * j) / n, y, 0.265, 0.028, 0.53, white)
+    }
+  }
   for (let x of [101, 108, 119, 124]) car(x, 13.43, pick([0, PI]) + 0.074 * rand())
   for (let y of [34, 41, 57, 71, 81, 87]) car(15.96, y, PI / 2)
   yardLamp(18.47, 30.18)

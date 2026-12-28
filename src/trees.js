@@ -72,8 +72,6 @@ export function tree(x, y, h, detail = true) {
 export function trees() {
   setSeed(530951)
   for (const [x, y, h] of [
-    [-18, -16.7, 8.1],
-    [-18.6, 14.7, 6.4],
     [-18, 30, 9],
     [-18, 46, 11],
     [74.9, 31, 11],
@@ -95,7 +93,7 @@ export function trees() {
   }
   for (let j = 0; j < 72; j++) {
     const x = pick([-18.26, -18.68, 20, 28, 69, 87, 92]),
-      y = x < 0 ? pick([-14, 6, 26, 52, 71]) + rand() * 3 : 36 + rand() * 57
+      y = x < 0 ? pick([26, 52, 71]) + rand() * 3 : 36 + rand() * 57
     crown(
       x,
       (x > 80 && Math.abs(y - 45) < 2) || (x === 28 && y < 38) ? y + 5 : y,
@@ -108,7 +106,7 @@ export function trees() {
   for (let i = 0; i < 1700; i++) {
     const x = pick([-18.4, -17.8, -22.95, 19, 30, 69]),
       y = -16 + rand() * 107
-    if ((x > 0 && y < 37) || (y > 17 && y < 25)) continue
+    if (y < (x > 0 ? 37 : 25)) continue
     for (let j = 0; j < 6; j++)
       instance(
         blade,

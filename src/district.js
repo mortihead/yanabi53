@@ -4,6 +4,7 @@ import { entrance } from './house51.js'
 import { compressor } from './frontage.js'
 import { parkedCar } from './parking.js'
 import { tree } from './trees.js'
+import { yard201 } from './house201.js'
 import { yard20 } from './house20.js'
 import { school } from './school.js'
 
@@ -194,6 +195,7 @@ function residential([id, x, y, count, a], index, path) {
 }
 export function district({ path, rail, lamp, bench, yardSlide }) {
   yard20(path, lamp)
+  yard201(path, lamp)
   setSeed(4924)
   residences.forEach((r, i) => residential(r, i, path))
   for (const [x, y, u, v, width] of [

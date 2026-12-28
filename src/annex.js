@@ -4,7 +4,16 @@ const brick = [0x9b573d, 0xc28361, 0x985e49, 0x824a36, 0xb36a47, 0xbb9880, 0x966
 const pale = [0xb39980, 0xc4b296, 0xaf9277, 0xb98164, 0x937560]
 
 // Перевязка в полкирпича, обрезанные края остаются в пределах проёма.
-function masonry({ b }, u, bottom, w, rows, faded = false, chipped = false) {
+export function masonry(
+  { b },
+  u,
+  bottom,
+  w,
+  rows,
+  faded = false,
+  chipped = false,
+  palette = faded ? pale : brick,
+) {
   b(u, 0.018, bottom + rows * 0.05, w, 0.052, rows * 0.1, 0x543e34)
   for (let row = 0; row < rows; row++) {
     for (let i = row % 2 ? -0.135 : 0; i < w; i += 0.27) {
@@ -18,7 +27,7 @@ function masonry({ b }, u, bottom, w, rows, faded = false, chipped = false) {
         right - left - 0.012,
         0.028,
         0.088,
-        pick(faded ? pale : brick),
+        pick(palette),
       )
     }
   }

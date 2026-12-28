@@ -245,6 +245,12 @@ export function createAnimals(scene) {
       [38, 0.08, 15.91],
       [42.75, 0.08, 15.52],
     ]),
+    cat(shapes, true, [
+      [206.9, 0.05, 12.28],
+      [203.4, 0.05, 11.68],
+      [200.5, 0.05, 10.54],
+      [207.9, 0.05, 10.74],
+    ]),
   ]
   const birds = [
     [[19.59, asphalt, 6.63], [34, asphalt, 7.64], 7],
@@ -254,6 +260,9 @@ export function createAnimals(scene) {
     [[32, asphalt, 7.23], [22.08, asphalt, 7.04], 3.7],
     [[70.74, 4.95, 15.89], [72.31, asphalt, 8.21], 8.6],
     [[70.74, 4.95, 14.79], [74.63, asphalt, 9.37], 12.1],
+    [[204.8, 0.05, 11.77], [213, 0.05, 9.2], 9],
+    [[204.1, 0.05, 11.32], [214.6, 0.05, 8.48], 11],
+    [[203.42, 0.05, 12.03], [212.47, 0.05, 10.17], 13],
   ].map(([home, away, delay], i) => pigeon(shapes, i, home, away, delay))
   const draw = shapes.finish()
   let time = 0
