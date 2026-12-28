@@ -1,3 +1,4 @@
+import { endPanel } from './cladding.js'
 import { peacePoster } from './peace.js'
 import { plaque, PI, frame, footprints, shadow } from './world.js'
 import { panelWall } from './openings.js'
@@ -226,8 +227,7 @@ function ends() {
     footprints.push([x, y, w, d, null, '#peace'])
   }
   const shop = frame(276.63, -19, PI)
-  for (let j = -3; j <= 3; j++)
-    glazing(shop, j * 3.16, 1.92, 2.48, 3, trim, j + 3, 0.08, 1.96, true)
+  for (let j = -3; j <= 3; j++) glazing(shop, j * 3.16, 1.92, 2.48, 3, trim, j + 3, 0.08, 1.96, true)
   const corner = frame(288.26, -11, -PI / 2)
   for (const x of [-5.2, 5.2]) glazing(corner, x, 1.92, 4.65, 5, trim, 2, 0.07, 1.96, true)
   glazing(corner, 0, 1.46, 2.65, 2, trim, 3, 0.08, 2.8, true)
@@ -235,12 +235,12 @@ function ends() {
   const side = frame(265, -13.5, PI / 2)
   for (const x of [-3.4, 0, 3.4]) glazing(side, x, 1.92, 2.53, 3, trim, 2, 0.08, 1.96, true)
   const other = frame(257, -8, -PI / 2)
-  for (const u of [-4.26, 4.26]) endBays(other, u, 8.25, 8, 3.8, 0xd7d1c3)
-  other.b(0, 0.69, 13.66, 0.56, 1.56, 27.32, 0xd7d1c3)
+  for (const u of [-4.26, 4.26]) endBays(other, u, 8.25, 8, 3.8, endPanel)
+  other.b(0, 0.69, 13.66, 0.56, 1.56, 27.32, endPanel)
   for (const x of [-4.26, 4.26]) {
     other.b(x, 0.65, 1.89, 8.35, 1.35, 3.78, 0xcac1b2, true)
     glazing(other, x, 1.98, 5.93, 6, trim, 2, 1.42, 1.74, true)
   }
-  other.b(0, 0.75, 27.31, 17.92, 1.53, 1.31, 0xcfc6b7)
+  other.b(0, 0.75, 27.31, 17.92, 1.53, 1.31, endPanel)
   other.b(0, 0.75, 28.04, 18.05, 1.6, 0.12, iron)
 }

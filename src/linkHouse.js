@@ -1,3 +1,12 @@
+import {
+  yardPanel,
+  yardJoint,
+  windowColumns,
+  yardJoints,
+  railwayPanel,
+  railwayJoints,
+  endPanel,
+} from './cladding.js'
 import * as T from 'three'
 import { instance } from './world.js'
 import { panelWall } from './openings.js'
@@ -6,7 +15,6 @@ import { glazing, compressor } from './frontage.js'
 
 const iron = 0x392f2a,
   enamel = 0x174e87,
-  panel = 0xd4c19e,
   white = 0xe6e5df
 export const linkX = 79
 export const passageOffset = 9.85
@@ -244,7 +252,7 @@ export function linkHouse(floors, pitch, height) {
       }
     }
   }
-  box(linkX, 0, (height + clearance) / 2, 26, 9.4, height - clearance, panel, 0, false, wall)
+  box(linkX, 0, (height + clearance) / 2, 26, 9.4, height - clearance, endPanel, 0, false, wall)
   box(linkX, 0, height + 0.075, 26.24, 10.36, 0.15, iron)
   for (let i = -1; i <= 1; i++) {
     box(linkX + i * 1.38, -4, height + 0.62, 0.036, 0.036, 1.12, iron)
@@ -268,10 +276,6 @@ export function linkHouse(floors, pitch, height) {
     b(0, 0.039, height - 1.06, 26, 0.091, 0.239, 0x814632)
     const gaps = []
     const stairTop = height - 1.63
-    for (let j = 0; j < floors; j++) {
-      for (const s of [-1, 1]) b(7.6 * s, 0.012, 4.2 + j * pitch, 10.8, 0.04, 0.027, 0x97866c)
-      b(0, 0.012, 4.2 + j * pitch, 2.1, 0.04, 0.027, 0x97866c)
-    }
     for (const s of [-1, 1]) {
       if (face !== front) {
         for (let row = 0; row < floors; row++) {
@@ -301,14 +305,10 @@ export function linkHouse(floors, pitch, height) {
     if (face !== front) {
       compressor(face, 1.26, 5.56 + 4 * pitch - 0.98, 0)
       face.line(1.26, 0.08, 5.56 + 4 * pitch - 0.98, 3.3, 0.08, 5.56 + 4 * pitch - 0.37, 0.036, iron)
-      for (let j = 1; j < floors; j++) b(0, 0.026, 4.2 + j * pitch, 4.4, 0.039, 0.037, 0xb19c79)
-    }
-    panelWall(face, -13, 13, clearance, height, 0, 0.3, panel, gaps)
-    for (let i = -8; i <= 8; i++) {
-      const u = i * 1.51
-      if (gaps.some(([x, , w]) => Math.abs(x - u) < w / 2 + 0.02)) continue
-      b(u, 0.016, (height + clearance) / 2, 0.022, 0.039, height - clearance, 0x958776)
-    }
+      yardJoints(face, -13, 13, clearance, height, 0, windowColumns(gaps))
+      for (let j = 0; j < floors; j++) b(0, 0.002, 5.56 + j * pitch - 1.02, 26, 0.012, 0.018, yardJoint)
+    } else railwayJoints(face, -13, 13, clearance, height, 0, gaps, 5.56, pitch, floors)
+    panelWall(face, -13, 13, clearance, height, 0, 0.3, face === front ? railwayPanel : yardPanel, gaps)
   }
   compressor(front, -4.99, 5.56 + 6 * pitch - 1.12, 1.372)
   for (const row of [4, 6]) compressor(front, 7.56, 5.56 + row * pitch + 0.56, 0.115)

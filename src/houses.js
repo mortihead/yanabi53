@@ -1,3 +1,12 @@
+import {
+  yardPanel,
+  yardJoint,
+  yardJoints,
+  railwayPanel,
+  railwayJoint,
+  railwayJoints,
+  endPanel,
+} from './cladding.js'
 import { house201 } from './house201.js'
 import { house20, north20, south20 } from './house20.js'
 import { house51 } from './house51.js'
@@ -43,7 +52,7 @@ function facade(x, y, a, l, floors, kind, pitch, H, color) {
   const f = frame(x, y, a),
     { b } = f
   if (kind === 'boulevard') return boulevardFacade(f, H, pitch, floors - 1)
-  const detailed = kind !== 'far'
+  const detailed = kind !== 'far' && kind !== 'panelEnd'
   const depth = kind === 'blank' ? 0 : 0.29
   const windows = []
   const n = Math.max(1, Math.round(l / 16)),
@@ -81,7 +90,7 @@ function facade(x, y, a, l, floors, kind, pitch, H, color) {
     panelWall(f, -l / 2, l / 2, 3.8, H, depth, depth, color, windows)
     b(0, depth / 2, H + 0.085, l, depth + 0.22, 0.165, steel)
   }
-  if (!detailed) return
+  if (kind === 'far') return
   for (let u = -l / 2 + 1.48; u < l / 2; u += 1.48) {
     if (windows.some(([x, , w]) => Math.abs(x - u) < w / 2 + 0.01)) continue
     b(u, depth + 0.012, (H + 3.8) / 2, 0.018, 0.02, H - 3.8, 0xb4a992)
@@ -275,13 +284,13 @@ export function houses() {
   }
   end.b(5.96, 0.07, 1.28, 1.5, 0.15, 2.5, 0x8c8981)
   end.sign(3.12, 0.135, 1.47, 2, 0.38, 'Т. ЯНАБИ  53', 'white', '#2663a2')
-  building(7, -17.5, 66, 0.8, floors, 0xe7dec6, ['yard', null, null, 'blank'], '53', pitch, parapet)
+  building(7, -17.5, 66, 0.8, floors, endPanel, ['yard', null, null, 'blank'], '53', pitch, parapet)
   railwayFacade(residentialFloors, pitch, height)
   // Начальное состояние для двора и соседних домов не зависит от числа окон дома 53.
   setSeed(2286862273)
   yardFront(7, 66, 0.99, yardEntries)
   linkHouse(residentialFloors, pitch, height)
-  building(92, -17, 152, 1, floors, 0xe7dec6, ['yard', 'blank', null, 'blank'], '53/2', pitch, parapet)
+  building(92, -17, 152, 1, floors, endPanel, ['yard', 'blank', null, 'blank'], '53/2', pitch, parapet)
   railwayFacade(residentialFloors, pitch, height, true)
   easternShops()
   yardFront(92, 152, 1.19, [96.5, 104, 126.4, 142.8])
@@ -318,7 +327,7 @@ export function houses() {
   }
   const surrounding = ['far', 'far', 'far', 'far']
   // У вставки оставляем проезды к переулку.
-  box(164.5, 0, 16.1, 25, 10, 24, 0xd7cbb0)
+  box(164.5, 0, 16.1, 25, 10, 24, endPanel)
   for (const [x, w] of [
     [153, 2],
     [164.5, 13],
@@ -328,15 +337,37 @@ export function houses() {
   footprints.push([152, -5, 25, 10, '20/2'])
   for (const s of [-1, 1]) {
     const f = frame(164.5, s * 5, s > 0 ? 0 : PI)
+    const columns = [
+      [-10.5, 1.24],
+      [-8, 1.24],
+      [-5, 3.44],
+      [-2, 1.24],
+      [2, 1.24],
+      [5, 3.44],
+      [8, 1.24],
+      [10.5, 1.24],
+    ]
+    const gaps = []
+    const color = s > 0 ? yardPanel : railwayPanel
     for (let i = 0; i < 8; i++) {
-      for (const u of [-10.5, -8, -2, 2, 8, 10.5]) glazing(f, u, 5.7 + i * 2.9, 1.24, 2, white, i, 0.03, 1.51)
-      for (const u of [-5, 5]) {
-        glazing(f, u, 6 + i * 2.9, 3.37, 4, white, i, 0.41, 1.77)
-        f.b(u, 0.27, 4.58 + i * 2.9, 3.44, 0.55, 1.04, 0xc0b398)
+      const z = 5.7 + i * 2.9
+      for (const [u, w] of columns) {
+        if (w < 2) {
+          gaps.push([u, z, w, 1.51])
+          glazing(f, u, z, w, 2, white, i, 0.03, 1.51)
+        } else {
+          glazing(f, u, z + 0.3, 3.37, 4, white, i, 0.41, 1.77)
+          f.b(u, 0.27, z - 1.12, w, 0.55, 1.04, color)
+          f.b(u, 0.55, z - 1.12, 0.02, 0.02, 1.04, s > 0 ? yardJoint : railwayJoint)
+        }
       }
+      if (s > 0) f.b(0, 0.262, z - 1.02, 25, 0.012, 0.018, yardJoint)
     }
+    panelWall(f, -12.5, 12.5, 4.1, 28.1, 0.26, 0.26, color, gaps)
+    if (s > 0) yardJoints(f, -12.5, 12.5, 4.1, 28.1, 0.26, columns)
+    else railwayJoints(f, -12.5, 12.5, 4.1, 28.1, 0.26, gaps, 5.7, 2.9, 8)
   }
-  building(177, -17, 257, 1, 9, 0xe2d6c1, [null, 'far'], '20/1')
+  building(177, -17, 257, 1, 9, endPanel, [null, 'panelEnd'], '20/1')
   house201()
   building(263, north20, 282, south20, 12, 0xa49780, ['far'], '20')
   house20()

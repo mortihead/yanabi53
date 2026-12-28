@@ -2,9 +2,9 @@ import { PI, frame, block, shadow } from './world.js'
 import { glazing, compressor } from './frontage.js'
 import { panelWall } from './openings.js'
 
-const panel = 0xede4ce,
-  seam = 0xc3bba9,
-  white = 0xf3f2ea,
+import { yardPanel as panel, yardJoint as seam, yardJoints } from './cladding.js'
+
+const white = 0xf3f2ea,
   timber = 0x765540
 const roof = 0x424953
 const base = 3.92
@@ -94,14 +94,7 @@ function residentialWall(face, left, right, front, depth, height, pitch, floors,
     b((left + right) / 2, front + 0.002, z - 1.02, right - left, 0.012, 0.018, seam)
   }
   panelWall(face, left, right, base, height, front, depth, front < 0 ? 0xdbceb6 : panel, gaps)
-  let edge = left
-  for (const [u, w] of columns) {
-    const end = u - w / 2
-    if (end - edge > 0.22)
-      b((edge + end) / 2, front + 0.001, (base + height) / 2, 0.016, 0.011, height - base, seam)
-    edge = u + w / 2
-  }
-  b((left + right) / 2, front + 0.002, height - 1.01, right - left, 0.012, 0.021, seam)
+  yardJoints(face, left, right, base, height, front, columns)
   for (let u = left + 1.4; u < right; u += 3.1) b(u, front + 0.01, height - 0.69, 0.14, 0.025, 0.22, 0x584e42)
 }
 

@@ -1,10 +1,9 @@
+import { railwayPanel as ivory, railwayJoint as joint, railwayJoints } from './cladding.js'
 import { panelWall } from './openings.js'
 import { PI, block, frame, pane, footprints, shadow, canvas, plaque } from './world.js'
 
 // Координаты отсчитываются от середины фасада слева направо при взгляде с бульвара.
-const ivory = 0xe7dabe,
-  joint = 0xb5aa94,
-  wood = 0x745440,
+const wood = 0x745440,
   pvc = 0xe7e6dc
 const leftFrames = [pvc, wood, wood, pvc, pvc, 0xc3c6c1, pvc, null]
 const rightFrames = [pvc, pvc, 0x9a9d94, pvc, pvc, 0xc1c4bc, 0x9d8a76, pvc]
@@ -231,19 +230,9 @@ export function railwayFacade(floors, pitch, height, mirror = false) {
   let cursor = edge
   for (const [x, w] of [...bays, [end, 0]]) {
     const limit = x - w / 2
-    const width = limit - cursor,
-      mid = -(cursor + limit) / 2
     const windows = openings.filter(([u]) => -u > cursor && -u < limit)
     panelWall(face, -limit, -cursor, 4.15, top, 0.7, 0.7, ivory, windows)
-    for (let i = 0; i < floors; i++) {
-      // Каждая линия проходит между соседними проёмами и лестничными окнами.
-      b(mid, 0.708, first + i * pitch - 0.9, width, 0.019, 0.027, joint)
-      b(mid, 0.708, first + i * pitch + 0.92, width, 0.018, 0.016, 0xc9bca5)
-    }
-    for (let k = cursor + 1.54; k < limit; k += 1.54) {
-      if (windows.some(([u, , size]) => Math.abs(k + u) < size / 2 + 0.02)) continue
-      b(-k, 0.711, (top + 4.15) / 2, 0.019, 0.018, top - 4.15, joint)
-    }
+    railwayJoints(face, -limit, -cursor, 4.15, top, 0.7, windows, first, pitch, floors)
     cursor = x + w / 2
   }
   for (const [x, row] of [

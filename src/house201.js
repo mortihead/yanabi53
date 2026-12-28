@@ -1,3 +1,12 @@
+import {
+  yardPanel,
+  yardJoint,
+  windowColumns,
+  yardJoints,
+  railwayPanel,
+  railwayJoint,
+  railwayJoints,
+} from './cladding.js'
 import { PI, box, cyl, frame, footprints, shadow, setSeed } from './world.js'
 import { glazing, compressor } from './frontage.js'
 import { panelWall } from './openings.js'
@@ -101,8 +110,8 @@ export function house201() {
           b(u, 0.343, z - 1.44, 6.68, 0.01, j === 0 ? 1.06 : 1.19, white)
           b(u + 2.6, 0.204, z, 0.89, 0.02, 1.59, white)
         }
-        for (let k = -2; k <= 2; k++)
-          b(u + k * 1.22, 0.351, z - 1.44, 0.021, 0.016, j === 0 ? 1.06 : 1.19, 0xb3a994)
+        for (let k = -1; k <= 1; k++)
+          b(u + k * 1.67, 0.351, z - 1.44, 0.014, 0.012, j === 0 ? 1.06 : 1.19, yardJoint)
         if (key % 7 === 1) compressor(f, u - 1.7, z - 1.18, 0.36)
         for (const d of [1.56, 11.87]) {
           const a = x + s * d
@@ -113,8 +122,9 @@ export function house201() {
       }
     }
   }
-  panelWall(f, 177, 257, 4.08, 27.34, 0.34, 0.34, cream, openings)
-  for (let j = 0; j < 8; j++) b(217, 0.35, 4.12 + j * 2.89, 80, 0.035, 0.038, 0xb1a38c)
+  panelWall(f, 177, 257, 4.08, 27.34, 0.34, 0.34, yardPanel, openings)
+  yardJoints(f, 177, 257, 4.08, 27.34, 0.34, windowColumns(openings))
+  for (let j = 0; j < 8; j++) b(217, 0.352, 4.54 + j * 2.89, 80, 0.012, 0.018, yardJoint)
   for (let u = 177.5; u < 257; u += 1.46) b(u, 0.36, 26.88, 0.15, 0.035, 0.09, steel)
 }
 
@@ -219,8 +229,8 @@ function railway201() {
           key = row * 7 + i * 3 + s + 1
         const wood = key % 5 < 2
         sash(u, z, 2.65, 1.62, wood ? 5 : 3, key, wood)
-        b(u, 0.35, z - 1.43, 2.67, 0.07, 1.17, [0xd3c6b0, 0xe5ddd0, 0xcabda6, 0xe3ddce][key % 4])
-        b(u, 0.397, z - 1.43, 0.026, 0.027, 1.16, 0xaaa18e)
+        b(u, 0.35, z - 1.43, 2.67, 0.07, 1.17, railwayPanel)
+        b(u, 0.397, z - 1.43, 0.026, 0.027, 1.16, railwayJoint)
         if (key % 6 === 0) b(u, 0.401, z - 0.97, 2.66, 0.036, 0.19, 0xa77b59)
         if (wood)
           for (let k = 0; k < 4; k++) {
@@ -229,11 +239,10 @@ function railway201() {
           }
       }
     }
-    b(0, 0.353, z + 1.37, 80, 0.023, 0.032, 0xb3a893)
   }
-  panelWall(f, -40, 40, 3.69, 27.32, 0.34, 0.34, 0xe8e0cd, gaps)
+  panelWall(f, -40, 40, 3.69, 27.32, 0.34, 0.34, railwayPanel, gaps)
+  railwayJoints(f, -40, 40, 3.69, 27.32, 0.34, gaps, 5.52, 2.89, 8)
   for (const x of [-30, -10, 10, 30]) {
-    for (const dx of [-7, -2.62, 0, 2.62, 7]) b(x + dx, 0.355, 15.51, 0.023, 0.02, 23.61, 0xbeb39f)
     b(x, 0.366, 26.86, 0.14, 0.035, 0.15, 0x716963)
   }
   for (const x of [-20, 0, 20]) {

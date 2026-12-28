@@ -24,6 +24,21 @@ const result = await build({
    const ray=new T.Raycaster(new T.Vector3(x,z,-23),new T.Vector3(0,0,1),0,6)
    return ray.intersectObjects(scene.children)[0]?.point.z
  }
+ // Сравниваем цвет реальных плит со стороны двора и переулка с домом 53.
+ function panelColors(x){
+   return [1,-1].map(side=>{
+     const ray=new T.Raycaster(new T.Vector3(x,7,side>0?7:-20),new T.Vector3(0,0,-side),0,17)
+     const hit=ray.intersectObjects(scene.children)[0]
+     const color=new T.Color()
+     hit.object.getColorAt(hit.instanceId,color)
+     return color.getHexString()
+   }).join('/')
+ }
+ const reference=panelColors(10.3)
+ for(const [id,u] of [['53/1',79.3],['53/2',107.3],['20/2',164.8],['20/1',217.3]]){
+   const colors=panelColors(u)
+   if(colors!==reference)throw Error('Облицовка '+id+' отличается от 53: '+colors+' вместо '+reference)
+ }
  for(let floor=0;floor<8;floor++){
    const z=5.38+floor*3.13
    // У арки остался только край панели, затем одна лоджия и простенок.
