@@ -35,8 +35,51 @@ jobs:
           name: Yanabi53
           path: Yanabi53.html
           retention-days: 14
-      - name: Публикация на сервере
+      - name: Сборка для публикации
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  pages:
+    needs: game
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Публикация на GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  server:
+    needs: game
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+      - name: Подготовка проверенной сборки
+        run: |
+          mkdir dist
+          tar -xf artifact.tar -C dist
+          npm ci --ignore-scripts
+      - name: Публикация на сервере
         shell: bash
         env:
           PUBLISH_KEY: ${{ secrets.YANABI_PUBLISH_KEY }}
@@ -53,7 +96,6 @@ jobs:
               -o UserKnownHostsFile="$dir/known_hosts" -o IdentitiesOnly=yes -i "$dir/key" \
               yanabi53@chizra.duckdns.org publish
       - name: Сверка файлов и проверка опубликованной игры
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         shell: bash
         run: |
           url=https://chizra.duckdns.org/yanabi53/

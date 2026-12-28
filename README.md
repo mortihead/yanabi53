@@ -1,63 +1,63 @@
 # Янаби, 53
 
-[Открыть прогулку по Уфе](https://chizra.duckdns.org/yanabi53/)
+[Открыть прогулку по Уфе](https://mortihead.github.io/yanabi53/)
 
-Для игры без сети скачайте архив Yanabi53 из успешного запуска [GitHub Actions](https://github.com/mortihead/Yanabi53/actions), распакуйте и откройте Yanabi53.html в браузере с WebGL 2. Звук включается кнопкой с динамиком.
+Для игры без сети скачайте архив Yanabi53 из успешного запуска [GitHub Actions](https://github.com/mortihead/yanabi53/actions), распакуйте и откройте Yanabi53.html в браузере с WebGL 2. Звук включается кнопкой с динамиком.
 
 ## Новые виды с улицы и из двора
 
-- [Вид на дом 53 с бульвара Янаби](https://chizra.duckdns.org/yanabi53/#yanabi-south) и [обратная сторона щита](https://chizra.duckdns.org/yanabi53/#yanabi-north)
-- [Фасад 20/1](https://chizra.duckdns.org/yanabi53/#20-1) и [площадка с котом и голубями](https://chizra.duckdns.org/yanabi53/#bins201)
-- [Торец лицея со стороны Ферина](https://chizra.duckdns.org/yanabi53/#east68)
+- [Вид на дом 53 с бульвара Янаби](https://mortihead.github.io/yanabi53/#yanabi-south) и [обратная сторона щита](https://mortihead.github.io/yanabi53/#yanabi-north)
+- [Фасад 20/1](https://mortihead.github.io/yanabi53/#20-1) и [площадка с котом и голубями](https://mortihead.github.io/yanabi53/#bins201)
+- [Торец лицея со стороны Ферина](https://mortihead.github.io/yanabi53/#east68)
 
 Для 20/1 принято три подъезда с нумерацией от 20/2. Щит, подстанция и навес воссозданы приблизительно по фотографиям.
 
 ## Дом 20
 
-- [Двор и два подъезда](https://chizra.duckdns.org/yanabi53/#20)
-- [Фасад с улицы Ферина](https://chizra.duckdns.org/yanabi53/#ferina)
-- [Панно "Нет войне!" и торец 20/1 со стороны Железнодорожного переулка](https://chizra.duckdns.org/yanabi53/#peace)
+- [Двор и два подъезда](https://mortihead.github.io/yanabi53/#20)
+- [Фасад с улицы Ферина](https://mortihead.github.io/yanabi53/#ferina)
+- [Панно "Нет войне!" и торец 20/1 со стороны Железнодорожного переулка](https://mortihead.github.io/yanabi53/#peace)
 
 Дом 20 имеет 12 этажей. Планировка пристройки и варианты остекления приблизительные. Рисунок панно восстановлен по фотографии.
 
 ## Новая часть квартала
 
-- [Лицей № 68](https://chizra.duckdns.org/yanabi53/#school), [беговые дорожки](https://chizra.duckdns.org/yanabi53/#field) и [баскетбольная площадка](https://chizra.duckdns.org/yanabi53/#court)
-- [Тропинки у дома 49](https://chizra.duckdns.org/yanabi53/#trail)
-- [Дом 49](https://chizra.duckdns.org/yanabi53/#49), [49/1](https://chizra.duckdns.org/yanabi53/#49-1), [49/2](https://chizra.duckdns.org/yanabi53/#49-2), [49/3](https://chizra.duckdns.org/yanabi53/#49-3)
-- [Дом 24](https://chizra.duckdns.org/yanabi53/#24), [24/1](https://chizra.duckdns.org/yanabi53/#24-1), [24/2](https://chizra.duckdns.org/yanabi53/#24-2), [24/3](https://chizra.duckdns.org/yanabi53/#24-3)
-- [Дом 22](https://chizra.duckdns.org/yanabi53/#22) и [детский сад № 264](https://chizra.duckdns.org/yanabi53/#264)
+- [Лицей № 68](https://mortihead.github.io/yanabi53/#school), [беговые дорожки](https://mortihead.github.io/yanabi53/#field) и [баскетбольная площадка](https://mortihead.github.io/yanabi53/#court)
+- [Тропинки у дома 49](https://mortihead.github.io/yanabi53/#trail)
+- [Дом 49](https://mortihead.github.io/yanabi53/#49), [49/1](https://mortihead.github.io/yanabi53/#49-1), [49/2](https://mortihead.github.io/yanabi53/#49-2), [49/3](https://mortihead.github.io/yanabi53/#49-3)
+- [Дом 24](https://mortihead.github.io/yanabi53/#24), [24/1](https://mortihead.github.io/yanabi53/#24-1), [24/2](https://mortihead.github.io/yanabi53/#24-2), [24/3](https://mortihead.github.io/yanabi53/#24-3)
+- [Дом 22](https://mortihead.github.io/yanabi53/#22) и [детский сад № 264](https://mortihead.github.io/yanabi53/#264)
 
 Нажатие на контур дома на карте открывает вид из двора. Точки у стен новых домов отмечают подъезды. В src/district.js заданы девять девятиэтажек и 32 подъезда. Для дома 24/2 принято два подъезда по аналогии с 49/2. В src/school.js собраны корпуса лицея и спортивные площадки. Размеры, ориентация входов и озеленение оценены по плану, фото и спутниковому снимку. Назначение двух площадок предположительное. На тёмной размещены баскетбольные кольца, на узкой стоят турники. Дома 20/2, 22А и детсад № 264 показаны упрощённо.
 
 ## Виды для сверки с панорамами
 
-- [Дом 51 с бульвара](https://chizra.duckdns.org/yanabi53/#boulevard51)
-- [Магазины дома 51](https://chizra.duckdns.org/yanabi53/#stores51)
-- [Дом 51 из двора дома 53](https://chizra.duckdns.org/yanabi53/#51)
-- [Клумбы и подъезды дома 51](https://chizra.duckdns.org/yanabi53/#garden51)
-- [Подъезды и балконы дома 51](https://chizra.duckdns.org/yanabi53/#51-yard)
-- [Двор вдоль подъездов дома 53](https://chizra.duckdns.org/yanabi53/#drive)
-- [Гаражи и ограда со стороны дома 51](https://chizra.duckdns.org/yanabi53/#garages)
-- [Автомобили у площадки](https://chizra.duckdns.org/yanabi53/#cars)
-- [Лоджии дома 53/1 со двора](https://chizra.duckdns.org/yanabi53/#yard531)
-- [Подъезд дома 53/1 между арками](https://chizra.duckdns.org/yanabi53/#entry531)
-- [Одноэтажная постройка у 53/1](https://chizra.duckdns.org/yanabi53/#annex)
-- [Рыжая кошка и голуби у подъезда](https://chizra.duckdns.org/yanabi53/#animals)
-- [Чёрная кошка у карусели](https://chizra.duckdns.org/yanabi53/#cat)
-- [Вид от карусели на дом 53](https://chizra.duckdns.org/yanabi53/#playground)
-- [Дом 53 со двора](https://chizra.duckdns.org/yanabi53/#yard)
-- [Угловая ниша и лоджии у первого подъезда](https://chizra.duckdns.org/yanabi53/#corner)
-- [Окна лестничных площадок дома 53 со двора](https://chizra.duckdns.org/yanabi53/#stairs)
-- [Дом 53 со стороны бульвара](https://chizra.duckdns.org/yanabi53/#53)
-- [Дом 53 со стороны Железнодорожного переулка](https://chizra.duckdns.org/yanabi53/#railway)
-- [Угол дома 53 у арки 53/1 со стороны переулка](https://chizra.duckdns.org/yanabi53/#railway-corner)
-- [Угловая пристройка с воротами](https://chizra.duckdns.org/yanabi53/#shops-corner)
-- [Витрины Пятёрочки и аптеки с тротуара](https://chizra.duckdns.org/yanabi53/#shop)
-- [Дом 53/1 с двумя проездами](https://chizra.duckdns.org/yanabi53/#53-1)
-- [Дом 53/2](https://chizra.duckdns.org/yanabi53/#53-2)
-- [Двухэтажный военкомат во дворе](https://chizra.duckdns.org/yanabi53/#51-1)
-- [Вид из окна дома 53](https://chizra.duckdns.org/yanabi53/#window)
+- [Дом 51 с бульвара](https://mortihead.github.io/yanabi53/#boulevard51)
+- [Магазины дома 51](https://mortihead.github.io/yanabi53/#stores51)
+- [Дом 51 из двора дома 53](https://mortihead.github.io/yanabi53/#51)
+- [Клумбы и подъезды дома 51](https://mortihead.github.io/yanabi53/#garden51)
+- [Подъезды и балконы дома 51](https://mortihead.github.io/yanabi53/#51-yard)
+- [Двор вдоль подъездов дома 53](https://mortihead.github.io/yanabi53/#drive)
+- [Гаражи и ограда со стороны дома 51](https://mortihead.github.io/yanabi53/#garages)
+- [Автомобили у площадки](https://mortihead.github.io/yanabi53/#cars)
+- [Лоджии дома 53/1 со двора](https://mortihead.github.io/yanabi53/#yard531)
+- [Подъезд дома 53/1 между арками](https://mortihead.github.io/yanabi53/#entry531)
+- [Одноэтажная постройка у 53/1](https://mortihead.github.io/yanabi53/#annex)
+- [Рыжая кошка и голуби у подъезда](https://mortihead.github.io/yanabi53/#animals)
+- [Чёрная кошка у карусели](https://mortihead.github.io/yanabi53/#cat)
+- [Вид от карусели на дом 53](https://mortihead.github.io/yanabi53/#playground)
+- [Дом 53 со двора](https://mortihead.github.io/yanabi53/#yard)
+- [Угловая ниша и лоджии у первого подъезда](https://mortihead.github.io/yanabi53/#corner)
+- [Окна лестничных площадок дома 53 со двора](https://mortihead.github.io/yanabi53/#stairs)
+- [Дом 53 со стороны бульвара](https://mortihead.github.io/yanabi53/#53)
+- [Дом 53 со стороны Железнодорожного переулка](https://mortihead.github.io/yanabi53/#railway)
+- [Угол дома 53 у арки 53/1 со стороны переулка](https://mortihead.github.io/yanabi53/#railway-corner)
+- [Угловая пристройка с воротами](https://mortihead.github.io/yanabi53/#shops-corner)
+- [Витрины Пятёрочки и аптеки с тротуара](https://mortihead.github.io/yanabi53/#shop)
+- [Дом 53/1 с двумя проездами](https://mortihead.github.io/yanabi53/#53-1)
+- [Дом 53/2](https://mortihead.github.io/yanabi53/#53-2)
+- [Двухэтажный военкомат во дворе](https://mortihead.github.io/yanabi53/#51-1)
+- [Вид из окна дома 53](https://mortihead.github.io/yanabi53/#window)
 
 По этим ссылкам прогулка начинается сразу. Щёлкните по сцене, чтобы управлять обзором мышью. Клавиша M открывает карту. Нажмите на дом 51 на карте, чтобы посмотреть на него из двора дома 53. Для вида из окна выберите соответствующую кнопку. При первом шаге игрок вернётся во двор к первому подъезду.
 
@@ -91,7 +91,7 @@
 1. Установите зависимости командой `npm ci`.
 2. Выполните `npm run build`. Получатся автономный файл Yanabi53.html и каталог dist для веб-сервера.
 3. Выполните `npm test`. Тесты измеряют глубину проёмов со двора на восьми жилых этажах дома 53, проверяют пеший маршрут и запускают автономную версию в Chrome с обычным и сенсорным управлением.
-4. Для проверки опубликованной версии выполните `node tools/test.mjs https://chizra.duckdns.org/yanabi53/`.
+4. Для проверки опубликованной версии выполните `node tools/test.mjs https://mortihead.github.io/yanabi53/`.
 
 Для публикации используется содержимое dist. Не требуется серверное приложение, база данных или внешняя загрузка моделей.
 
@@ -101,6 +101,6 @@
 
 GitHub Actions собирает проект и запускает тесты в Chrome при отправке изменений в main и в запросах на слияние. Архив с автономной версией хранится 14 дней.
 
-После успешной проверки main задача отправляет четыре файла из dist на сервер, сверяет опубликованные файлы с локальной сборкой и проверяет сайт в Chrome. Повторный запуск доступен в разделе Actions через "Проверка и публикация". Для отката можно отменить нужный коммит через git revert и отправить новый коммит в main.
+После успешной проверки main две независимые задачи публикуют одну сборку из dist на [GitHub Pages](https://mortihead.github.io/yanabi53/) и [втором сервере](https://chizra.duckdns.org/yanabi53/). В настройках Pages выбран источник GitHub Actions. Публикация через окружение github-pages разрешена только из main. На втором сервере дополнительно сверяются файлы и проверяется запуск игры в Chrome. Повторный запуск доступен в разделе Actions через "Проверка и публикация". Для отката можно отменить нужный коммит через git revert и отправить новый коммит в main.
 
 На сервере отдельная учётная запись yanabi53 принимает сборку через tools/receive.py. Ключ публикации и запись сервера для проверки SSH хранятся в секретах репозитория YANABI_PUBLISH_KEY и YANABI_KNOWN_HOST.
