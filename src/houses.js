@@ -1,15 +1,8 @@
+import { infillStreet } from './infill202.js'
 import { shops532 } from './railwayAnnex.js'
 import { annex53 } from './annex53.js'
 import { wingWest, streetWall, streetWall201 } from './layout53.js'
-import {
-  yardPanel,
-  yardJoint,
-  yardJoints,
-  railwayPanel,
-  railwayJoint,
-  railwayJoints,
-  endPanel,
-} from './cladding.js'
+import { yardPanel, yardJoint, yardJoints, endPanel } from './cladding.js'
 import { house201 } from './house201.js'
 import { house20, north20, south20 } from './house20.js'
 import { house51 } from './house51.js'
@@ -84,7 +77,7 @@ function facade(x, y, a, l, floors, kind, pitch, H, color) {
   const f = frame(x, y, a),
     { b } = f
   if (kind === 'boulevard') return boulevardFacade(f, H, pitch, floors - 1, l)
-  const detailed = kind !== 'far' && kind !== 'panelEnd'
+  const detailed = kind !== 'far'
   const depth = kind === 'blank' ? 0 : 0.29
   const windows = []
   const n = Math.max(1, Math.round(l / 16)),
@@ -339,8 +332,9 @@ export function houses() {
   ])
     box(x, 0, 2.05, w, 10, 4.1, 0xc0ad8e, 0, true)
   footprints.push([152, -5, 25, 10, '20/2'])
-  for (const s of [-1, 1]) {
-    const f = frame(164.5, s * 5, s > 0 ? 0 : PI)
+  infillStreet()
+  {
+    const f = frame(164.5, 5)
     const columns = [
       [-10.5, 1.24],
       [-8, 1.24],
@@ -352,7 +346,6 @@ export function houses() {
       [10.5, 1.24],
     ]
     const gaps = []
-    const color = s > 0 ? yardPanel : railwayPanel
     for (let i = 0; i < 8; i++) {
       const z = 5.7 + i * 2.9
       for (const [u, w] of columns) {
@@ -361,17 +354,16 @@ export function houses() {
           glazing(f, u, z, w, 2, white, i, 0.03, 1.51)
         } else {
           glazing(f, u, z + 0.3, 3.37, 4, white, i, 0.41, 1.77)
-          f.b(u, 0.27, z - 1.12, w, 0.55, 1.04, color)
-          f.b(u, 0.55, z - 1.12, 0.02, 0.02, 1.04, s > 0 ? yardJoint : railwayJoint)
+          f.b(u, 0.27, z - 1.12, w, 0.55, 1.04, yardPanel)
+          f.b(u, 0.55, z - 1.12, 0.02, 0.02, 1.04, yardJoint)
         }
       }
-      if (s > 0) f.b(0, 0.262, z - 1.02, 25, 0.012, 0.018, yardJoint)
+      f.b(0, 0.262, z - 1.02, 25, 0.012, 0.018, yardJoint)
     }
-    panelWall(f, -12.5, 12.5, 4.1, 28.1, 0.26, 0.26, color, gaps)
-    if (s > 0) yardJoints(f, -12.5, 12.5, 4.1, 28.1, 0.26, columns)
-    else railwayJoints(f, -12.5, 12.5, 4.1, 28.1, 0.26, gaps, 5.7, 2.9, 8)
+    panelWall(f, -12.5, 12.5, 4.1, 28.1, 0.26, 0.26, yardPanel, gaps)
+    yardJoints(f, -12.5, 12.5, 4.1, 28.1, 0.26, columns)
   }
-  building(177, streetWall201, 257, 1, 9, endPanel, [null, 'panelEnd'], '20/1')
+  building(177, streetWall201, 257, 1, 9, endPanel, [null, 'blank'], '20/1')
   house201()
   building(263, north20, 282, south20, 12, 0xa49780, ['far'], '20')
   house20()

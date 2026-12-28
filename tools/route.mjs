@@ -120,7 +120,7 @@ const result = await build({
  if(Math.abs(facadeX(7.5,39.77,2.11)[0]-7)>.01 || facadeX(7.5,42.1325,2.11)[0]<7.05)
    throw Error('У угла дома 51 должно быть одно окно с решёткой')
  if(facadeX(9,42.41,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#bins201','#railway201','#53-2','#railway-annexes','#yanabi-south','#yanabi-north','#east68','#20-2','#22А','#262','#school','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat']){
+ for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yanabi-north','#east68','#20-2','#22А','#262','#school','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
@@ -193,16 +193,25 @@ const result = await build({
  for(let j=0;j<120;j++)move(0,.1)
  if(y<30.9)throw Error('Закрыт проход с тротуара у киоска')
  // На одной линии расположены витрины трёх домов и облицовка над ними.
- for(const [wall,shop] of [[65.81,30],[92.16,115],[177.3,209]]){
+ for(const [wall,shop] of [[65.81,30],[92.16,115],[177.11,209]]){
    const panel=northFace(wall,10.5), front=northFace(shop,2)
    if(!(Math.abs(panel+13.05)<.05 && Math.abs(front+20.44)<.2 && northFace(shop,4.35)>-14))
      throw Error('Неверный вынос пристройки у '+shop+' м, фасад '+panel+', витрина '+front+', над крышей '+northFace(shop,4.35))
  }
- for(const u of [96,112,131.4,147.8,237]){
+ for(const u of [96,112,131.4,147.8,198.1,237]){
    x=u;y=-22
    for(let j=0;j<45;j++)move(0,.1)
    if(railwayElevation(x,y)<.26||y<-19.98)throw Error('Закрыта входная ниша с переулка у '+u)
  }
+ // Две непрерывные полосы остекления и две выступающие лоджии у вставки.
+ for(const side of [-1,1]){
+   const windowX=164.5+side*1.98
+   if(!(northFace(164.5+side*5.2,12)<-6 && northFace(windowX,12)>-5.22 && northFace(windowX,16)>-5.22))
+     throw Error('Неверный профиль вставки 20/2')
+ }
+ x=164.5;y=-11
+ for(let j=0;j<57;j++)move(0,.1)
+ if(infillElevation(x,y)<.87||y<-5.65)throw Error('Закрыта лестница вставки 20/2')
  x=93;y=-22
  for(let j=0;j<1660;j++)move(.1,0)
  if(x<258.9)throw Error('Перекрыт тротуар у '+x)

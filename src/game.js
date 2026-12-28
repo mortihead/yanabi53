@@ -1,3 +1,4 @@
+import { infillElevation } from './infill202.js'
 import { center51, driveY, north51, railwayCenterY } from './layout53.js'
 import { landscaping, grove, gardenFences } from './landscape.js'
 import { track } from './sports.js'
@@ -61,6 +62,7 @@ const viewpoints = new Map([
   ['#20', [217, 9, 0.145, 0.36]],
   ['#ferina', [313, center20, PI, 0.353]],
   ['#peace', [269, -37, 1.66, 0.381]],
+  ['#clinic-corner', [173.2, -34.3, 1.16, 0.36]],
   ['#railway201', [245, -39, 2.01, 0.421]],
   ['#20-1', [243, 19, -2.35, 0.43]],
   ['#bins201', [212, 8.35, 2.83, -0.065]],
@@ -111,6 +113,7 @@ function openView(hash = location.hash) {
   panoramaLift =
     {
       '#railway-annexes': 10.5,
+      '#clinic-corner': 0.87,
       '#peace': 2.7,
       '#ferina': 1.5,
       '#corner': 1.5,
@@ -395,6 +398,7 @@ function showMap() {
     ['Двор дома 24', '#24'],
     ['Магазины дома 53/2', '#53-2'],
     ['Пристройки 53/2 и 20/1', '#railway-annexes'],
+    ['Угол поликлиники и арка 20/2', '#clinic-corner'],
     ['20/1 с Железнодорожного переулка', '#railway201'],
     ['Лоджии дома 20/1', '#20-1'],
     ['Кот и голуби у 20/1', '#bins201'],
@@ -596,6 +600,7 @@ function frame(now) {
   let stepHeight = Math.max(
     elevation201(x, y),
     railwayElevation(x, y),
+    infillElevation(x, y),
     elevation20(x, y),
     entry51Elevation(x, y),
     storeElevation51(x, y),
