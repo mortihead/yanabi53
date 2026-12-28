@@ -11,6 +11,7 @@ const cream = 0xded1b6,
   white = 0xf5f3ed,
   steel = 0x747979
 export function elevation201(x, y) {
+  if (y >= -19.59 && y <= -17 && Math.abs(x - 237) < 2.57) return y < -19.17 ? 0.15 : 0.27
   if (y < 1 || y > 4.5 || !doors201.some((u) => Math.abs(u - x) < 1.33)) return 0
   return Math.min(0.51, (4.5 - y) * 0.51)
 }
@@ -52,6 +53,7 @@ function porch(f, x, index) {
 }
 
 export function house201() {
+  railway201()
   const f = frame(0, 1),
     { b, line } = f
   b(217, 0.04, 2, 80, 0.08, 4, 0xd7a05f)
@@ -133,6 +135,23 @@ function binShelter() {
   shadow(205, 14, 5, 3)
 }
 export function yard201(path, lamp) {
+  path(180, -20.82, 259, -20.82, 2.4, true)
+  setSeed(2011)
+  for (const [x, h] of [
+    [181, 5.1],
+    [187, 3.6],
+    [198, 6.1],
+    [202, 5],
+    [211, 4],
+    [218, 7.3],
+    [222, 6],
+    [228, 4.7],
+    [233, 3.2],
+    [243.7, 5.2],
+    [249, 3.7],
+    [254, 4.5],
+  ])
+    tree(x, -22.96, h, false)
   setSeed(201)
   path(177, 5.64, 250, 5.64, 1.96, true)
   for (const u of doors201) path(u, 2, u, 7, 3.15, true)
@@ -146,4 +165,85 @@ export function yard201(path, lamp) {
   parkedCar(199.2, 13.36, 0xc6cbce, 'rio', -1.52)
   parkedCar(195.8, 13.36, 0x813738, 'focus', -1.61)
   parkedCar(224.5, 13.56, 0xf0f0ef, 'kalina', -1.53)
+}
+
+// Со стороны переулка лестничные окна чередуются с шагом в пол-этажа.
+function railway201() {
+  const f = frame(217, -17, PI)
+  const { b, line } = f
+  const gaps = []
+  function sash(x, z, w, h, n, key, wood = false) {
+    gaps.push([x, z, w, h])
+    glazing(f, x, z, w, n, wood ? 0x75513c : white, key, 0.11, h, wood || key % 11 === 5)
+  }
+  for (let row = 0; row < 8; row++) {
+    const z = 5.52 + row * 2.89
+    for (const [section, x] of [-30, -10, 10, 30].entries()) {
+      const key = row * 5 + section
+      for (const s of [-1, 1]) {
+        sash(x + s * 1.52, z + (s === -1 ? -1.38 : 0), 1.44, 0.81, 2, key + 3)
+        sash(x + s * 3.47, z, 0.84, 1.52, 1, key + 4)
+        sash(x + s * 5.45, z, 2.2, 1.52, 3, key + 2)
+        if ((key + s + 2) % 13 === 2) {
+          compressor(f, x + s * 4.86, z - 1.11, 0.36)
+          line(x + s * 4.86, 0.41, z - 1.12, x + s * 4.14, 0.41, z - 0.91, 0.04, steel)
+        }
+      }
+    }
+    for (const s of [-1, 1]) sash(s * 38.11, z, 1.6, 1.52, 2, row)
+    for (const [i, x] of [-20, 0, 20].entries()) {
+      for (const s of [-1, 1]) {
+        const u = x + s * 1.58,
+          key = row * 7 + i * 3 + s + 1
+        const wood = key % 5 < 2
+        sash(u, z, 2.65, 1.62, wood ? 5 : 3, key, wood)
+        b(u, 0.35, z - 1.43, 2.67, 0.07, 1.17, [0xd3c6b0, 0xe5ddd0, 0xcabda6, 0xe3ddce][key % 4])
+        b(u, 0.397, z - 1.43, 0.026, 0.027, 1.16, 0xaaa18e)
+        if (key % 6 === 0) b(u, 0.401, z - 0.97, 2.66, 0.036, 0.19, 0xa77b59)
+        if (wood)
+          for (let k = 0; k < 4; k++) {
+            const h = 0.14 + ((key + k * 7) % 11) * 0.054
+            b(u - 1.2 + k * 0.066, 0.402, z - 0.89 - h / 2, 0.041, 0.016, h, 0xb49b77)
+          }
+      }
+    }
+    b(0, 0.353, z + 1.37, 80, 0.023, 0.032, 0xb3a893)
+  }
+  panelWall(f, -40, 40, 3.69, 27.32, 0.34, 0.34, 0xe8e0cd, gaps)
+  for (const x of [-30, -10, 10, 30]) {
+    for (const dx of [-7, -2.62, 0, 2.62, 7]) b(x + dx, 0.355, 15.51, 0.023, 0.02, 23.61, 0xbeb39f)
+    b(x, 0.366, 26.86, 0.14, 0.035, 0.15, 0x716963)
+  }
+  for (const x of [-20, 0, 20]) {
+    b(x, 0.42, 15.47, 0.16, 0.13, 23.49, 0xaaa296)
+    b(x, 0.49, 15.47, 0.1, 0.07, 23.49, 0xdedacc)
+  }
+  // Выступающий первый этаж с нишей у входа и ленточным остеклением.
+  for (const [a, c] of [
+    [-40, -22.58],
+    [-17.42, 40],
+  ]) {
+    b((a + c) / 2, 0.97, 1.41, c - a, 1.94, 2.82, 0xc7b99f, true)
+    b((a + c) / 2, 1.97, 0.27, c - a, 0.13, 0.54, 0x80786c)
+    const n = Math.round((c - a) / 5.7)
+    for (let j = 0; j < n; j++) {
+      const u = a + ((j + 0.5) * (c - a)) / n,
+        w = (c - a) / n - 0.72
+      glazing(f, u, 1.72, w, 6, white, j, 2.02, 1.94, true)
+      b(u, 2.13, 0.97, w, 0.049, 0.46, 0xb8c6c3)
+      b(u, 2.13, 1.72, 0.13, 0.06, 1.96, white)
+    }
+  }
+  b(0, 1.06, 3.25, 80, 2.12, 0.94, 0xebe4d6)
+  b(0, 1.08, 3.78, 80.14, 2.23, 0.11, 0x585852)
+  for (let x = -39; x < 40; x += 1.46) b(x, 2.13, 3.25, 0.025, 0.02, 0.94, 0xbab4a8)
+  for (const u of [-21.22, -18.78]) {
+    glazing(f, u, 1.52, 2.19, 2, white, 3, 0.18, 2.5, true)
+    b(u, 0.29, 0.69, 2.18, 0.05, 0.79, white)
+    b(u, 0.33, 1.46, 0.08, 0.07, 2.37, white)
+  }
+  b(-20, 1.09, 0.135, 5.15, 2.17, 0.27, 0x948a7c)
+  b(-20, 2.37, 0.078, 5.17, 0.44, 0.156, 0xaaa093)
+  f.sign(-23.19, 1.99, 1.89, 1.08, 0.34, 'ДЕТСКОЕ ОТДЕЛЕНИЕ № 7', 'white', '#236a80')
+  shadow(237, -18.6, 6.8, 3.3)
 }

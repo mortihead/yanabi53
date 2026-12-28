@@ -7,7 +7,7 @@
 ## Новые виды с улицы и из двора
 
 - [Вид на дом 53 с бульвара Янаби](https://mortihead.github.io/yanabi53/#yanabi-south) и [обратная сторона щита](https://mortihead.github.io/yanabi53/#yanabi-north)
-- [Фасад 20/1](https://mortihead.github.io/yanabi53/#20-1) и [площадка с котом и голубями](https://mortihead.github.io/yanabi53/#bins201)
+- [Дом 20/1 с Железнодорожного переулка](https://mortihead.github.io/yanabi53/#railway201), [дворовый фасад 20/1](https://mortihead.github.io/yanabi53/#20-1) и [площадка с котом и голубями](https://mortihead.github.io/yanabi53/#bins201)
 - [Торец лицея со стороны Ферина](https://mortihead.github.io/yanabi53/#east68)
 
 Для 20/1 принято три подъезда с нумерацией от 20/2. Щит, подстанция и навес воссозданы приблизительно по фотографиям.
@@ -95,7 +95,7 @@
 
 Для публикации используется содержимое dist. Не требуется серверное приложение, база данных или внешняя загрузка моделей.
 
-Снимки 48 ракурсов можно обновить командой `node tools/facade.mjs`.
+Снимки 49 ракурсов можно обновить командой `node tools/facade.mjs`.
 
 ## Автоматическая публикация
 

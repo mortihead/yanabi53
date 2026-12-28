@@ -336,7 +336,7 @@ export function houses() {
       }
     }
   }
-  building(177, -17, 257, 1, 9, 0xe2d6c1, [null, 'far', 'far'], '20/1')
+  building(177, -17, 257, 1, 9, 0xe2d6c1, [null, 'far'], '20/1')
   house201()
   building(263, -15, 282, 38, 12, 0xa49780, ['far'], '20')
   house20()
@@ -352,7 +352,6 @@ export function houses() {
     [186, 52, PI, 16],
     [194, 72, PI / 2, 12],
     [200.5, 36, PI, 13],
-    [217, -17, PI, 80],
     [268, 65, PI / 2, 26],
   ]) {
     const f = frame(x, y, a)
@@ -374,6 +373,5 @@ export function houses() {
   }
   frame(186, 66).sign(0, 0.1, 3.54, 6.3, 0.65, 'ДЕТСКИЙ САД № 264', 'white', '#267267')
   frame(268, 65, PI / 2).sign(0, 0.1, 3.26, 7, 0.8, 'НАХОДКА', 'white', '#286546')
-  frame(217, -17, PI).sign(0, 0.1, 3.3, 14, 0.77, 'ДЕТСКОЕ ОТДЕЛЕНИЕ № 7', 'white', '#236a80')
   shops()
 }
