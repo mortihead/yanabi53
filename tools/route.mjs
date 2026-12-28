@@ -91,7 +91,18 @@ const result = await build({
    }
    if(hit(39))throw Error('Лишний этаж над домом 20')
  }
- for(const door of [190.5,217,243.5]){
+ // Сравниваем облицовку и стекло каждой лоджии с соседним простенком.
+ for(const door of doors201){
+   for(const side of [-1,1]){
+     for(let row=0;row<8;row++){
+       const z=5.56+2.89*row
+       const u=door+side*7.02+.18
+       const wall=facadeY(door+side*2.85,z)
+       const slab=facadeY(u,z-1.32)
+       const inset=wall-facadeY(u,z)
+       if(!(Math.abs(wall-slab)<.012 && inset>.12 && inset<.23))throw Error('Выступ лоджии 20/1 у '+u+' на этаже '+(row+2))
+     }
+   }
    x=door;y=9
    for(let j=0;j<67;j++)move(0,-.1)
    if(elevation201(x,y)<.5||y>3.4)throw Error('Закрыт вход дома 20/1 у '+door)

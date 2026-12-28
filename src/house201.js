@@ -58,7 +58,7 @@ export function house201() {
     { b, line } = f
   b(217, 0.04, 2, 80, 0.08, 4, 0xd7a05f)
   b(217, 0.1, 0.33, 80, 0.16, 0.66, 0x787468)
-  b(217, 0.85, 4, 80, 1.72, 0.18, 0xb7ae96)
+  b(217, 0.17, 4, 80, 0.34, 0.18, 0xb7ae96)
   const openings = []
   for (const [index, x] of doors201.entries()) {
     porch(f, x, index)
@@ -68,21 +68,24 @@ export function house201() {
         glazing(f, u, 2.06, 1.39, 2, white, index, 0.16, 1.87, true)
         for (let j = -4; j <= 4; j++) b(u + j * 0.14, 0.31, 2.06, 0.023, 0.04, 1.92, steel)
       }
-      const edge = x + s * 4.06
-      line(edge, 1.87, 3.04, edge, 1.87, 28, 0.15, steel)
-      line(edge, 1.87, 3.04, edge, 2.28, 2.74, 0.16, steel)
-      for (const dx of [3.58, 10.48]) b(x + s * dx, 0.9, 15.9, 0.18, 1.72, 24.02, cream)
+      const edge = x + s * 3.42
+      line(edge, 0.44, 3.04, edge, 0.44, 27.54, 0.15, steel)
+      line(edge, 0.44, 3.04, edge, 0.85, 2.74, 0.16, steel)
       for (let j = 0; j < 8; j++) {
         const z = 5.56 + j * 2.89
         const key = 11 * j + index * 7 + (s + 1) * 3
         const u = x + s * 7.02
         const wood = key % 7 < 2
-        glazing(f, u, z, 6.68, wood ? 9 : 7, wood ? 0x865535 : white, key, 1.38, 1.65, wood || key % 6 === 0)
-        b(u, 1.57, z - 1.45, 6.84, 0.22, 1.23, key % 5 === 0 ? white : cream)
-        b(u, 1.58, z + 0.9, 6.84, 0.24, 0.14, 0xa49982)
-        for (let k = -2; k <= 2; k++) b(u + k * 1.22, 1.69, z - 1.45, 0.021, 0.022, 1.19, 0xb3a994)
-        if (key % 5 === 0) b(u + 2.6, 1.48, z, 0.89, 0.06, 1.59, white)
-        if (key % 7 === 1) compressor(f, u - 1.7, z - 1.18, 1.7)
+        // Парапеты и простенки формирует одна панельная стена с проёмами под остекление.
+        openings.push([u, z, 6.68, 1.65])
+        glazing(f, u, z, 6.68, wood ? 9 : 7, wood ? 0x865535 : white, key, 0.11, 1.65, wood || key % 6 === 0)
+        if (key % 5 === 0) {
+          b(u, 0.343, z - 1.44, 6.68, 0.01, j === 0 ? 1.06 : 1.19, white)
+          b(u + 2.6, 0.204, z, 0.89, 0.02, 1.59, white)
+        }
+        for (let k = -2; k <= 2; k++)
+          b(u + k * 1.22, 0.351, z - 1.44, 0.021, 0.016, j === 0 ? 1.06 : 1.19, 0xb3a994)
+        if (key % 7 === 1) compressor(f, u - 1.7, z - 1.18, 0.36)
         for (const d of [1.56, 11.87]) {
           const a = x + s * d
           openings.push([a, z, 1.54, 1.56])
