@@ -61,7 +61,8 @@ function streets() {
   ])
     box(-26.5, (a + b) / 2, 0.056, 0.17, b - a, 0.148, 0xcac1ae)
   path(-166, -28, 250, -28, 8, false, true)
-  path(-19, 21, 13, 21, 6)
+  path(-16.5, 21, -12.5, 24.59, 3.35)
+  path(-13.2, 24.59, 13, 24.59, 3.35)
   path(12, 24, 12, 101, 5, false, false, surface('#92877a', 0.119, 5))
   box(14.5, 62.5, 0.056, 0.17, 77, 0.148, 0xcac1ae)
   path(8.3, 26.5, 8.3, 97, 2.61, false, false, surface('#9f9080', 0.126, 4.7))
@@ -361,12 +362,12 @@ export function street() {
   billboard()
   // Разрыв напротив тротуара продолжается по обе стороны въезда во двор.
   for (const s of [-1, 1]) {
-    for (const [a, b] of [
-      [s < 0 ? -24.4 : -18.5, -16.5],
-      [-13.1, -10],
+    for (const [a, b, center, halfWidth] of [
+      [s < 0 ? -24.4 : -18.5, -16.5, 21, 3],
+      [-12.5, -10, 24.59, 1.675],
     ]) {
-      const y = 21 + s * 3.48
-      box((a + b) / 2, 21 + s * 3, 0.056, b - a, 0.17, 0.148, 0xcac1ae)
+      const y = center + s * (halfWidth + 0.48)
+      box((a + b) / 2, center + s * halfWidth, 0.056, b - a, 0.17, 0.148, 0xcac1ae)
       box((a + b) / 2, y, 0.53, b - a, 0.055, 0.055, white, 0, true)
       const n = Math.ceil((b - a) / 2.45)
       for (let j = 0; j <= n; j++) cyl(a + ((b - a) * j) / n, y, 0.265, 0.028, 0.53, white)
@@ -384,8 +385,8 @@ export function street() {
   car(10.3, -25.34, 0, 0x384051)
   car(17, -25.41, PI + 0.032, 0x963831)
   car(28.3, -25.35, 0.022, 0xebebe8)
-  car(3, 17.57, 0)
-  car(-4, 17.57, PI)
+  car(-28.5, -5, PI / 2)
+  car(-28.5, 1, PI / 2)
   car(-28.5, 9.5, PI / 2)
   car(73.5, -10.65, PI / 2 + 0.035, 0xabb7bd)
   car(76.16, -10.52, PI / 2 - 0.068, 0x334453)

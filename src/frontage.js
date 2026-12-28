@@ -53,7 +53,18 @@ function loggia(face, u, width, z, row, trim, count) {
   glazing(face, u, z, width, count, trim, row, 0.49, 1.86, trim === wood || (row === 2 && u > 0))
 }
 
-export function boulevardFacade(face, height, pitch, residentialFloors) {
+function scaledFace(f, scale) {
+  const widthScale = Math.abs(scale)
+  return {
+    angle: f.angle,
+    widthScale,
+    at: (u, v) => f.at(u * scale, v),
+    b: (u, v, z, w, ...rest) => f.b(u * scale, v, z, w * widthScale, ...rest),
+    line: (u, v, z, x, ...rest) => f.line(u * scale, v, z, x * scale, ...rest),
+  }
+}
+export function boulevardFacade(base, height, pitch, residentialFloors, length) {
+  const face = scaledFace(base, length / 26)
   const { b, line } = face
   const sill = 5.38
   const top = sill + (residentialFloors - 1) * pitch + 1.04
@@ -125,13 +136,7 @@ function railwayFrame(mirror) {
   // У дома 53/2 повторяется тот же рисунок, зеркально относительно вставки.
   const scale = 60 / 70.5
   const f = frame(92 + 66 * scale, -17, PI)
-  return {
-    angle: PI,
-    widthScale: scale,
-    at: (u, v) => f.at(-u * scale, v),
-    b: (u, v, z, w, ...rest) => f.b(-u * scale, v, z, w * scale, ...rest),
-    line: (u, v, z, x, ...rest) => f.line(-u * scale, v, z, -x * scale, ...rest),
-  }
+  return scaledFace(f, -scale)
 }
 export function railwayFacade(floors, pitch, height, mirror = false) {
   const face = railwayFrame(mirror)

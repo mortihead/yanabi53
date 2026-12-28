@@ -186,9 +186,15 @@ function cornerJoints({ b }, tile, width, height, pitch, flats, landings) {
 }
 
 // Перпендикулярное крыло у бульвара замыкает нишу слева.
-export function cornerFacade(y, floors, pitch, height) {
-  const face = frame(7, 8.5, -PI / 2)
-  const width = 8.5 - y + recess
+export const yardLine53 = 0.99
+// Оба замера от внутреннего угла, с учётом ниши лестничной площадки.
+const cornerStart = yardLine53 - recess
+export const cornerEnd = cornerStart + 11.5
+export const annexEnd = cornerStart + 22.6
+
+export function cornerFacade(floors, pitch, height) {
+  const face = frame(7, cornerEnd, -PI / 2)
+  const width = cornerEnd - cornerStart
   const { b, line } = face
   const tile = (width - 0.035) / 18
   // Положение левого края и ширина проёма в плитах, затем число створок.

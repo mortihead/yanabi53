@@ -11,7 +11,15 @@ import { house201 } from './house201.js'
 import { house20, north20, south20 } from './house20.js'
 import { house51 } from './house51.js'
 import { panelWall } from './openings.js'
-import { yardEntries, cornerFacade, yardDepth, yardFacade } from './yardFacade.js'
+import {
+  yardEntries,
+  yardLine53,
+  cornerEnd,
+  annexEnd,
+  cornerFacade,
+  yardDepth,
+  yardFacade,
+} from './yardFacade.js'
 import { courtyardOffice } from './courtyard.js'
 import { linkHouse } from './linkHouse.js'
 import { glazing, boulevardFacade, railwayFacade, railwayShops, easternShops } from './frontage.js'
@@ -51,7 +59,7 @@ function windowBay(face, u, z, w, balcony = false, detail = true) {
 function facade(x, y, a, l, floors, kind, pitch, H, color) {
   const f = frame(x, y, a),
     { b } = f
-  if (kind === 'boulevard') return boulevardFacade(f, H, pitch, floors - 1)
+  if (kind === 'boulevard') return boulevardFacade(f, H, pitch, floors - 1, l)
   const detailed = kind !== 'far' && kind !== 'panelEnd'
   const depth = kind === 'blank' ? 0 : 0.29
   const windows = []
@@ -239,10 +247,10 @@ function shops() {
   b(3.1, 0.19, 1.42, 1.84, 0.42, 2.78, white, true)
   b(3.1, 0.42, 1.4, 1.48, 0.06, 2.4, 0x586776)
   b(1.35, 0.89, 2.95, 5.79, 1.9, 0.13, white, false, 0.14)
-  for (let j = 0; j < 4; j++) windowBay(frame(-9, 0, PI / 2), 2 + j * 2.28, 2.24, 2.28, false, false)
-  sign(16, 0.15, 2.92, 4.72, 0.76, 'УЛ. Т. ЯНАБИ', '#154984')
-  sign(19.15, 0.16, 2.97, 1.49, 1.45, '53', '#164991', '#f9f6e8', 0.93)
-  b(19.15, 0.18, 2.24, 1.45, 0.04, 0.1, 0x154684)
+  for (let j = 0; j < 7; j++) windowBay(frame(-9, 0, PI / 2), 2 + j * 2.28, 2.24, 2.28, false, false)
+  sign(annexEnd + 0.65, 0.15, 2.92, 4.72, 0.76, 'УЛ. Т. ЯНАБИ', '#154984')
+  sign(annexEnd + 3.8, 0.16, 2.97, 1.49, 1.45, '53', '#164991', '#f9f6e8', 0.93)
+  b(annexEnd + 3.8, 0.18, 2.24, 1.45, 0.04, 0.1, 0x154684)
   railwayShops()
 }
 export function houses() {
@@ -255,11 +263,11 @@ export function houses() {
   const floors = 1 + residentialFloors
   const pitch = 3.13
   const parapet = 0.97
-  building(-9, -17.5, 7, 8.5, floors, cream, ['blank', 'boulevard', null, null], '53', pitch, parapet)
-  building(-9, 8.5, 7, 16.3, 1, 0xddd3c0)
+  building(-9, -17.5, 7, cornerEnd, floors, cream, ['blank', 'boulevard', null, null], '53', pitch, parapet)
+  building(-9, cornerEnd, 7, annexEnd, 1, 0xddd3c0)
   const height = 4.2 + residentialFloors * pitch + parapet
-  cornerFacade(0.99, residentialFloors, pitch, height)
-  const shopSide = frame(7, 12.41, -PI / 2)
+  cornerFacade(residentialFloors, pitch, height)
+  const shopSide = frame(7, (cornerEnd + annexEnd) / 2, -PI / 2)
   for (const x of [-2.49, 0.18]) {
     shopSide.b(x, 0.036, 2.27, 1.34, 0.08, 2.24, 0x6a6356)
     for (let i = 0; i < 16; i++)
@@ -276,7 +284,7 @@ export function houses() {
   }
   shopSide.b(2.59, 0.065, 1.31, 1.51, 0.16, 2.61, 0x807d72)
   shopSide.b(2.59, 0.59, 2.77, 2.34, 1.29, 0.109, 0xd7d1b6, false, 0.11)
-  const end = frame(0, 16.31)
+  const end = frame(0, annexEnd + 0.01)
   for (let i = -5; i <= 5; i++) end.b(i * 1.26, 0.028, 2.15, 0.019, 0.036, 4, 0xa9a190)
   for (let j = 0; j < 4; j++) {
     end.b(-5 + j * 3.2, 0.045, 2.6, 1.82, 0.094, 1.68, 0x797265)
@@ -288,7 +296,7 @@ export function houses() {
   railwayFacade(residentialFloors, pitch, height)
   // Начальное состояние для двора и соседних домов не зависит от числа окон дома 53.
   setSeed(2286862273)
-  yardFront(7, 66, 0.99, yardEntries)
+  yardFront(7, 66, yardLine53, yardEntries)
   linkHouse(residentialFloors, pitch, height)
   building(92, -17, 152, 1, floors, endPanel, ['yard', 'blank', null, 'blank'], '53/2', pitch, parapet)
   railwayFacade(residentialFloors, pitch, height, true)
