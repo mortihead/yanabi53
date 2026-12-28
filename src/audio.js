@@ -1,11 +1,14 @@
 import meow from './sounds/meow.mp3'
 import coo from './sounds/coo.mp3'
+import idle from './sounds/liaz-idle.mp3'
+import drive from './sounds/liaz-drive.mp3'
 
 let ctx,
   master,
   noise,
   nextBird = 0,
-  voices
+  voices,
+  engine
 const active = new Set()
 
 export function toggle(enabled) {
@@ -33,9 +36,77 @@ export function toggle(enabled) {
     breeze.buffer = noise
     breeze.connect(filter).connect(gain).connect(master)
     breeze.start()
+    Promise.all([idle, drive].map((bytes) => ctx.decodeAudioData(bytes.buffer)))
+      .then(([slow, fast]) => {
+        engine = busEngine(slow, fast)
+      })
+      .catch((error) => console.warn('Не удалось загрузить звук ЛиАЗа', error))
   }
   ctx.resume()
   master.gain.setTargetAtTime(enabled ? 0.65 : 0, ctx.currentTime, 0.09)
+}
+
+// На малых оборотах слышен звон, при разгоне его сменяет ровный гул.
+function busEngine(slow, fast) {
+  const pan = ctx.createStereoPanner(),
+    volume = ctx.createGain(),
+    filter = ctx.createBiquadFilter()
+  volume.gain.value = 0
+  filter.Q.value = 0.4
+  filter.connect(volume).connect(pan).connect(master)
+  function motor(buffer) {
+    const source = ctx.createBufferSource(),
+      gain = ctx.createGain()
+    source.buffer = buffer
+    source.loop = true
+    source.connect(gain).connect(filter)
+    source.start()
+    return { gain: gain.gain, rate: source.playbackRate }
+  }
+  const stand = motor(slow),
+    roll = motor(fast)
+  let previous = 0
+  return (bus, x, y, yaw) => {
+    const t = ctx.currentTime
+    if (!bus) {
+      volume.gain.setTargetAtTime(0, t, 0.08)
+      return
+    }
+    const dx = bus.position.x - x,
+      dy = bus.position.z - y,
+      d = Math.hypot(dx, dy)
+    const power = Math.min(1, bus.speed / 5.6)
+    const near = Math.max(0, 1 - d / 56)
+    volume.gain.setTargetAtTime((0.87 * near) / (1 + d * 0.092), t, 0.08)
+    if (!near) {
+      previous = bus.doors
+      return
+    }
+    pan.pan.setTargetAtTime((0.86 * (dy * Math.cos(yaw) - dx * Math.sin(yaw))) / Math.max(3, d), t, 0.09)
+    filter.frequency.setTargetAtTime(900 + 6400 * near ** 2, t, 0.15)
+    stand.gain.setTargetAtTime(1 - power, t, 0.16)
+    roll.gain.setTargetAtTime(1.25 * power, t, 0.16)
+    stand.rate.setTargetAtTime(1 + power * 0.09, t, 0.13)
+    roll.rate.setTargetAtTime(0.93 + bus.speed * 0.038, t, 0.18)
+    // Короткое шипение в начале хода пневмодверей.
+    if ((previous === 0 && bus.doors > 0) || (previous === 1 && bus.doors < 1)) {
+      const air = ctx.createBufferSource(),
+        hiss = ctx.createBiquadFilter(),
+        gain = ctx.createGain()
+      air.buffer = noise
+      hiss.type = 'bandpass'
+      hiss.frequency.value = 2400
+      gain.gain.setValueAtTime(0.001, t)
+      gain.gain.linearRampToValueAtTime(0.28, t + 0.065)
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.78)
+      air.connect(hiss).connect(gain).connect(filter)
+      air.start(t, 1, 0.8)
+    }
+    previous = bus.doors
+  }
+}
+export function muteBus() {
+  if (engine) engine(null)
 }
 
 function call(animal, buffer, rate, level) {
@@ -71,9 +142,10 @@ function animalSounds(now, animals, x, y, yaw) {
     pan.pan.setTargetAtTime(0.8 * right, now, 0.04)
   }
 }
-export function audioTick(step, animals, x, y, yaw) {
+export function audioTick(step, animals, x, y, yaw, bus) {
   if (!ctx) return
   const now = ctx.currentTime
+  engine?.(bus, x, y, yaw)
   animalSounds(now, animals, x, y, yaw)
   if (step) {
     const source = ctx.createBufferSource(),

@@ -120,7 +120,7 @@ const result = await build({
  if(Math.abs(facadeX(7.5,39.77,2.11)[0]-7)>.01 || facadeX(7.5,42.1325,2.11)[0]<7.05)
    throw Error('У угла дома 51 должно быть одно окно с решёткой')
  if(facadeX(9,42.41,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yanabi-north','#north68','#east68','#20-2','#22А','#262','#school','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat']){
+ for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yanabi-north','#north68','#east68','#20-2','#22А','#262','#school','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
@@ -252,6 +252,38 @@ const result = await build({
  x=34.13;y=42;move(.2,0);if(x>34.19)throw Error("Проход сквозь ограду")
  x=66;y=14.05;move(0,.15)
  if(y>14.12)throw Error('Игрок прошёл сквозь стену постройки у 53/1')
+ // Проверяем проезд длинного кузова мимо машин и ограждений за полный круг.
+ const testBus=createBus(new T.Scene())
+ const hull=barriers.at(-1)
+ const nearby=barriers.filter(b=>b!==hull && b[0]<-19)
+ function overlaps(a,b) {
+   const dx=a[0]-b[0],dy=a[1]-b[1]
+   function separated(u,v){
+     const c=Math.abs(u[4]*v[4]+u[5]*v[5]),s=Math.abs(u[4]*v[5]-u[5]*v[4])
+     return Math.abs(dx*u[4]+dy*u[5])>=u[2]+c*v[2]+s*v[3] ||
+       Math.abs(dy*u[4]-dx*u[5])>=u[3]+s*v[2]+c*v[3]
+   }
+   return !separated(a,b)&&!separated(b,a)
+ }
+ let stops=0,open=false,opposite=false
+ for(let i=0;i<2800&&stops<2;i++){
+   testBus.update(.04,20,7)
+   for(const other of nearby)if(overlaps(hull,other)){
+     throw Error('Касание ЛиАЗа в точке '+hull.slice(0,2)+' с препятствием '+other)
+   }
+   if(testBus.doors>0 && testBus.speed>0)throw Error('ЛиАЗ тронулся с открытыми дверями')
+   if(testBus.doors===1 && !open){
+     if(Math.abs(hull[1]-36.8)>.01 || Math.abs(hull[0]+28.05)>.01)throw Error('Двери открылись вне остановки')
+     stops++
+   }
+   open=testBus.doors===1
+   if(hull[0]<-37 && hull[1]>100)opposite=true
+ }
+ if(stops!==2||!opposite)throw Error('ЛиАЗ не прошёл полный круг '+stops)
+ testBus.arrive(20)
+ for(let i=0;i<180;i++)testBus.update(.04,-28.05,41)
+ if(testBus.speed>0 || hull[1]<47)throw Error('Автобус не пропустил пешехода')
+ barriers.pop()
  animals=createAnimals(new T.Scene())
  const {birds,cats}=animals
  const starts=cats.map(cat=>cat.body.position.clone())

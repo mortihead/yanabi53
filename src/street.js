@@ -110,6 +110,7 @@ function streets() {
   path(-21.9, 23.45, 8.43, 23.45, 1.15, true)
   path(-14.8, far, -14.8, 97, 3.4, true)
   path(-21.9, 34.8, 8.43, 34.8, 1.8, true)
+  path(-24.13, 30.82, -24.13, 42.64, 4.65, true)
   path(8.43, 4, 8.43, near, 1.9, true)
   path(8.43, far, 8.43, north51, 1.9, true)
   path(8.43, south51, 8.43, 108.3, 1.9, true)

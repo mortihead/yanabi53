@@ -1,3 +1,4 @@
+import { createBus } from './bus.js'
 import { windTime } from './wind.js'
 import { infillElevation } from './infill202.js'
 import { center51, driveY, north51, railwayCenterY } from './layout53.js'
@@ -21,7 +22,7 @@ import { porchElevation, yardEntries } from './yardFacade.js'
 import { houses } from './houses.js'
 import { street } from './street.js'
 import { trees } from './trees.js'
-import { toggle, audioTick } from './audio.js'
+import { toggle, audioTick, muteBus } from './audio.js'
 const $ = (s) => document.querySelector(s),
   view = $('#view'),
   atlas = $('#atlas'),
@@ -48,6 +49,7 @@ let playing = false,
   sound = false,
   renderer,
   animals,
+  bus,
   updateLight,
   setTime,
   dirty = true
@@ -95,6 +97,7 @@ const viewpoints = new Map([
   ['#shops-corner', [74, -26.5, 2.55, 0.12]],
   ['#railway', [-26, -36.5, 0.35, 0.387]],
   ['#53-1', [79, -33, PI / 2, 0.39]],
+  ['#bus', [-24.9, 27.8, 1.996, -0.018]],
   ['#animals', [16.53, 7.87, -0.25, -0.39]],
   ['#cat', [38.24, 14.68, 0.54, -0.54]],
   ['#annex', [76.25, 8.52, 2.29, 0.06]],
@@ -111,6 +114,7 @@ const viewpoints = new Map([
 function openView(hash = location.hash) {
   const viewPoint = viewpoints.get(hash)
   if (!viewPoint) return
+  if (hash === '#bus') bus.arrive()
   windowView = hash === '#window'
   schoolZoom = hash === '#north68' ? 1 : 0
   // Панорама снята выше глаз. При ходьбе камера плавно опускается.
@@ -169,6 +173,7 @@ function init() {
   landscaping()
   finish()
   animals = createAnimals(scene)
+  bus = createBus(scene)
   setTime = lighting()
   const initialTime = new URLSearchParams(location.search).get('time')
   const index = times.findIndex(([id]) => id === initialTime)
@@ -208,6 +213,7 @@ function clear() {
   $('#stick i').style.transform = ''
 }
 function pause() {
+  muteBus()
   playing = false
   clear()
   document.exitPointerLock?.()
@@ -364,6 +370,7 @@ function jump(i) {
   windowView = false
   resize()
   ;[, x, y, yaw, pitch] = points[i]
+  if (i === 1) bus.arrive(14)
   dirty = true
   atlas.close()
   play()
@@ -401,6 +408,7 @@ function showMap() {
     $('#places').append(btn)
   })
   for (const [label, hash] of [
+    ['ЛиАЗ № 110 у остановки', '#bus'],
     ['Лицей № 68', '#school'],
     ['Лицей со стороны садиков', '#north68'],
     ['Торец лицея со стороны Ферина', '#east68'],
@@ -440,6 +448,7 @@ function showMap() {
     button.onclick = () => openView(hash)
     $('#places').append(button)
   }
+  muteBus()
   atlas.showModal()
 }
 document.querySelectorAll('.atlas,#closeMap').forEach((b) => (b.onclick = showMap))
@@ -593,7 +602,7 @@ function update(dt) {
   walked += Math.hypot(oldX - x, oldY - y)
   const step = walked - lastStep > (speed > 4 ? 1.53 : 1.08)
   if (step) lastStep = walked
-  if (sound) audioTick(step, animals, windowView ? Infinity : x, y, yaw)
+  if (sound) audioTick(step, animals, windowView ? Infinity : x, y, yaw, bus)
   visit()
 }
 let last = 0,
@@ -607,6 +616,7 @@ function frame(now) {
   if (playing && !atlas.open) {
     update(dt)
     animals.update(dt, windowView ? Infinity : x, y)
+    bus.update(dt, x, y)
   }
   if ((atlas.open || (!playing && started)) && !dirty) {
     requestAnimationFrame(frame)
