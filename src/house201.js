@@ -1,4 +1,4 @@
-import { PI, box, frame, footprints, shadow, setSeed } from './world.js'
+import { PI, box, cyl, frame, footprints, shadow, setSeed } from './world.js'
 import { glazing, compressor } from './frontage.js'
 import { panelWall } from './openings.js'
 import { tree } from './trees.js'
@@ -52,10 +52,29 @@ function porch(f, x, index) {
   shadow(...f.at(x, 2), 8, 4)
 }
 
+function exhaust({ at, b }, x, radius) {
+  const bottom = 3.12,
+    top = 28.14
+  const axis = 0.42 + radius
+  const [u, v] = at(x, axis)
+  const zinc = radius > 0.12 ? 0x8c9798 : 0xbcc4c5
+  cyl(u, v, (top + bottom) / 2, radius, top - bottom, zinc)
+  for (let row = 0; row < 9; row++) {
+    const z = 4.35 + row * 2.89
+    b(x, 0.38, z, 0.106, 0.19, 0.085, steel)
+    cyl(u, v, z, radius + 0.014, 0.065, steel)
+  }
+  cyl(u, v, top, 0.015 + radius, 0.07, zinc)
+  cyl(u, v, top + 0.036, radius * 0.84, 0.006, 0x353c3e)
+  // Внизу колено уходит в стену первого этажа.
+  b(x, axis / 2, bottom, radius * 1.95, axis, radius * 1.95, zinc)
+  cyl(u, v, bottom, radius, 0.16, zinc)
+}
+
 export function house201() {
   railway201()
   const f = frame(0, 1),
-    { b, line } = f
+    { b } = f
   b(217, 0.04, 2, 80, 0.08, 4, 0xd7a05f)
   b(217, 0.1, 0.33, 80, 0.16, 0.66, 0x787468)
   b(217, 0.17, 4, 80, 0.34, 0.18, 0xb7ae96)
@@ -68,9 +87,8 @@ export function house201() {
         glazing(f, u, 2.06, 1.39, 2, white, index, 0.16, 1.87, true)
         for (let j = -4; j <= 4; j++) b(u + j * 0.14, 0.31, 2.06, 0.023, 0.04, 1.92, steel)
       }
-      const edge = x + s * 3.42
-      line(edge, 0.44, 3.04, edge, 0.44, 27.54, 0.15, steel)
-      line(edge, 0.44, 3.04, edge, 0.85, 2.74, 0.16, steel)
+      exhaust(f, x + s * 3.42, index === 0 ? 0.146 : 0.095)
+      if (s === 1 && index < 2) exhaust(f, x + 10.71, 0.164)
       for (let j = 0; j < 8; j++) {
         const z = 5.56 + j * 2.89
         const key = 11 * j + index * 7 + (s + 1) * 3
