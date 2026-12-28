@@ -20,6 +20,10 @@
 <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
 <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="clear" viewBox="0 0 24 24"><path d="M7 10a5 5 0 1 1 9-3M5 19a4 4 0 0 1 0-8 6 6 0 0 1 11-1 4.5 4.5 0 1 1 1 9Z"/></symbol>
+<symbol id="rain" viewBox="0 0 24 24"><path d="M5 14a4 4 0 1 1 1-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 1 7M8 16l-2 4m7-5-3 6m7-5-2 4"/></symbol>
+<symbol id="storm" viewBox="0 0 24 24"><path d="M5 14a4 4 0 1 1 1-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 1 7M13 10l-5 7h5l-2 5 6-8h-5z"/></symbol>
+<symbol id="coach" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="3"/><path d="M4 7h16M4 13h16M7 19v2m10-2v2M8 16h.2M16 16h.2"/></symbol>
 </defs></svg>
 <canvas id="view"></canvas>
 <div class="shade"></div>
@@ -28,6 +32,7 @@
 <button id="pauseBtn" class="ingame" aria-label="Пауза"><svg><use href="#pause"/></svg></button>
 <nav>
 <button id="time" title="Сменить время суток"><svg><use href="#sun"/></svg><span>День</span></button>
+<button id="weather" title="Сменить погоду (R)"><svg><use href="#clear"/></svg><span>Ясно</span></button>
 <button id="sound" aria-label="Звук" title="Включить звуки двора"><svg><use href="#muted"/></svg></button>
 <button id="full" title="На весь экран" aria-label="На весь экран"><svg><use href="#expand"/></svg></button>
 </nav>
@@ -43,6 +48,10 @@
 </section>
 <div class="ingame" id="hud">
 <button class="atlas"><svg><use href="#map"/></svg><span id="score">Места 0 / 5</span><kbd>M</kbd></button>
+<div id="ride" hidden>
+<button id="seat" hidden>Сменить место<kbd>C</kbd></button>
+<button id="board"><svg><use href="#coach"/></svg><span></span><kbd>E</kbd></button>
+</div>
 <div id="tip"></div><div id="stick"><i></i></div>
 </div>
 <div id="toast" role="status"></div>

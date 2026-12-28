@@ -1,3 +1,5 @@
+import { passenger } from './passenger.js'
+import { createWeather, rain } from './weather.js'
 import { createBus } from './bus.js'
 import { windTime } from './wind.js'
 import { infillElevation } from './infill202.js'
@@ -22,12 +24,17 @@ import { porchElevation, yardEntries } from './yardFacade.js'
 import { houses } from './houses.js'
 import { street } from './street.js'
 import { trees } from './trees.js'
-import { toggle, audioTick, muteBus } from './audio.js'
+import { toggle, audioTick, muteScene, playThunder } from './audio.js'
 const $ = (s) => document.querySelector(s),
   view = $('#view'),
   atlas = $('#atlas'),
   plan = $('#plan')
 const touch = matchMedia('(pointer:coarse)').matches
+const skies = [
+  ['clear', 'Ясно'],
+  ['rain', 'Дождь'],
+  ['storm', 'Гроза'],
+]
 const times = [
   ['day', 'День', '#sun'],
   ['evening', 'Вечер', '#dusk'],
@@ -50,6 +57,8 @@ let playing = false,
   renderer,
   animals,
   bus,
+  rider,
+  weather,
   updateLight,
   setTime,
   dirty = true
@@ -114,6 +123,7 @@ const viewpoints = new Map([
 function openView(hash = location.hash) {
   const viewPoint = viewpoints.get(hash)
   if (!viewPoint) return
+  rider.leave()
   if (hash === '#bus') bus.arrive()
   windowView = hash === '#window'
   schoolZoom = hash === '#north68' ? 1 : 0
@@ -132,6 +142,8 @@ function openView(hash = location.hash) {
     }[hash] ?? 0
   resize()
   ;[x, y, yaw, pitch] = viewPoint
+  if (hash === '#bus' && camera.aspect < 0.8) yaw += 0.12
+  rideControls()
   dirty = true
   if (atlas.open) atlas.close()
   clear()
@@ -174,10 +186,21 @@ function init() {
   finish()
   animals = createAnimals(scene)
   bus = createBus(scene)
+  rider = passenger(bus)
+  weather = createWeather(scene, bus, () => {
+    if (sound && playing) playThunder()
+  })
   setTime = lighting()
   const initialTime = new URLSearchParams(location.search).get('time')
   const index = times.findIndex(([id]) => id === initialTime)
-  changeTime(index < 0 ? 0 : index)
+  timeIndex = Math.max(0, index)
+  const mode = new URLSearchParams(location.search).get('weather')
+  changeWeather(
+    Math.max(
+      0,
+      skies.findIndex(([id]) => mode === id),
+    ),
+  )
   resize()
   addEventListener('resize', resize)
   if (!document.fullscreenEnabled) $('#full').remove()
@@ -213,7 +236,7 @@ function clear() {
   $('#stick i').style.transform = ''
 }
 function pause() {
-  muteBus()
+  muteScene()
   playing = false
   clear()
   document.exitPointerLock?.()
@@ -365,12 +388,14 @@ function drawMap() {
   p.stroke()
 }
 function jump(i) {
+  rider.leave()
   panoramaLift = 0
   schoolZoom = 0
   windowView = false
   resize()
   ;[, x, y, yaw, pitch] = points[i]
   if (i === 1) bus.arrive(14)
+  rideControls()
   dirty = true
   atlas.close()
   play()
@@ -448,7 +473,7 @@ function showMap() {
     button.onclick = () => openView(hash)
     $('#places').append(button)
   }
-  muteBus()
+  muteScene()
   atlas.showModal()
 }
 document.querySelectorAll('.atlas,#closeMap').forEach((b) => (b.onclick = showMap))
@@ -456,9 +481,26 @@ $('#start').onclick = play
 $('#pauseBtn').onclick = pause
 $('#sound').onclick = () => {
   sound = !sound
+  if (!sound) muteScene()
   toggle(sound)
   $('#sound use').setAttribute('href', sound ? '#volume' : '#muted')
   $('#sound').title = sound ? 'Выключить звук' : 'Включить звуки двора'
+}
+function changeWeather(index) {
+  weather.set(index)
+  const [id, label] = skies[index]
+  $('#weather use').setAttribute('href', '#' + id)
+  $('#weather span').textContent = label
+  $('#weather').setAttribute('aria-label', label + '. Сменить погоду')
+  changeTime(timeIndex)
+}
+$('#weather').onclick = () => {
+  changeWeather((rain.value + 1) % skies.length)
+  if (playing)
+    toast(
+      skies[rain.value][1] +
+        (rain.value && !sound ? (touch ? ' · Звук через динамик' : ' · V включит звук') : ''),
+    )
 }
 function changeTime(index) {
   timeIndex = index
@@ -483,6 +525,9 @@ addEventListener('keydown', (e) => {
     pause()
     return
   }
+  if (e.code === 'KeyR') $('#weather').click()
+  if (playing && e.code === 'KeyE') interact()
+  if (playing && e.code === 'KeyC' && rider.aboard) $('#seat').click()
   if (e.code === 'KeyT') $('#time').click()
   if (e.code === 'KeyV') $('#sound').click()
   if (playing) keys.add(e.code)
@@ -514,7 +559,7 @@ view.onpointerdown = (e) => {
   if (!playing || atlas.open) return
   if (e.pointerType === 'mouse') restorePointer()
   view.setPointerCapture(e.pointerId)
-  if (e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.45) {
+  if (!rider.aboard && e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.45) {
     stickId = e.pointerId
     originX = e.clientX
     originY = e.clientY
@@ -571,9 +616,51 @@ function move(dx, dy) {
   x = T.MathUtils.clamp(x, -42, 314)
   y = T.MathUtils.clamp(y, railwayCenterY - 18, 249)
 }
+function rideControls() {
+  const label = rider.action(x, y)
+  if ($('#board span').textContent === label) return
+  $('#ride').hidden = !label
+  $('#seat').hidden = !rider.aboard
+  $('#board span').textContent = label
+  document.body.classList.toggle('aboard', rider.aboard)
+}
+function sit() {
+  const p = rider.position
+  x = p.x
+  y = p.z
+  yaw = -PI / 2 - bus.angle + rider.viewAngle
+  pitch = -0.07
+  clear()
+}
+function disembark() {
+  x = -25.45
+  y = 34.75
+  yaw = PI
+  pitch = 0.01
+  clear()
+  toast('Бульвар Тухвата Янаби')
+}
+function interact() {
+  if (!playing || atlas.open || !rider.action(x, y)) return
+  const wasAboard = rider.aboard
+  rider.interact(x, y)
+  if (!wasAboard) {
+    sit()
+    toast(touch ? 'Проведите пальцем для обзора' : 'ЛиАЗ № 110 · мышь для обзора')
+  } else if (!rider.aboard) disembark()
+  else toast(rider.requested ? 'Выйдете на остановке после круга' : 'Остаёмся в салоне')
+  rideControls()
+}
+$('#board').onclick = interact
+$('#seat').onclick = () => {
+  if (!playing || atlas.open || !rider.aboard) return
+  rider.changeSeat()
+  sit()
+}
 function update(dt) {
   const key = (k) => Number(keys.has(k))
   yaw += dt * 1.72 * (key('ArrowRight') - key('ArrowLeft'))
+  if (rider.aboard) return false
   const forward = key('KeyW') - key('KeyS') + key('ArrowUp') - key('ArrowDown') - stickY
   const side = key('KeyD') - key('KeyA') + stickX
   if (windowView) {
@@ -602,8 +689,8 @@ function update(dt) {
   walked += Math.hypot(oldX - x, oldY - y)
   const step = walked - lastStep > (speed > 4 ? 1.53 : 1.08)
   if (step) lastStep = walked
-  if (sound) audioTick(step, animals, windowView ? Infinity : x, y, yaw, bus)
   visit()
+  return step
 }
 let last = 0,
   lx = Infinity,
@@ -614,15 +701,37 @@ function frame(now) {
   elapsed += dt
   if (!started || (playing && !atlas.open)) windTime.value += dt
   if (playing && !atlas.open) {
-    update(dt)
-    animals.update(dt, windowView ? Infinity : x, y)
-    bus.update(dt, x, y)
+    const step = update(dt)
+    const wasAboard = rider.aboard,
+      angle = bus.angle
+    rider.update(dt, x, y)
+    if (rider.aboard) {
+      const p = rider.position
+      x = p.x
+      y = p.z
+      yaw += angle - bus.angle
+    } else if (wasAboard) disembark()
+    rideControls()
+    animals.update(dt, windowView || rider.aboard ? Infinity : x, y)
+    if (sound)
+      audioTick(
+        step,
+        animals,
+        windowView ? Infinity : x,
+        y,
+        yaw,
+        bus,
+        rider.aboard,
+        rain.value,
+        windowView || rider.aboard,
+      )
   }
   if ((atlas.open || (!playing && started)) && !dirty) {
     requestAnimationFrame(frame)
     return
   }
   const intro = !started
+  weather.update(intro || (playing && !atlas.open) ? dt : 0, rider.aboard)
   const cx = intro ? -27.6 : x,
     cy = intro ? 29.5 : y
   const a = intro ? (camera.aspect < 1 ? -0.7 : -0.83) + 0.022 * Math.sin(elapsed * 0.21) : yaw
@@ -653,11 +762,13 @@ function frame(now) {
     windowView ? 17.85 : intro ? 1.83 : 1.68 + panoramaLift + stepHeight + 0.021 * Math.sin(walked * 3.4),
     cy,
   )
+  if (rider.aboard) camera.position.y = rider.position.y + (0.009 * Math.sin(elapsed * 7) * bus.speed) / 11.5
   camera.rotation.set(h, -a - PI / 2, 0, 'YXZ')
-  if (dirty || Math.hypot(cx - lx, cy - ly) > 9) {
+  const moveSun = dirty || Math.hypot(cx - lx, cy - ly) > 9
+  updateLight(cx, cy, moveSun)
+  if (moveSun) {
     lx = cx
     ly = cy
-    updateLight(cx, cy)
     renderer.shadowMap.needsUpdate = true
     dirty = false
   }

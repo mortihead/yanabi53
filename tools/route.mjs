@@ -283,6 +283,47 @@ const result = await build({
  testBus.arrive(20)
  for(let i=0;i<180;i++)testBus.update(.04,-28.05,41)
  if(testBus.speed>0 || hull[1]<47)throw Error('Автобус не пропустил пешехода')
+ rider=passenger(testBus)
+ rider.interact(-25,35)
+ if(rider.aboard) throw Error('Посадка на ходу')
+ testBus.arrive()
+ for(let i=0;i<120;i++)rider.update(.04,-25,35)
+ rider.interact(0,0)
+ if(rider.aboard) throw Error('Посадка за пределами остановки')
+ rider.interact(-25,35)
+ if(!rider.aboard)throw Error('Не удалось сесть у павильона')
+ const front=rider.position.clone()
+ rider.changeSeat()
+ if(front.distanceTo(rider.position)<2)throw Error('Не удалось пересесть')
+ rider.interact(-25,35)
+ if(rider.aboard)throw Error('Не удалось выйти на остановке')
+ rider.interact(-25,35)
+ let travelled=false
+ for(let i=0;i<2800 && rider.aboard;i++){
+   const p=rider.position
+   rider.update(.04,p.x,p.z)
+   if(!travelled && p.z>165){
+     travelled=true
+     rider.interact(p.x,p.z)
+     if(!rider.aboard||!rider.requested)throw Error('Выход на ходу')
+     rider.interact(p.x,p.z)
+     if(rider.requested)throw Error('Не удалось отменить выход')
+     rider.interact(p.x,p.z)
+   }
+ }
+ if(!travelled || rider.aboard || testBus.doors!==1)throw Error('Не удалось выйти после полного круга')
+ disembark()
+ move(0,0)
+ if(Math.hypot(x+25.45,y-34.75)>.01)throw Error('Препятствие при выходе')
+ let strikes=0
+ const storm=createWeather(new T.Scene(),testBus,()=>strikes++)
+ storm.set(2)
+ for(let i=0;i<200;i++)storm.update(.04,false)
+ if(strikes!==1)throw Error('Нет грома после вспышки')
+ storm.set(1)
+ for(let i=0;i<750;i++)storm.update(.04,false)
+ if(strikes!==1)throw Error('Гром при обычном дожде')
+ storm.set(0)
  barriers.pop()
  animals=createAnimals(new T.Scene())
  const {birds,cats}=animals
@@ -359,7 +400,7 @@ try {
   assert.equal(check?.count, 5)
   assert.ok(check.stopped < 84 && check.stopped > 83, 'Игрок прошёл сквозь ограду')
   console.log(
-    'Проверены пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
+    'Проверены круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
     check.barriers,
   )
 } finally {

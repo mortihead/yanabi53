@@ -438,3 +438,74 @@ h2 {
     padding: 0 13px;
   }
 }
+#weather {
+  padding: 0 16px;
+  font-size: 15px;
+}
+#weather svg {
+  color: #bce6ff;
+}
+#ride:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+#ride button[hidden],
+.aboard #stick,
+#hud:has(#ride:not([hidden])) #tip {
+  display: none;
+}
+#hud #board {
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 650;
+}
+#hud #board svg {
+  color: inherit;
+}
+#board kbd {
+  border-color: #17201f66;
+}
+#seat {
+  background: #162623db;
+}
+@media (max-width: 760px), (max-height: 500px) {
+  #weather span {
+    display: none;
+  }
+  #weather {
+    padding: 0;
+  }
+  #ride:not([hidden]) {
+    flex-direction: column-reverse;
+    align-items: end;
+    gap: 6px;
+  }
+  #hud #ride button {
+    font-size: 14px;
+    min-height: 42px;
+  }
+}
+@media (pointer: coarse), (max-width: 540px) {
+  #ride:not([hidden]) {
+    position: fixed;
+    bottom: 90px;
+    right: var(--pad);
+  }
+  #time span {
+    display: none;
+  }
+  #time {
+    padding: 0;
+  }
+}
+@media (max-width: 350px) {
+  .brand {
+    font-size: 9px;
+    gap: 4px;
+  }
+  header {
+    inset-inline: 12px;
+  }
+}

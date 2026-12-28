@@ -1,3 +1,4 @@
+import { rain, flash, clock, wetRoad } from './weather.js'
 import { windMaterial } from './wind.js'
 import * as T from 'three'
 import { bulb, halo, illuminate, lightPool, night, setNight, windowMaterial } from './night.js'
@@ -185,6 +186,7 @@ export function surface(base, contrast, size, grass = false) {
   const m = new T.MeshLambertMaterial({ map })
   m.onBeforeCompile = (s) => {
     illuminate(s)
+    if (m === asphalt) wetRoad(s)
     s.vertexShader = s.vertexShader.replace(
       '#include <uv_vertex>',
       `#include <uv_vertex>
@@ -215,6 +217,9 @@ export function lighting() {
       depthWrite: false,
       uniforms: {
         night,
+        rain,
+        flash,
+        clock,
         top: { value: new T.Color() },
         low: { value: new T.Color() },
         light: { value: new T.Vector3() },
@@ -222,16 +227,20 @@ export function lighting() {
       },
       vertexShader:
         'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec3 dir;uniform vec3 top,low,light,cloud;uniform bool night;
+      fragmentShader: `varying vec3 dir;uniform vec3 top,low,light,cloud;uniform float rain,flash,clock;uniform bool night;
  float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
  void main(){vec3 v=normalize(dir);float t=max(v.y,0.);
  vec3 col=mix(low,top,pow(smoothstep(0.,.86,t),.39));
  vec2 uv=v.xz/(t+.08)*vec2(1.7,3.8);
+ if(rain>0.)uv+=vec2(.042,.012)*clock;
  float f=.5*noise(uv)+.26*noise(uv*2.2)+.14*noise(uv*4.4)+.065*noise(uv*9.)+.035*noise(uv*18.);
  float clouds=smoothstep(.52,.78,f)*smoothstep(.025,.25,t);
  float s=max(0.,dot(v,light));
- if(night){
+ if(rain>0.){
+   col=mix(col,cloud,smoothstep(.23,.76,f)*smoothstep(0.,.26,t));
+   col+=vec3(.42,.51,.73)*flash*(.38+f);
+ }else if(night){
    vec2 grid=v.xz/(1.+t)*155.;
    float seed=hash(floor(grid));
    float r=length(fract(grid)-.5);
@@ -283,14 +292,25 @@ export function lighting() {
     u.top.value.set(top)
     u.low.value.set(low)
     u.cloud.value.set(cloud)
+    const wet = rain.value > 0
+    if (wet) {
+      const dim = (time === 'night' ? 0.082 : time === 'evening' ? 0.56 : 1) * (rain.value === 2 ? 0.58 : 1)
+      u.top.value.set(0x47566c).multiplyScalar(dim)
+      u.low.value.set(0xb4bfcb).multiplyScalar(dim)
+      u.cloud.value.set(0x929eaa).multiplyScalar(dim)
+    }
+    scene.fog.density = wet ? 0.012 + rain.value * 0.0025 : 0.0064
     scene.fog.color.copy(u.low.value)
     sun.color.set(light)
-    sun.intensity = strength
+    sun.intensity = strength * (wet ? 0.17 : 1)
     hemi.color.set(skyColor)
     hemi.groundColor.set(ground)
-    hemi.intensity = intensity
-    return (x, y) => {
+    const ambient = intensity * (wet ? (rain.value === 2 ? 0.67 : 0.86) : 1)
+    hemi.intensity = ambient
+    return (x, y, moveSun = true) => {
+      hemi.intensity = ambient + flash.value * 2.7
       sky.position.copy(camera.position)
+      if (!moveSun) return
       sun.target.position.set(Math.round(x), 0, Math.round(y))
       sun.position.copy(sun.target.position).addScaledVector(v, 105)
     }

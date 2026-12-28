@@ -1,3 +1,4 @@
+import { wetGlass } from './weather.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -11,6 +12,24 @@ const red = 0xcd302c,
   silver = 0xbbbdbb,
   blue = 0x39536a
 const paint = new T.MeshPhongMaterial({ vertexColors: true, shininess: 29, specular: 0x36312c })
+// Тёплая подсветка от потолочных плафонов действует внутри салона.
+const cabinPaint = paint.clone()
+cabinPaint.onBeforeCompile = (shader) => {
+  shader.uniforms.night = night
+  shader.vertexShader =
+    'varying vec3 cabin;\n' +
+    shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n cabin=position;')
+  shader.fragmentShader =
+    'varying vec3 cabin;uniform bool night;\n' +
+    shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+    if(night && abs(cabin.x)<1.186 && abs(cabin.z)<5.05 && cabin.y>1.){
+      outgoingLight+=diffuseColor.rgb*vec3(.39,.27,.15)*smoothstep(.95,1.72,cabin.y);
+    }
+    #include <opaque_fragment>`,
+    )
+}
 const glass = new T.MeshPhongMaterial({
   color: 0x789bb0,
   transparent: true,
@@ -20,9 +39,11 @@ const glass = new T.MeshPhongMaterial({
   side: T.DoubleSide,
 })
 
+glass.onBeforeCompile = wetGlass
+
 // Локальная ось X направлена к дверям, Y вверх, перед автобуса смотрит вдоль -Z.
 // Неподвижные детали каждой сборки объединены в одну геометрию.
-function assembly(parent) {
+function assembly(parent, material = paint) {
   const group = new T.Group()
   parent.add(group)
   const parts = []
@@ -42,7 +63,7 @@ function assembly(parent) {
     part(new T.CylinderGeometry(r, r, d, 24), c, x, y, z, side ? 0 : PI / 2, 0, side ? PI / 2 : 0)
   }
   function finish() {
-    const mesh = new T.Mesh(mergeGeometries(parts), paint)
+    const mesh = new T.Mesh(mergeGeometries(parts), material)
     mesh.receiveShadow = true
     group.add(mesh)
     parts.length = 0
@@ -114,7 +135,8 @@ function door(parent, z, side) {
 }
 
 function model(root) {
-  const { box, disc, part, finish } = assembly(root)
+  const { box, disc, part, finish } = assembly(root, cabinPaint)
+  const wipers = []
   const panes = []
   function pane(x, y, z, w, h, angle = 0, tilt = 0) {
     panes.push(new T.PlaneGeometry(w, h).rotateX(tilt).rotateY(angle).translate(x, y, z))
@@ -235,8 +257,17 @@ function model(root) {
     pane(s * 0.56, 2.058, -5.211, 1.087, 1.04, PI, -0.146)
     box(s * 0.578, 2.575, -5.151, 1.13, 0.045, 0.045, seal)
     box(s * 0.578, 1.568, -5.299, 1.13, 0.042, 0.043, seal)
-    box(0.434 * s, 1.659, -5.343, 0.019, 0.609, 0.026, silver, 0, 0, 0, s * 0.806)
-    box(0.284 * s, 1.828, -5.352, 0.027, 0.48, 0.024, seal, 0, 0, 0, s * 0.806)
+    const pivot = new T.Group()
+    pivot.position.set(s * 0.654, 1.464, -5.339)
+    pivot.rotation.x = 0.146
+    const arm = assembly(pivot)
+    arm.box(0, 0.29, 0, 0.019, 0.61, 0.026, silver)
+    arm.box(0, 0.58, -0.011, 0.027, 0.48, 0.024, seal)
+    const blade = arm.finish()
+    root.add(pivot)
+    wipers.push((amount) => {
+      blade.rotation.z = s * (0.806 - 1.42 * amount)
+    })
     box(1.333 * s, 2.398, -4.967, 0.414, 0.033, 0.036, seal)
     box(1.511 * s, 2.233, -4.967, 0.043, 0.337, 0.036, seal)
     box(1.511 * s, 2.109, -4.967, 0.178, 0.317, 0.108, red, 0.048)
@@ -294,13 +325,23 @@ function model(root) {
     box(s * 0.53, 2.529, 0, 0.038, 0.038, 9.79, silver)
     for (let j = 0; j < 11; j++) {
       const z = -3.48 + j * 0.753
-      if (s > 0 && (z < -1.01 || z > 2.61)) continue
+      if (s > 0 && ((z < -1.01 && j !== 0) || z > 2.61)) continue
       box(s * 0.839, 1.407, z, 0.614, 0.152, 0.517, 0x672e22, 0.056)
       box(s * 0.839, 1.699, z + 0.211, 0.614, 0.626, 0.124, 0x8a4433, 0.056, -0.092)
       box(s * 0.839, 1.193, z, 0.065, 0.37, 0.075, silver)
-      if (j % 3 === 0) box(s * 0.538, 1.93, z, 0.033, 1.19, 0.033, silver)
+      if (j % 3 === 0 && !(s > 0 && j === 0)) box(s * 0.538, 1.93, z, 0.033, 1.19, 0.033, silver)
     }
   }
+  // Обивка под лобовым стеклом, поручень и дефлекторы обдува.
+  box(0.54, 1.298, -4.915, 1.32, 0.56, 0.091, 0xb7ac94, 0.035)
+  box(0.52, 1.548, -4.932, 1.34, 0.056, 0.25, 0x443d35, 0.026)
+  for (const x of [0.2, 0.88]) {
+    box(x, 1.557, -4.813, 0.26, 0.046, 0.048, seal, 0.009)
+    for (let i = -3; i <= 3; i++) box(x + i * 0.03, 1.557, -4.787, 0.008, 0.036, 0.006, silver)
+    box(x, 1.42, -4.78, 0.033, 0.036, 0.244, silver)
+  }
+  box(0.54, 1.42, -4.66, 0.78, 0.041, 0.045, silver, 0.018)
+  box(0.54, 1.42, -4.66, 0.56, 0.052, 0.054, seal, 0.02)
   box(-0.58, 1.562, -4.812, 1.023, 0.351, 0.427, 0x38373b, 0.064)
   box(-0.58, 1.773, -4.087, 0.518, 0.782, 0.359, 0x395775, 0.114)
   part(new T.SphereGeometry(0.162, 12, 10), 0xc08d67, -0.58, 2.226, -4.138)
@@ -321,7 +362,7 @@ function model(root) {
   contact.position.y = 0.071
   root.add(contact)
   root.add(shade)
-  return { wheels, doors }
+  return { wheels, doors, wipers }
 }
 
 // В модели есть только участок маршрута на Янаби. На концах бульвара
@@ -351,7 +392,7 @@ function pathPoint(s) {
 export function createBus(scene) {
   const root = new T.Group()
   scene.add(root)
-  const { wheels, doors } = model(root)
+  const { wheels, doors, wipers } = model(root)
   const body = [0, 0, 1.26, 5.345, 1, 0]
   barriers.push(body)
   const station = south - stop
@@ -377,7 +418,6 @@ export function createBus(scene) {
       hub.rotation.x = spin
       mount.rotation.y = front && turn ? 0.55 : 0
     }
-    glass.opacity = night.value ? 0.28 : 0.43
   }
   function arrive(distance = 4.6) {
     s = station - distance
@@ -418,6 +458,14 @@ export function createBus(scene) {
     arrive,
     update,
     position: root.position,
+    get angle() {
+      return root.rotation.y
+    },
+    setCabin(aboard, rain, t) {
+      glass.opacity = aboard ? 0.095 : night.value ? 0.28 : 0.43
+      const sweep = rain ? 0.5 - 0.5 * cos(t * (rain === 2 ? 5 : 3.3)) : 0
+      for (const set of wipers) set(sweep)
+    },
     get speed() {
       return speed
     },

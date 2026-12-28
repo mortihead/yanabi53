@@ -1,3 +1,5 @@
+import showers from './sounds/rain.mp3'
+import thunder from './sounds/thunder.mp3'
 import meow from './sounds/meow.mp3'
 import coo from './sounds/coo.mp3'
 import idle from './sounds/liaz-idle.mp3'
@@ -8,7 +10,8 @@ let ctx,
   noise,
   nextBird = 0,
   voices,
-  engine
+  engine,
+  weatherSound
 const active = new Set()
 
 export function toggle(enabled) {
@@ -20,6 +23,11 @@ export function toggle(enabled) {
         voices = { cat, pigeon }
       })
       .catch((error) => console.warn('Не удалось загрузить голоса животных', error))
+    Promise.all([showers, thunder].map((bytes) => ctx.decodeAudioData(bytes.buffer)))
+      .then(([loop, roll]) => {
+        weatherSound = makeWeatherSound(loop, roll)
+      })
+      .catch((error) => console.warn('Не удалось загрузить звуки погоды', error))
     nextBird = ctx.currentTime + 3
     master = ctx.createGain()
     master.gain.value = 0
@@ -66,7 +74,7 @@ function busEngine(slow, fast) {
   const stand = motor(slow),
     roll = motor(fast)
   let previous = 0
-  return (bus, x, y, yaw) => {
+  return (bus, x, y, yaw, aboard) => {
     const t = ctx.currentTime
     if (!bus) {
       volume.gain.setTargetAtTime(0, t, 0.08)
@@ -77,13 +85,17 @@ function busEngine(slow, fast) {
       d = Math.hypot(dx, dy)
     const power = Math.min(1, bus.speed / 5.6)
     const near = Math.max(0, 1 - d / 56)
-    volume.gain.setTargetAtTime((0.87 * near) / (1 + d * 0.092), t, 0.08)
+    volume.gain.setTargetAtTime(aboard ? 0.43 : (0.87 * near) / (1 + d * 0.092), t, 0.08)
     if (!near) {
       previous = bus.doors
       return
     }
-    pan.pan.setTargetAtTime((0.86 * (dy * Math.cos(yaw) - dx * Math.sin(yaw))) / Math.max(3, d), t, 0.09)
-    filter.frequency.setTargetAtTime(900 + 6400 * near ** 2, t, 0.15)
+    pan.pan.setTargetAtTime(
+      aboard ? 0 : (0.86 * (dy * Math.cos(yaw) - dx * Math.sin(yaw))) / Math.max(3, d),
+      t,
+      0.09,
+    )
+    filter.frequency.setTargetAtTime(aboard ? 3400 : 900 + 6400 * near ** 2, t, 0.15)
     stand.gain.setTargetAtTime(1 - power, t, 0.16)
     roll.gain.setTargetAtTime(1.25 * power, t, 0.16)
     stand.rate.setTargetAtTime(1 + power * 0.09, t, 0.13)
@@ -105,10 +117,46 @@ function busEngine(slow, fast) {
     previous = bus.doors
   }
 }
-export function muteBus() {
+export function muteScene() {
+  weatherSound?.update(0, false)
   if (engine) engine(null)
 }
 
+function makeWeatherSound(loop, roll) {
+  const patter = ctx.createBufferSource(),
+    level = ctx.createGain(),
+    filter = ctx.createBiquadFilter()
+  level.gain.value = 0
+  patter.buffer = loop
+  patter.loop = true
+  patter.connect(level).connect(filter).connect(master)
+  patter.start()
+  let current
+  function strike() {
+    const source = ctx.createBufferSource()
+    source.buffer = roll
+    source.playbackRate.value = 0.83 + 0.24 * Math.random()
+    source.connect(filter)
+    source.start()
+    current = source
+    source.onended = () => {
+      if (current === source) current = null
+    }
+  }
+  function update(rain, inside) {
+    const t = ctx.currentTime
+    filter.frequency.setTargetAtTime(inside ? 1150 : 15000, t, 0.14)
+    level.gain.setTargetAtTime(rain * (inside ? 0.14 : 0.24), t, 0.18)
+    if (rain !== 2 && current) {
+      current.stop()
+      current = null
+    }
+  }
+  return { strike, update }
+}
+export function playThunder() {
+  weatherSound?.strike()
+}
 function call(animal, buffer, rate, level) {
   const source = ctx.createBufferSource(),
     gain = ctx.createGain(),
@@ -142,11 +190,13 @@ function animalSounds(now, animals, x, y, yaw) {
     pan.pan.setTargetAtTime(0.8 * right, now, 0.04)
   }
 }
-export function audioTick(step, animals, x, y, yaw, bus) {
+export function audioTick(step, animals, x, y, yaw, bus, aboard, rain, inside) {
   if (!ctx) return
   const now = ctx.currentTime
-  engine?.(bus, x, y, yaw)
-  animalSounds(now, animals, x, y, yaw)
+  weatherSound?.update(rain, inside)
+  engine?.(bus, x, y, yaw, aboard)
+  animalSounds(now, animals, aboard ? Infinity : x, y, yaw)
+  if (aboard) return
   if (step) {
     const source = ctx.createBufferSource(),
       gain = ctx.createGain(),
@@ -158,7 +208,7 @@ export function audioTick(step, animals, x, y, yaw, bus) {
     source.connect(filter).connect(gain).connect(master)
     source.start(now, Math.random() * 2, 0.21)
   }
-  if (now > nextBird && !active.size) {
+  if (!rain && now > nextBird && !active.size) {
     nextBird = now + 3 + Math.random() * 8
     const base = 2200 + Math.random() * 1300
     for (let j = 0; j < 3; j++) {
