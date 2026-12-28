@@ -36,6 +36,12 @@ export function instance(g, m, color, x, y, z, w, d, h, a = 0, tilt = 0, roll = 
   if (!batches.has(key)) batches.set(key, { g, m, casts, items: [] })
   batches.get(key).items.push([obj.matrix.clone(), new T.Color(color)])
 }
+export function extrude(contour, base, depth, color) {
+  contour.closePath()
+  const shape = new T.ExtrudeGeometry(contour, { depth, bevelEnabled: false, curveSegments: 8 })
+  instance(shape, wall, color, 0, 0, base, 1, 1, 1, 0, -PI / 2)
+}
+
 export function finish() {
   for (const { g, m, casts, items } of batches.values()) {
     const mesh = new T.InstancedMesh(g, m, items.length)

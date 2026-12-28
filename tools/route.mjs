@@ -120,7 +120,7 @@ const result = await build({
  if(Math.abs(facadeX(7.5,39.77,2.11)[0]-7)>.01 || facadeX(7.5,42.1325,2.11)[0]<7.05)
    throw Error('У угла дома 51 должно быть одно окно с решёткой')
  if(facadeX(9,42.41,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#bins201','#railway201','#yanabi-south','#yanabi-north','#east68','#20-2','#22А','#262','#school','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat']){
+ for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#bins201','#railway201','#53-2','#railway-annexes','#yanabi-south','#yanabi-north','#east68','#20-2','#22А','#262','#school','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
@@ -130,7 +130,7 @@ const result = await build({
    return new T.Raycaster(new T.Vector3(u,z,-24),new T.Vector3(0,0,1),0,26).intersectObjects(scene.children)[0]?.point.z
  }
  if(!(northFace(277,9)>-4 && northFace(277,9)<-3 && northFace(277,2)<-18.9 &&
-      northFace(259,2)<-21 && !northFace(259,9)))throw Error('Смешаны контуры пристроек и жилых этажей')
+      Math.abs(northFace(259,2)+20.44)<.25 && !northFace(259,9)))throw Error('Смешаны контуры пристроек и жилых этажей')
  x=262.5;y=-27
  for(let j=0;j<170;j++)move(0,.1)
  for(let j=0;j<110;j++)move(-2/110,.1)
@@ -192,9 +192,27 @@ const result = await build({
  x=-21.9;y=19
  for(let j=0;j<120;j++)move(0,.1)
  if(y<30.9)throw Error('Закрыт проход с тротуара у киоска')
- x=237;y=-24
- for(let j=0;j<68;j++)move(0,.1)
- if(elevation201(x,y)<.26)throw Error('Закрыта ниша дома 20/1 с переулка')
+ // На одной линии расположены витрины трёх домов и облицовка над ними.
+ for(const [wall,shop] of [[65.81,30],[92.16,115],[177.3,209]]){
+   const panel=northFace(wall,10.5), front=northFace(shop,2)
+   if(!(Math.abs(panel+13.05)<.05 && Math.abs(front+20.44)<.2 && northFace(shop,4.35)>-14))
+     throw Error('Неверный вынос пристройки у '+shop+' м, фасад '+panel+', витрина '+front+', над крышей '+northFace(shop,4.35))
+ }
+ for(const u of [96,112,131.4,147.8,237]){
+   x=u;y=-22
+   for(let j=0;j<45;j++)move(0,.1)
+   if(railwayElevation(x,y)<.26||y<-19.98)throw Error('Закрыта входная ниша с переулка у '+u)
+ }
+ x=93;y=-22
+ for(let j=0;j<1660;j++)move(.1,0)
+ if(x<258.9)throw Error('Перекрыт тротуар у '+x)
+ for(const u of [131.4,198.1,156,173]){
+   const crossing=u<152||u>177
+   x=u;y=crossing?-44:-32.5
+   const end=crossing?-22:9
+   for(let j=0;j<(crossing?220:415);j++)move(0,.1)
+   if(y<end-.01||Math.abs(x-u)>.01)throw Error('Перекрыт проход с переулка у '+u+' на '+x+', '+y)
+ }
  const counts={'49':6,'49/1':2,'49/2':2,'49/3':4,'24':6,'24/1':2,'24/2':2,'24/3':4,'22':4}
  for(const [id,cx,cy,n,a] of residences){
    if(n!==counts[id])throw Error('Неверное количество подъездов '+id)
@@ -277,7 +295,7 @@ try {
   assert.equal(check?.count, 5)
   assert.ok(check.stopped < 84 && check.stopped > 83, 'Игрок прошёл сквозь ограду')
   console.log(
-    'Проверены контур пристройки дома 53, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
+    'Проверены пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
     check.barriers,
   )
 } finally {

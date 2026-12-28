@@ -55,6 +55,7 @@
 - [Угловая пристройка с воротами](https://mortihead.github.io/yanabi53/#shops-corner)
 - [Витрины Пятёрочки и аптеки с тротуара](https://mortihead.github.io/yanabi53/#shop)
 - [Дом 53/1 с двумя проездами](https://mortihead.github.io/yanabi53/#53-1)
+- [Пристройки 53/2 и 20/1 со стороны переулка](https://mortihead.github.io/yanabi53/#railway-annexes)
 - [Дом 53/2](https://mortihead.github.io/yanabi53/#53-2)
 - [Двухэтажный военкомат во дворе](https://mortihead.github.io/yanabi53/#51-1)
 - [Вид из окна дома 53](https://mortihead.github.io/yanabi53/#window)

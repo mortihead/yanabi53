@@ -1,3 +1,4 @@
+import { railwayCenterY } from './layout53.js'
 import * as T from 'three'
 import { windowMaterial } from './night.js'
 import { PI, box, canvas, instance, frame, footprints, shadow, wall, setSeed } from './world.js'
@@ -211,8 +212,7 @@ export function district({ path, rail, lamp, bench, yardSlide }) {
   for (const [x, y, u, v, width] of [
     [-33, 185, -33, 242, 13],
     [-33, 242, 300, 242, 13],
-    [300, 242, 300, -28, 13],
-    [250, -28, 300, -28, 8],
+    [300, 242, 300, railwayCenterY - 4, 13],
     [192, 102, 228, 102, 5],
     [192, 9, 249, 9, 5],
     [249, 9, 249, 20, 5],

@@ -1,3 +1,4 @@
+import { storefront, streetWall } from './layout53.js'
 import { railwayPanel as ivory, railwayJoint as joint, railwayJoints } from './cladding.js'
 import { panelWall } from './openings.js'
 import { PI, block, frame, pane, footprints, shadow, canvas, plaque } from './world.js'
@@ -143,7 +144,7 @@ function railwayFrame(mirror) {
   if (!mirror) return frame(0, streetWall, PI)
   // У дома 53/2 повторяется тот же рисунок, зеркально относительно вставки.
   const scale = 60 / 70.5
-  const f = frame(92 + 66 * scale, -17, PI)
+  const f = frame(92 + 66 * scale, streetWall, PI)
   return scaledFace(f, -scale)
 }
 export function railwayFacade(floors, pitch, height, mirror = false) {
@@ -280,9 +281,6 @@ export function railwayFacade(floors, pitch, height, mirror = false) {
   }
 }
 
-// Витрины остаются у тротуара, жилая часть отступает вглубь квартала.
-export const streetWall = -12.35
-export const storefront = -20.44
 const groceryDoor = 1.47
 const stripeDoor = -2.74
 const stairDepth = 1.33
@@ -425,17 +423,4 @@ function cornerShops() {
   for (const s of [-1, 1]) end.b(gate + s * 1.35, -0.131, 1.55, 0.07, 0.155, 3.1, trim)
   shadow(57.5, cornerShopFront, 20, 2)
   shadow(66, streetWall - depth / 2, depth * 1.5, 2, PI / 2)
-}
-
-export function easternShops() {
-  const f = frame(122, -17, PI)
-  f.b(0, 0.39, 2.06, 60, 0.86, 4.12, 0xaaa9a1, true)
-  f.b(0, 0.83, 0.31, 60, 0.09, 0.62, 0x595651)
-  for (let i = 0; i < 6; i++) {
-    const u = i * 10 - 25
-    f.b(u, 0.96, 3.59, 10, 0.51, 1.1, [0x777369, 0x29855e, 0x27343c][i % 3])
-    glazing(f, u - 0.6, 1.92, 4.21, 6, pvc, 2, 0.91, 1.87, true)
-    glazing(f, u + 3.1, 1.55, 1.74, 2, pvc, 1, 0.91, 2.94, true)
-    f.b(u + 3.1, 1.52, 3.07, 2.95, 1.42, 0.12, 0x4a4947)
-  }
 }

@@ -57,6 +57,7 @@ try {
     ['Window53', 1460, 1010, '#window'],
     ['Courtyard51', 1400, 850, '#51-1'],
     ['Insert53', 1360, 994, '#53-1'],
+    ['RailwayAnnexes', 1740, 840, '#railway-annexes'],
     ['East53', 1520, 880, '#53-2'],
     ['Facade53', 1200, 940, '#53'],
     ['Railway53', 1550, 910, '#railway'],

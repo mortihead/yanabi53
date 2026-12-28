@@ -1,4 +1,5 @@
-import { annexFront, north51, south51, driveY, driveWidth } from './layout53.js'
+import { railwayStreet, railwayPlantings } from './railwayStreet.js'
+import { annexFront, north51, south51, driveY, driveWidth, railwayCenterY } from './layout53.js'
 import { billboard } from './billboard.js'
 import { gardenFences, trails } from './landscape.js'
 import { district } from './district.js'
@@ -56,16 +57,21 @@ function path(x, y, u, v, w, paved = false, curbs = false, material = paved ? st
 function streets() {
   box(100, 50, -0.17, 800, 700, 0.34, 0xffffff, 0, false, grass)
   path(-33, -140, -33, 185, 13)
-  box(-39.5, 22.5, 0.056, 0.17, 325, 0.148, 0xcac1ae)
+  for (const [a, b] of [
+    [-140, railwayCenterY - 4],
+    [railwayCenterY + 4, 185],
+  ])
+    box(-39.5, (a + b) / 2, 0.056, 0.17, b - a, 0.148, 0xcac1ae)
   const near = driveY - driveWidth / 2,
     far = driveY + driveWidth / 2
   for (const [a, b] of [
-    [-140, near],
+    [-140, railwayCenterY - 4],
+    [railwayCenterY + 4, near],
     [far, 106.65],
     [109.95, 185],
   ])
     box(-26.5, (a + b) / 2, 0.056, 0.17, b - a, 0.148, 0xcac1ae)
-  path(-166, -28, 250, -28, 8, false, true)
+  railwayStreet(path)
   path(-28, driveY, 14, driveY, driveWidth)
   path(12, 21, 12, 107, 5, false, false, surface('#92877a', 0.119, 5))
   box(14.5, 66, 0.056, 0.17, 69, 0.148, 0xcac1ae)
@@ -75,11 +81,10 @@ function streets() {
   path(78, 11.5, 78, 25, 5)
   path(78, 25, 78, 111, 5, false, true)
   path(66, -17.5, 92, -17.5, 13)
-  for (const x of [156, 173]) path(x, -28, x, 9, 3.85)
   path(70, -10, 88, -10, 9)
   for (const s of [-1, 1]) {
     const x = linkX + s * passageOffset
-    path(x, -28, x, 9, 3.26)
+    path(x, railwayCenterY, x, 9, 3.26)
   }
   // У второго торца дома 51 проезд огибает угол и выходит на дорогу к школе.
   path(-33, 108.3, 10, 108.3, 3.3)
@@ -90,13 +95,15 @@ function streets() {
   path(19.1, 34.87, 68, 34.87, 4.4)
   path(39.66, 34, 39.66, 66, 2.45)
   path(35.66, 66, 35.66, 102, 1.98)
-  path(-21, -37, -21, -20.82, 3.22, true)
+  path(-21, railwayCenterY - 9, -21, railwayCenterY - 4, 3.22, true)
+  path(-21, railwayCenterY + 4, -21, -20.82, 3.22, true)
+  path(-15, railwayCenterY - 9, -15, railwayCenterY - 4, 3.5, true)
   path(-21.9, far, -21.9, 122, 3.1, true)
   path(-57, -20.82, -16, -20.82, 2.4, true)
   path(-18, -21.76, 33.6, -21.76, 3.3, true)
   path(32.1, -21.76, 49, -21.76, 3.3, true)
   path(48.9, cornerShopFront - 1.04, 66, cornerShopFront - 1.04, 2.12, true)
-  path(66, -20.82, 180, -20.82, 2.4, true)
+  for (const x of [-15, 1.47, 21, 43, 62]) path(x, railwayCenterY + 4, x, -22.45, 3.5, true)
   path(-21.9, -21.8, -21.9, near, 3.1, true)
   path(-21.9, 1, annexFront, 1, 2.6, true)
   path(-21.9, 19.24, -16, 19.24, 7.52, true)
@@ -118,7 +125,7 @@ function streets() {
   for (let i = 0; i < 14; i++) {
     box(-39 + i * 0.93, -13, 0.048, 0.5, 3.45, 0.016, white)
     box(-39 + i * 0.93, 52, 0.048, 0.5, 3.45, 0.016, white)
-    if (i < 9) box(-15, -31.6 + i * 0.91, 0.048, 3.4, 0.51, 0.016, white)
+    if (i < 9) box(-15, railwayCenterY - 3.64 + i * 0.91, 0.048, 3.4, 0.51, 0.016, white)
   }
   for (let i = 0; i < 37; i++) box(-21.9, -18 + i * 1.22, 0.09, 3.1, 0.016, 0.005, 0x998e7c)
   for (let i = 0; i < 5; i++) {
@@ -312,7 +319,7 @@ function play() {
 }
 function crossing() {
   const x = -12.68,
-    y = -23.63
+    y = railwayCenterY + 4.4
   cyl(x, y, 1.67, 0.05, 3.34, 0x93958b, true)
   const map = canvas(256, 256, (p) => {
     p.fillStyle = '#e3ed23'
@@ -394,11 +401,11 @@ export function street() {
   cable(19.95, 14.92, 48.65, 14.95, 8.82)
   cable(48.65, 14.95, 80, 11.99, 8.82)
   cable(19.95, 14.92, 18.47, 30.18, 8.82)
-  lamp(5.1, -23.64, PI)
-  car(0.7, -25.3, 0.023, 0xb8b8b1)
-  car(10.3, -25.34, 0, 0x384051)
-  car(17, -25.41, PI + 0.032, 0x963831)
-  car(28.3, -25.35, 0.022, 0xebebe8)
+  lamp(5.1, railwayCenterY + 4.4, PI)
+  car(0.7, railwayCenterY + 2.7, 0.023, 0xb8b8b1)
+  car(10.3, railwayCenterY + 2.66, 0, 0x384051)
+  car(17, railwayCenterY + 2.59, PI + 0.032, 0x963831)
+  car(28.3, railwayCenterY + 2.65, 0.022, 0xebebe8)
   car(-28.5, -5, PI / 2)
   car(-28.5, 1, PI / 2)
   car(-28.5, -17.5, PI / 2)
@@ -410,7 +417,7 @@ export function street() {
   bench(56.48, 26.08, PI)
   for (let i = 0; i < 2; i++) {
     const x = i ? -41 : -25,
-      y = i ? -35 : -21
+      y = i ? railwayCenterY - 7 : railwayCenterY + 7
     cyl(x, y, 1.9, 0.073, 3.8, iron, true)
     for (const a of [0, PI / 2, PI, PI * 1.5]) {
       const { b } = frame(x, y, a)
@@ -430,4 +437,5 @@ export function street() {
   drive(path)
   district({ path, rail, lamp, bench, yardSlide })
   trails(path)
+  railwayPlantings(lamp)
 }

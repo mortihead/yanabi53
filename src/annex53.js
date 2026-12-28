@@ -1,8 +1,8 @@
 import * as T from 'three'
-import { PI, block, cyl, footprints, frame, instance, shadow, wall } from './world.js'
-import { glazing, compressor, storefront, streetWall } from './frontage.js'
+import { PI, block, cyl, footprints, frame, extrude, shadow } from './world.js'
+import { glazing, compressor } from './frontage.js'
 import { cornerEnd, annexEnd } from './yardFacade.js'
-import { wingWest, annexFront, pharmacyFront } from './layout53.js'
+import { wingWest, annexFront, pharmacyFront, storefront, streetWall } from './layout53.js'
 
 const white = 0xf5f2e4
 const pharmacyEnd = -5
@@ -30,12 +30,6 @@ function shell(overhang, base, depth, color) {
   contour.lineTo(annexFront + radius, -south)
   contour.quadraticCurveTo(west, -south, west, radius - annexEnd)
   extrude(contour, base, depth, color)
-}
-
-function extrude(contour, base, depth, color) {
-  contour.closePath()
-  const shape = new T.ExtrudeGeometry(contour, { depth, bevelEnabled: false, curveSegments: 8 })
-  instance(shape, wall, color, 0, 0, base, 1, 1, 1, 0, -PI / 2)
 }
 
 // У аптеки скруглены два угла, обращённые к тротуару.

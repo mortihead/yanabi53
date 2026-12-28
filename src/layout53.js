@@ -9,3 +9,11 @@ export const north51 = 36
 export const length51 = 70.5
 export const south51 = north51 + length51
 export const center51 = north51 + length51 / 2
+
+// У трёх домов по переулку общие линии витрин и жилой облицовки.
+// Толщина обшивки у 20/1 отличается от обоих корпусов 53.
+export const storefront = -20.44
+const panelLine = -13.05
+export const streetWall = panelLine + 0.7
+export const streetWall201 = panelLine + 0.34
+export const railwayCenterY = -32.5

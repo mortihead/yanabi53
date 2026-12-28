@@ -1,3 +1,4 @@
+import { streetWall201, railwayCenterY } from './layout53.js'
 import { endPanel } from './cladding.js'
 import { peacePoster } from './peace.js'
 import { plaque, PI, lampLight, frame, footprints, shadow } from './world.js'
@@ -207,7 +208,7 @@ export function yard20(path, lamp) {
   path(260, 6, 260, south20 - 2, 5.8, true)
   path(290, -22, 290, south20, 3.36, true)
   path(258, -23, 290, -23, 3.2, true)
-  path(262.5, -28, 262.5, -10, 3.2, true)
+  path(262.5, railwayCenterY + 4, 262.5, -10, 3.2, true)
   path(262.5, -10, 260.5, 1, 3.2, true)
   path(260.5, 1, 258, 6, 3.2, true)
   path(258, 6, 254, 9, 3.2, true)
@@ -277,13 +278,17 @@ function ends() {
   corner.sign(0, 0.13, 3.43, 6, 0.89, 'МОНЕТКА', 'white', '#378649')
   const side = frame(265, -13.5, PI / 2)
   for (const x of [-3.4, 0, 3.4]) glazing(side, x, 1.92, 2.53, 3, trim, 2, 0.08, 1.96, true)
-  const other = frame(257, -8, -PI / 2)
-  for (const u of [-4.26, 4.26]) endBays(other, u, 8.25, 8, 3.8, endPanel)
-  other.b(0, 0.69, 13.66, 0.56, 1.56, 27.32, endPanel)
-  for (const x of [-4.26, 4.26]) {
-    other.b(x, 0.65, 1.89, 8.35, 1.35, 3.78, 0xcac1b2, true)
-    glazing(other, x, 1.98, 5.93, 6, trim, 2, 1.42, 1.74, true)
+  // Два ряда лоджий занимают торец от переулка до двора.
+  const span = 1 - streetWall201
+  const other = frame(257, (1 + streetWall201) / 2, -PI / 2)
+  const halfBay = (span - 0.4) / 4
+  for (const x of [-halfBay, halfBay]) {
+    const width = 2 * halfBay - 0.27
+    endBays(other, x, width, 8, 3.8, endPanel)
+    other.b(x, 0.65, 1.89, width + 0.1, 1.35, 3.78, 0xcac1b2, true)
+    glazing(other, x, 1.98, width - 1.5, 6, trim, 2, 1.42, 1.74, true)
   }
-  other.b(0, 0.75, 27.31, 17.92, 1.53, 1.31, endPanel)
-  other.b(0, 0.75, 28.04, 18.05, 1.6, 0.12, iron)
+  other.b(0, 0.69, 13.66, 0.56, 1.56, 27.32, endPanel)
+  other.b(0, 0.75, 27.31, span, 1.53, 1.31, endPanel)
+  other.b(0, 0.75, 28.04, span + 0.13, 1.6, 0.12, iron)
 }

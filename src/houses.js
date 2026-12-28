@@ -1,5 +1,6 @@
+import { shops532 } from './railwayAnnex.js'
 import { annex53 } from './annex53.js'
-import { wingWest } from './layout53.js'
+import { wingWest, streetWall, streetWall201 } from './layout53.js'
 import {
   yardPanel,
   yardJoint,
@@ -24,7 +25,7 @@ import {
 } from './yardFacade.js'
 import { courtyardOffice } from './courtyard.js'
 import { linkHouse } from './linkHouse.js'
-import { streetWall, glazing, boulevardFacade, railwayFacade, railwayShops, easternShops } from './frontage.js'
+import { glazing, boulevardFacade, railwayFacade, railwayShops } from './frontage.js'
 import {
   PI,
   box,
@@ -293,9 +294,9 @@ export function houses() {
   setSeed(2286862273)
   yardFront(7, 66, yardLine53, yardEntries)
   linkHouse(residentialFloors, pitch, height)
-  building(92, -17, 152, 1, floors, endPanel, ['yard', 'blank', null, 'blank'], '53/2', pitch, parapet)
+  building(92, streetWall, 152, 1, floors, endPanel, ['yard', 'blank', null, 'blank'], '53/2', pitch, parapet)
   railwayFacade(residentialFloors, pitch, height, true)
-  easternShops()
+  shops532()
   yardFront(92, 152, 1.19, [96.5, 104, 126.4, 142.8])
   house51()
   setSeed(2384774252)
@@ -370,7 +371,7 @@ export function houses() {
     if (s > 0) yardJoints(f, -12.5, 12.5, 4.1, 28.1, 0.26, columns)
     else railwayJoints(f, -12.5, 12.5, 4.1, 28.1, 0.26, gaps, 5.7, 2.9, 8)
   }
-  building(177, -17, 257, 1, 9, endPanel, [null, 'panelEnd'], '20/1')
+  building(177, streetWall201, 257, 1, 9, endPanel, [null, 'panelEnd'], '20/1')
   house201()
   building(263, north20, 282, south20, 12, 0xa49780, ['far'], '20')
   house20()

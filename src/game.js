@@ -1,4 +1,4 @@
-import { center51, driveY, north51 } from './layout53.js'
+import { center51, driveY, north51, railwayCenterY } from './layout53.js'
 import { landscaping, grove, gardenFences } from './landscape.js'
 import { track } from './sports.js'
 import { districtViews, residences } from './district.js'
@@ -6,6 +6,7 @@ import { schoolElevation, schoolFence } from './school.js'
 import { storeElevation51 } from './boulevard51.js'
 import { fenceRuns } from './officeFence.js'
 import { createAnimals } from './animals.js'
+import { railwayElevation } from './railwayAnnex.js'
 import { doors201, elevation201 } from './house201.js'
 import { center20, entries20, elevation20 } from './house20.js'
 import { entry51Elevation } from './house51.js'
@@ -99,7 +100,8 @@ const viewpoints = new Map([
   ['#corner', [17.9, 6.9, -3.04, 0.646]],
   ['#window', [11.5, 2.1, 0.995, -0.124]],
   ['#51-1', [33, 35.9, 0.81, 0.103]],
-  ['#53-2', [122, -38, PI / 2, 0.431]],
+  ['#53-2', [131.4, -39, 1.87, 0.38]],
+  ['#railway-annexes', [164.5, -50, PI / 2, -0.235]],
 ])
 function openView(hash = location.hash) {
   const viewPoint = viewpoints.get(hash)
@@ -107,15 +109,15 @@ function openView(hash = location.hash) {
   windowView = hash === '#window'
   // Панорама снята выше глаз. При ходьбе камера плавно опускается.
   panoramaLift =
-    hash === '#peace'
-      ? 2.7
-      : hash === '#ferina' || hash === '#corner'
-        ? 1.5
-        : hash === '#drive' || hash === '#yanabi-south'
-          ? 0.83
-          : hash === '#garden51'
-            ? 0.51
-            : 0
+    {
+      '#railway-annexes': 10.5,
+      '#peace': 2.7,
+      '#ferina': 1.5,
+      '#corner': 1.5,
+      '#drive': 0.83,
+      '#yanabi-south': 0.83,
+      '#garden51': 0.51,
+    }[hash] ?? 0
   resize()
   ;[x, y, yaw, pitch] = viewPoint
   dirty = true
@@ -300,7 +302,7 @@ function drawMap() {
   p.stroke()
   p.fillStyle = '#566056'
   p.font = '5px Arial'
-  p.fillText('Железнодорожный пер.', 40, -28)
+  p.fillText('Железнодорожный пер.', 40, railwayCenterY)
   p.save()
   p.translate(300, 106)
   p.rotate(-PI / 2)
@@ -391,6 +393,8 @@ function showMap() {
     ['Тропинки у дома 49', '#trail'],
     ['Двор дома 49', '#49'],
     ['Двор дома 24', '#24'],
+    ['Магазины дома 53/2', '#53-2'],
+    ['Пристройки 53/2 и 20/1', '#railway-annexes'],
     ['20/1 с Железнодорожного переулка', '#railway201'],
     ['Лоджии дома 20/1', '#20-1'],
     ['Кот и голуби у 20/1', '#bins201'],
@@ -539,7 +543,7 @@ function move(dx, dy) {
     }
   }
   x = T.MathUtils.clamp(x, -42, 314)
-  y = T.MathUtils.clamp(y, -41, 249)
+  y = T.MathUtils.clamp(y, railwayCenterY - 18, 249)
 }
 function update(dt) {
   const key = (k) => Number(keys.has(k))
@@ -554,7 +558,7 @@ function update(dt) {
     resize()
     $('#toast').style.opacity = 0
   }
-  if (forward || side) panoramaLift = Math.max(0, panoramaLift - dt * 1.65)
+  if (forward || side) panoramaLift = Math.max(0, panoramaLift - dt * Math.max(1.65, panoramaLift * 1.35))
   const speed = key('ShiftLeft') || key('ShiftRight') ? 5.4 : touch ? 3.5 : 2.39
   const len = (dt * speed) / Math.max(1, Math.hypot(forward, side)),
     oldX = x,
@@ -591,6 +595,7 @@ function frame(now) {
   const h = intro ? (camera.aspect < 1 ? 0.18 : 0.32) : pitch
   let stepHeight = Math.max(
     elevation201(x, y),
+    railwayElevation(x, y),
     elevation20(x, y),
     entry51Elevation(x, y),
     storeElevation51(x, y),
