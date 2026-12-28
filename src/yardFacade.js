@@ -159,10 +159,14 @@ export function yardFacade(left, right, y, entries, floors, pitch, height) {
   shadow(left + nicheWidth, y, 4.2, 3.32)
 }
 
+const cornerTileCount = 18
+
 // Вертикальные швы продолжаются над и под окнами, но не пересекают рамы.
 function cornerJoints({ b }, tile, width, height, pitch, flats, landings) {
   const openings = [...flats, ...landings]
-  for (const n of [1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 12.5, 14, 15, 16, 17]) {
+  for (let n = 1; n < cornerTileCount; n++) {
+    // Только у лоджии две плиты двойной ширины. Край окна кухни не смещает сетку швов.
+    if (n === 2 || n === 4) continue
     const x = n * tile
     let low = base
     for (const [u, z, w, h] of openings) {
@@ -196,7 +200,7 @@ export function cornerFacade(floors, pitch, height) {
   const face = frame(7, cornerEnd, -PI / 2)
   const width = cornerEnd - cornerStart
   const { b, line } = face
-  const tile = (width - 0.035) / 18
+  const tile = (width - 0.035) / cornerTileCount
   // Положение левого края и ширина проёма в плитах, затем число створок.
   const bays = [
     [1, 4, 4],

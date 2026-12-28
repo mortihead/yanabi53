@@ -39,6 +39,16 @@ const result = await build({
    const colors=panelColors(u)
    if(colors!==reference)throw Error('Облицовка '+id+' отличается от 53: '+colors+' вместо '+reference)
  }
+ // Проверяем швы над окнами на готовом фасаде и разрыв шва в проёме кухни.
+ const tile=(11.5-.035)/18
+ const seamHeight=5.38+5*3.13+1.15
+ for(let u=.5;u<18;u+=.5){
+   // Смещение на 2 мм оставляет луч внутри шва и вне стыка двух граней стены.
+   const [x]=facadeX(7.6,11.58-u*tile+.002,seamHeight)
+   const joint=Number.isInteger(u) && u!==2 && u!==4
+   if(Math.abs(x-(joint?7.33:7.32))>.002 || !Number.isFinite(x))
+     throw Error('Неверный шов на фасаде дома 53 у отметки '+u+', X='+x)
+ }
  for(let floor=0;floor<8;floor++){
    const z=5.38+floor*3.13
    // У арки остался только край панели, затем одна лоджия и простенок.
@@ -47,8 +57,9 @@ const result = await build({
    if(!(Math.abs(cornerY+18.2)<.01 && loggiaY-cornerY>.12 && loggiaY-cornerY<.2 && Math.abs(railwayY(61.45,z)-cornerY)<.01))
      throw Error('Неверное положение лоджии на углу дома 53 на этаже '+(floor+2))
    const landing=z-3.13/2
+   const [kitchen]=facadeX(7.6,11.58-13*tile,z)
+   if(!(kitchen>7 && kitchen<7.21))throw Error('Шов пересекает окно кухни на этаже '+(floor+2))
    // Измеряем оба края проёмов в долях ширины фасадной плиты.
-   const tile=(11.5-.035)/18
    for(const [left,right,h] of [[1,5,z],[8,11,z],[12.5,14,z],[16,18,landing]]){
      for(const [u,inside] of [[left-.09,false],[left+.09,true],[right-.09,true],[right+.04,false]]){
        const [surface]=facadeX(7.6,11.58-u*tile,h+.12)
