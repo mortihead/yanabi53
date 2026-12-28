@@ -169,8 +169,6 @@ export function peacePoster() {
     p.fillStyle = '#102236'
     p.font = '1000 155px Arial'
     p.fillText('НЕТ', 251, 1886)
-    p.font = '1000 95px Arial'
-    p.fillText('ВО', 118, 1995, 151)
     p.strokeStyle = '#d5dad0'
     p.lineWidth = 9
     p.strokeRect(4, 4, 504, 2040)
@@ -224,12 +222,15 @@ export function peacePoster() {
       [0, 1536],
     ])
     shape('black', [
-      [210, 1944],
+      [0, 1944],
+      [31, 1952],
+      [58, 1944],
+      [169, 1944],
+      [176, 1957],
+      [194, 1944],
       [512, 1944],
       [512, 2048],
-      [196, 2048],
-      [219, 2011],
-      [202, 1984],
+      [0, 2048],
     ])
   })
 }
