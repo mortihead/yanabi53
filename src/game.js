@@ -1,3 +1,4 @@
+import { center51, driveY, north51 } from './layout53.js'
 import { landscaping, grove, gardenFences } from './landscape.js'
 import { track } from './sports.js'
 import { districtViews, residences } from './district.js'
@@ -29,7 +30,7 @@ const times = [
   ['night', 'Ночь', '#moon'],
 ]
 const points = [
-  ['Уфа-печать', -16.62, 12.4, -0.23, 0.092],
+  ['Уфа-печать', -21.9, 19.65, -0.36, 0.085],
   ['Остановка', -21, 33, 2.4, 0.09],
   ['Подъезд № 1', 14.65, 8.35, -1.96, 0.29],
   ['Детская площадка', 51, 25, -1.23, 0.04],
@@ -47,7 +48,7 @@ let playing = false,
   setTime,
   dirty = true
 let x = -22.2,
-  y = 21,
+  y = driveY,
   yaw = -0.53,
   pitch = 0.175,
   elapsed = 0,
@@ -71,17 +72,17 @@ const viewpoints = new Map([
   ['#court', [157, 164, -1.34, 0.04]],
   ['#trail', [17, 119, 0.84, 0.03]],
   ['#264', [182, 76, -1.23, 0.206]],
-  ['#boulevard51', [-35, 61.75, 0, 0.39]],
-  ['#stores51', [-19, 55, 0.52, 0.163]],
+  ['#boulevard51', [-35, center51, 0, 0.39]],
+  ['#stores51', [-19, 64.5, 0.52, 0.163]],
   ['#51', [45.16, 14.19, 2.29, 0.32]],
   ['#garages', [22, 30, 0.38, 0.04]],
   ['#cars', [18.65, 7.28, 0.84, -0.175]],
   ['#yard531', [78.8, 25, -1.57, 0.51]],
   ['#entry531', [68.3, 8.54, -0.46, 0.08]],
-  ['#garden51', [11.62, 26.67, 2.29, -0.107]],
-  ['#51-yard', [31, 34.4, 2.95, 0.408]],
-  ['#yanabi-south', [-36, 23.2, -0.63, 0.24]],
-  ['#yanabi-north', [-33, -0.7, 0.62, 0.18]],
+  ['#garden51', [11.62, north51 + 0.17, 2.29, -0.107]],
+  ['#51-yard', [31, 43.9, 2.95, 0.408]],
+  ['#yanabi-south', [-26, 28.8, -0.77, 0.35]],
+  ['#yanabi-north', [-32, 5.6, 0.73, 0.23]],
   ['#53', [-35, -5.7, 0, 0.395]],
   ['#shop', [-14.65, -26.6, 0.337, 0.234]],
   ['#railway-corner', [73, -38, 1.879, 0.447]],
@@ -110,7 +111,7 @@ function openView(hash = location.hash) {
       ? 2.7
       : hash === '#ferina' || hash === '#corner'
         ? 1.5
-        : hash === '#drive'
+        : hash === '#drive' || hash === '#yanabi-south'
           ? 0.83
           : hash === '#garden51'
             ? 0.51
@@ -357,7 +358,6 @@ plan.onclick = (e) => {
     v = (((e.clientY - r.top) * 800) / r.height - mapTop) / mapScale
   const i = points.findIndex(([, a, b]) => Math.hypot(a - u, b - v) < 5.6)
   if (i >= 0) jump(i)
-  else if (u >= -9 && u <= 7 && v >= 26.5 && v <= 97) openView('#51')
   else {
     const lot = footprints.find(([x, y, w, d]) => u >= x && u <= x + w && v >= y && v <= y + d)
     if (lot?.[5]) openView(lot[5])
@@ -585,8 +585,8 @@ function frame(now) {
     return
   }
   const intro = !started
-  const cx = intro ? -32.7 : x,
-    cy = intro ? 23.6 : y
+  const cx = intro ? -27.6 : x,
+    cy = intro ? 29.5 : y
   const a = intro ? (camera.aspect < 1 ? -0.7 : -0.83) + 0.022 * Math.sin(elapsed * 0.21) : yaw
   const h = intro ? (camera.aspect < 1 ? 0.18 : 0.32) : pitch
   let stepHeight = Math.max(

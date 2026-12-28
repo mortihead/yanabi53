@@ -1,3 +1,5 @@
+import { annex53 } from './annex53.js'
+import { wingWest } from './layout53.js'
 import {
   yardPanel,
   yardJoint,
@@ -22,7 +24,7 @@ import {
 } from './yardFacade.js'
 import { courtyardOffice } from './courtyard.js'
 import { linkHouse } from './linkHouse.js'
-import { glazing, boulevardFacade, railwayFacade, railwayShops, easternShops } from './frontage.js'
+import { streetWall, glazing, boulevardFacade, railwayFacade, railwayShops, easternShops } from './frontage.js'
 import {
   PI,
   box,
@@ -254,27 +256,6 @@ function entry(x, y, num) {
   b(0, 2.69, 0.105, 3, 0.38, 0.21, 0xc0b4a1)
   shadow(x, y + 1.4, 6, 5)
 }
-function shops() {
-  const { b, sign } = frame(-9, -5, PI / 2)
-  b(-7.26, 0.75, 2.12, 10.52, 1.58, 4.24, 0xe49373, true)
-  b(-8.79, 0.81, 4.173, 13.72, 1.86, 0.133, 0x494544)
-  b(-8.75, 1.58, 0.35, 13.54, 0.18, 0.69, 0x754639)
-  b(-8.81, 1.61, 3.51, 13.62, 0.21, 0.97, white)
-  sign(-11.8, 1.74, 3.51, 5.94, 0.89, 'АПТЕКА', '#bd5644')
-  sign(-5.3, 1.74, 3.51, 6.32, 0.9, '✚ ЭКОНА  АПТЕКА', '#007b48')
-  for (let j = -2; j <= 2; j++) windowBay(frame(-10.6, -13.6, PI / 2), j * 2.42, 1.64, 1.63, false, false)
-  b(1.7, 0.04, 2.1, 7.36, 0.12, 4.2, 0xe3e1db)
-  for (let i = 0; i < 60; i++) b(-1.91 + i * 0.122, 0.116, 2.09, 0.025, 0.044, 4.1, 0xcac9c4)
-  for (let i = 0; i < 4; i++) windowBay(frame(-9.13, -5, PI / 2), -1 + i * 0.82, 1.65, 0.82, false, false)
-  b(3.1, 0.19, 1.42, 1.84, 0.42, 2.78, white, true)
-  b(3.1, 0.42, 1.4, 1.48, 0.06, 2.4, 0x586776)
-  b(1.35, 0.89, 2.95, 5.79, 1.9, 0.13, white, false, 0.14)
-  for (let j = 0; j < 7; j++) windowBay(frame(-9, 0, PI / 2), 2 + j * 2.28, 2.24, 2.28, false, false)
-  sign(annexEnd + 0.65, 0.15, 2.92, 4.72, 0.76, 'УЛ. Т. ЯНАБИ', '#154984')
-  sign(annexEnd + 3.8, 0.16, 2.97, 1.49, 1.45, '53', '#164991', '#f9f6e8', 0.93)
-  b(annexEnd + 3.8, 0.18, 2.24, 1.45, 0.04, 0.1, 0x154684)
-  railwayShops()
-}
 export function houses() {
   function yardFront(left, right, y, entries) {
     yardFacade(left, right, y, entries, residentialFloors, pitch, height)
@@ -285,8 +266,8 @@ export function houses() {
   const floors = 1 + residentialFloors
   const pitch = 3.13
   const parapet = 0.97
-  building(-9, -17.5, 7, cornerEnd, floors, cream, ['blank', 'boulevard', null, null], '53', pitch, parapet)
-  building(-9, cornerEnd, 7, annexEnd, 1, 0xddd3c0)
+  building(wingWest, streetWall, 7, cornerEnd, floors, cream, ['blank', 'boulevard', null, null], '53', pitch, parapet)
+  annex53()
   const height = 4.2 + residentialFloors * pitch + parapet
   cornerFacade(residentialFloors, pitch, height)
   const shopSide = frame(7, (cornerEnd + annexEnd) / 2, -PI / 2)
@@ -306,15 +287,7 @@ export function houses() {
   }
   shopSide.b(2.59, 0.065, 1.31, 1.51, 0.16, 2.61, 0x807d72)
   shopSide.b(2.59, 0.59, 2.77, 2.34, 1.29, 0.109, 0xd7d1b6, false, 0.11)
-  const end = frame(0, annexEnd + 0.01)
-  for (let i = -5; i <= 5; i++) end.b(i * 1.26, 0.028, 2.15, 0.019, 0.036, 4, 0xa9a190)
-  for (let j = 0; j < 4; j++) {
-    end.b(-5 + j * 3.2, 0.045, 2.6, 1.82, 0.094, 1.68, 0x797265)
-    for (let i = 0; i < 11; i++) end.b(-5 + j * 3.2, 0.106, 1.88 + i * 0.144, 1.75, 0.028, 0.12, 0xcac0ac)
-  }
-  end.b(5.96, 0.07, 1.28, 1.5, 0.15, 2.5, 0x8c8981)
-  end.sign(3.12, 0.135, 1.47, 2, 0.38, 'Т. ЯНАБИ  53', 'white', '#2663a2')
-  building(7, -17.5, 66, 0.8, floors, endPanel, ['yard', null, null, 'blank'], '53', pitch, parapet)
+  building(7, streetWall, 66, 0.8, floors, endPanel, ['yard', null, null, 'blank'], '53', pitch, parapet)
   railwayFacade(residentialFloors, pitch, height)
   // Начальное состояние для двора и соседних домов не зависит от числа окон дома 53.
   setSeed(2286862273)
@@ -434,5 +407,5 @@ export function houses() {
   }
   frame(186, 66).sign(0, 0.1, 3.54, 6.3, 0.65, 'ДЕТСКИЙ САД № 264', 'white', '#267267')
   frame(268, 65, PI / 2).sign(0, 0.1, 3.26, 7, 0.8, 'НАХОДКА', 'white', '#286546')
-  shops()
+  railwayShops()
 }

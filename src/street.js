@@ -1,3 +1,4 @@
+import { annexFront, north51, south51, driveY, driveWidth } from './layout53.js'
 import { billboard } from './billboard.js'
 import { gardenFences, trails } from './landscape.js'
 import { district } from './district.js'
@@ -56,17 +57,19 @@ function streets() {
   box(100, 50, -0.17, 800, 700, 0.34, 0xffffff, 0, false, grass)
   path(-33, -140, -33, 185, 13)
   box(-39.5, 22.5, 0.056, 0.17, 325, 0.148, 0xcac1ae)
+  const near = driveY - driveWidth / 2,
+    far = driveY + driveWidth / 2
   for (const [a, b] of [
-    [-140, 18],
-    [24, 185],
+    [-140, near],
+    [far, 106.65],
+    [109.95, 185],
   ])
     box(-26.5, (a + b) / 2, 0.056, 0.17, b - a, 0.148, 0xcac1ae)
   path(-166, -28, 250, -28, 8, false, true)
-  path(-16.5, 21, -12.5, 24.59, 3.35)
-  path(-13.2, 24.59, 13, 24.59, 3.35)
-  path(12, 24, 12, 101, 5, false, false, surface('#92877a', 0.119, 5))
-  box(14.5, 62.5, 0.056, 0.17, 77, 0.148, 0xcac1ae)
-  path(8.3, 26.5, 8.3, 97, 2.61, false, false, surface('#9f9080', 0.126, 4.7))
+  path(-28, driveY, 14, driveY, driveWidth)
+  path(12, 21, 12, 107, 5, false, false, surface('#92877a', 0.119, 5))
+  box(14.5, 66, 0.056, 0.17, 69, 0.148, 0xcac1ae)
+  path(8.3, north51, 8.3, south51, 2.61, false, false, surface('#9f9080', 0.126, 4.7))
   path(67, 9, 80.5, 9, 5)
   path(80.5, 9, 192, 9, 5, false, true)
   path(78, 11.5, 78, 25, 5)
@@ -78,27 +81,31 @@ function streets() {
     const x = linkX + s * passageOffset
     path(x, -28, x, 9, 3.26)
   }
-  path(-33, 102, 192, 102, 5)
+  // У второго торца дома 51 проезд огибает угол и выходит на дорогу к школе.
+  path(-33, 108.3, 10, 108.3, 3.3)
+  path(9, 108.3, 21, 102, 3.3)
+  path(20, 102, 192, 102, 5)
   path(12, 23, 21.76, 29.12, 4.4)
   path(21.3, 27.86, 21.3, 35.05, 4.4)
   path(19.1, 34.87, 68, 34.87, 4.4)
   path(39.66, 34, 39.66, 66, 2.45)
   path(35.66, 66, 35.66, 102, 1.98)
   path(-21, -37, -21, -20.82, 3.22, true)
-  path(-21, 24, -21, 122, 3.22, true)
+  path(-21.9, far, -21.9, 122, 3.1, true)
   path(-57, -20.82, -16, -20.82, 2.4, true)
   path(-18, -21.76, 33.6, -21.76, 3.3, true)
   path(32.1, -21.76, 49, -21.76, 3.3, true)
   path(48.9, cornerShopFront - 1.04, 66, cornerShopFront - 1.04, 2.12, true)
   path(66, -20.82, 180, -20.82, 2.4, true)
-  path(-11.8, -21.68, -11.8, -17.2, 3.6, true)
-  path(-28, 21, -14, 21, 6)
-  path(-18, 10, -10, 10, 3, true)
-  path(-14.8, -21, -14.8, 18, 3.4, true)
-  path(-14.8, 24, -14.8, 97, 3.4, true)
-  path(-22, 27, -10, 27, 2, true)
-  path(8.43, 4, 8.43, 26.5, 1.9, true)
-  path(8.43, 97, 8.43, 100, 1.9, true)
+  path(-21.9, -21.8, -21.9, near, 3.1, true)
+  path(-21.9, 1, annexFront, 1, 2.6, true)
+  path(-21.9, 19.24, -16, 19.24, 7.52, true)
+  path(-21.9, 23.45, 8.43, 23.45, 1.15, true)
+  path(-14.8, far, -14.8, 97, 3.4, true)
+  path(-21.9, 34.8, 8.43, 34.8, 1.8, true)
+  path(8.43, 4, 8.43, near, 1.9, true)
+  path(8.43, far, 8.43, north51, 1.9, true)
+  path(8.43, south51, 8.43, 108.3, 1.9, true)
   path(73, 25, 73, 80, 1.8, true)
   path(73, 80, 73, 102, 1.8, true)
   path(82, 5, 82, 103, 2, true)
@@ -113,7 +120,7 @@ function streets() {
     box(-39 + i * 0.93, 52, 0.048, 0.5, 3.45, 0.016, white)
     if (i < 9) box(-15, -31.6 + i * 0.91, 0.048, 3.4, 0.51, 0.016, white)
   }
-  for (let i = 0; i < 30; i++) box(-14.8, -18 + i * 1.22, 0.085, 3.4, 0.016, 0.005, 0x998e7c)
+  for (let i = 0; i < 37; i++) box(-21.9, -18 + i * 1.22, 0.09, 3.1, 0.016, 0.005, 0x998e7c)
   for (let i = 0; i < 5; i++) {
     const y = 13 + i * 19
     cyl(12, y, 0.047, 0.36, 0.02, iron)
@@ -121,8 +128,8 @@ function streets() {
   }
 }
 function kiosk() {
-  const { b, sign } = frame(-12.15, 10.36, PI / 2)
-  b(0, 0, 1.29, 4.42, 1.95, 2.54, 0x244863, true)
+  const { b, sign } = frame(-17.5, 17.92, PI / 2)
+  b(0, 0, 1.29, 4.42, 1.95, 2.54, 0x175797, true)
   b(0, 0, 2.64, 4.81, 2.25, 0.17, 0x383c40)
   b(0, 0, 2.73, 4.82, 2.26, 0.051, iron)
   b(0, 1, 1.39, 4.21, 0.09, 1.79, 0x263e50)
@@ -144,19 +151,19 @@ function kiosk() {
     }
     b(0, 1.09, 0.51 + i * 0.345, 4.2, 0.085, 0.035, 0x94acb3)
   }
-  for (let j = -2; j <= 2; j++) b(j * 1.057, 1.12, 1.45, 0.089, 0.15, 2.24, 0x244863)
+  for (let j = -2; j <= 2; j++) b(j * 1.057, 1.12, 1.45, 0.089, 0.15, 2.24, 0x175797)
   b(0, 1.16, 2.415, 4.47, 0.15, 0.36, 0x333739)
   sign(0, 1.244, 2.425, 3.2, 0.354, 'У Ф А - П Е Ч А Т Ь', 'white')
   sign(0, 1.01, 0.31, 4, 0.34, 'Г А З Е Т Ы       Ж У Р Н А Л Ы', 'white')
   b(0, 1.25, 2.67, 4.72, 0.66, 0.085, iron, false, 0.11)
-  lampLight(-13.55, 10.36, 2.59, PI / 2, 2.8, 0.13, 0.065)
-  const water = frame(-11.52, 14.95, PI / 2)
+  lampLight(-18.9, 17.92, 2.59, PI / 2, 2.8, 0.13, 0.065)
+  const water = frame(-16.9, 21.58, PI / 2)
   water.b(0, 0, 1.14, 1.22, 1.12, 2.28, 0x16478f, true)
   water.b(0, 0, 2.32, 1.3, 1.18, 0.08, white)
   for (let i = 0; i < 4; i++) water.sign(-0.31, 0.57, 1.91 - i * 0.44, 0.44, 0.47, 'ВОДА'[i], 'white')
   water.b(0.23, 0.569, 1.2, 0.49, 0.07, 0.87, iron)
   water.b(0.23, 0.61, 1.2, 0.42, 0.04, 0.67, 0x91c3d3)
-  shadow(-12, 10.4, 4.5, 7)
+  shadow(-17.5, 17.92, 4.5, 7)
 }
 function stop() {
   const { b, line, sign } = frame(-23.3, 35, PI / 2)
@@ -351,25 +358,30 @@ export function street() {
   kiosk()
   stop()
   play()
-  const posts = [-59, -27, 16.54, 37, 69, 101, 133]
+  const posts = [-59, -27, 3.54, 37, 69, 101, 133]
   for (const [j, y] of posts.slice(0, -1).entries()) {
     lamp(-24.4, y, PI / 2)
-    for (let dx of [0, 0.38]) cable(-24.4 + dx, y, -24.4 + dx, posts[j + 1], 7.44 + dx)
+    for (let dx of [0, 0.38])
+      cable(-24.4 + dx, y, -24.4 + dx, posts[j + 1], y === 3.54 ? 8.53 + dx : 7.44 + dx)
   }
   for (let x = 80; x < 154; x += 33) {
     lamp(x, 11.99, PI)
     cable(x, 11.99, x + 33, 11.99)
   }
-  for (let y of [-6, 7]) cable(-24.4, 16.54, -7, y, 7.88)
+  for (let y of [-6, 7]) cable(-24.4, 3.54, -7, y, 7.88)
+  lamp(-16.3, 23.8, 0)
+  cable(-16.3, 23.8, -24.4, 3.54)
+  cable(-16.3, 23.8, -9, north51)
   billboard()
   // Разрыв напротив тротуара продолжается по обе стороны въезда во двор.
   for (const s of [-1, 1]) {
-    for (const [a, b, center, halfWidth] of [
-      [s < 0 ? -24.4 : -18.5, -16.5, 21, 3],
-      [-12.5, -10, 24.59, 1.675],
+    const edge = driveY + (s * driveWidth) / 2
+    for (const [a, b, end] of [
+      [-26.3, -23.7, -23.7],
+      [-20.1, -15.35, 6.7],
     ]) {
-      const y = center + s * (halfWidth + 0.48)
-      box((a + b) / 2, center + s * halfWidth, 0.056, b - a, 0.17, 0.148, 0xcac1ae)
+      const y = edge + s * 0.48
+      box((a + end) / 2, edge, 0.056, end - a, 0.17, 0.148, 0xcac1ae)
       box((a + b) / 2, y, 0.53, b - a, 0.055, 0.055, white, 0, true)
       const n = Math.ceil((b - a) / 2.45)
       for (let j = 0; j <= n; j++) cyl(a + ((b - a) * j) / n, y, 0.265, 0.028, 0.53, white)
@@ -389,7 +401,7 @@ export function street() {
   car(28.3, -25.35, 0.022, 0xebebe8)
   car(-28.5, -5, PI / 2)
   car(-28.5, 1, PI / 2)
-  car(-28.5, 9.5, PI / 2)
+  car(-28.5, -17.5, PI / 2)
   car(73.5, -10.65, PI / 2 + 0.035, 0xabb7bd)
   car(76.16, -10.52, PI / 2 - 0.068, 0x334453)
   car(84.23, -10.46, -PI / 2 + 0.17, 0x42454a)

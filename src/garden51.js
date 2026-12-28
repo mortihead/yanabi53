@@ -1,3 +1,4 @@
+import { north51 } from './layout53.js'
 import * as T from 'three'
 import { PI, instance, cyl, box, beam, surface, rand, setSeed, pick, shadow, block, blob } from './world.js'
 
@@ -51,14 +52,17 @@ export function garden51(plantTree) {
   const soil = surface('#735842', 0.19, 2.4)
   const curb = 0xb9ae9d
   // Разрывы между клумбами оставляют свободный подход к каждой двери.
-  for (const [a, b] of [
-    [27, 33.26],
-    [37.46, 50.84],
-    [55.1, 68.53],
-    [72.58, 86.05],
-    [90.35, 96.6],
+  for (const [start, finish] of [
+    [0.5, 6.76],
+    [10.96, 24.34],
+    [28.6, 42.03],
+    [46.08, 59.55],
+    [63.85, 70.1],
   ]) {
-    const l = b - a,
+    const a = north51 + start,
+      b = north51 + finish,
+      first = start === 0.5,
+      l = b - a,
       y = (a + b) / 2
     box(8.82, y, 0.04, 2.17, l, 0.108, 0xffffff, 0, false, soil)
     for (const end of [a, b]) box(8.79, end, 0.098, 2.32, 0.124, 0.19, curb)
@@ -69,18 +73,18 @@ export function garden51(plantTree) {
     for (let i = 0; i < n; i++) wheel(7.98, a + ((i + 0.5) * l) / n, false)
     block(7.98, y, 0.19, l)
     wheel(8.62, b - 0.7, true)
-    wheel(9.35, b - 1.11, true, a === 27 ? 0x504d43 : 0xd9d4c7)
+    wheel(9.35, b - 1.11, true, first ? 0x504d43 : 0xd9d4c7)
     if (l > 10) {
       wheel(8.63, a + 1.11, true, 0xd1cdc4)
       wheel(9.22, a + 0.65, true, 0xb8b4a9)
     }
-    if (a === 27) {
-      wheel(9.18, 31.43, true)
-      wheel(9.39, 27.68, false)
-      for (const dy of [28.43, 29.03]) box(9.46, dy, 0.147, 0.105, 0.555, 0.192, 0xd4cdc1)
+    if (first) {
+      wheel(9.18, a + 4.43, true)
+      wheel(9.39, a + 0.68, false)
+      for (const dy of [a + 1.43, a + 2.03]) box(9.46, dy, 0.147, 0.105, 0.555, 0.192, 0xd4cdc1)
     }
-    const tx = a === 27 ? 8.56 : 9.04,
-      ty = b - (a === 27 ? 2.39 : 2.03)
+    const tx = first ? 8.56 : 9.04,
+      ty = b - (first ? 2.39 : 2.03)
     plantTree(tx, ty, 9.45 + rand() * 1.58)
     if (l > 10) plantTree(8.95, a + 3.09, 7.44 + rand() * 2.9)
     shrub(8.64, a + (l > 10 ? 6.32 : 0.78))

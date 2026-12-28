@@ -1,11 +1,11 @@
+import { north51, south51, center51, length51 as length } from './layout53.js'
 import { boulevard51, stores51 } from './boulevard51.js'
 import * as T from 'three'
 import { PI, cyl, lampLight, instance, block, box, frame, footprints, shadow, wall } from './world.js'
 import { panelWall } from './openings.js'
 import { glazing, compressor } from './frontage.js'
 
-const length = 70.5,
-  section = length / 4
+const section = length / 4
 const base = 3.9,
   pitch = 2.89,
   roof = base + 8 * pitch + 0.82
@@ -253,17 +253,17 @@ function endWall(face) {
 }
 
 export function house51() {
-  block(-1, 61.75, 16, length)
-  footprints.push([-9, 26.5, 16, length, '51'])
-  box(-1, 61.75, roof / 2, 15.4, length - 0.6, roof, concrete)
-  box(-1, 61.75, 0.39, 16.09, length + 0.09, 0.78, 0x827f7b)
-  box(-1, 61.75, roof + 0.064, 16.14, length + 0.14, 0.128, steel)
-  const yard = frame(7, 61.75, -PI / 2)
+  block(-1, center51, 16, length)
+  footprints.push([-9, north51, 16, length, '51'])
+  box(-1, center51, roof / 2, 15.4, length - 0.6, roof, concrete)
+  box(-1, center51, 0.39, 16.09, length + 0.09, 0.78, 0x827f7b)
+  box(-1, center51, roof + 0.064, 16.14, length + 0.14, 0.128, steel)
+  const yard = frame(7, center51, -PI / 2)
   longSide(yard, true)
-  longSide(frame(-9, 61.75, PI / 2), false)
+  longSide(frame(-9, center51, PI / 2), false)
   stores51()
-  endWall(frame(-1, 26.5, PI))
-  endWall(frame(-1, 97))
+  endWall(frame(-1, north51, PI))
+  endWall(frame(-1, south51))
   const { b, line } = yard
   for (const u of centers) {
     b(u, -2.82, roof + 1.54, 4.29, 3.88, 3.08, 0x968e83)
@@ -279,5 +279,5 @@ export function house51() {
 }
 
 export function entry51Elevation(x, y) {
-  return x >= 7 && x <= 8.84 && centers.some((u) => Math.abs(61.75 - u - y) < 1.455) ? 0.06 : 0
+  return x >= 7 && x <= 8.84 && centers.some((u) => Math.abs(center51 - u - y) < 1.455) ? 0.06 : 0
 }

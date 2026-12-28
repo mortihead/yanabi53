@@ -140,7 +140,7 @@ export function boulevardFacade(base, height, pitch, residentialFloors, length) 
 
 // Обе секции выходят на переулок одной стеной. Ось вдоль неё направлена к бульвару.
 function railwayFrame(mirror) {
-  if (!mirror) return frame(0, -17.5, PI)
+  if (!mirror) return frame(0, streetWall, PI)
   // У дома 53/2 повторяется тот же рисунок, зеркально относительно вставки.
   const scale = 60 / 70.5
   const f = frame(92 + 66 * scale, -17, PI)
@@ -156,11 +156,11 @@ export function railwayFacade(floors, pitch, height, mirror = false) {
   const centre = -(edge + end) / 2
   // Глухой торец у аптеки и выступ следующей секции.
   if (!mirror) {
-    b(7.1, 0.035, height / 2, 5.24, 0.1, height, ivory)
-    for (let i = 0; i < 4; i++) b(5.1 + i * 1.35, 0.098, height / 2, 0.017, 0.032, height, joint)
-    for (let i = 0; i < 18; i++) b(7.1, 0.098, 4.4 + i * 1.41, 5.2, 0.03, 0.021, joint)
-    compressor(face, 7.9, 11.44, 0.13)
-    line(7.9, 0.128, 11.44, 9.69, 0.128, 11.44, 0.034, 0x867a67)
+    b(5.74, 0.035, height / 2, 2.52, 0.1, height, ivory)
+    for (let i = 0; i < 2; i++) b(5.1 + i * 1.35, 0.098, height / 2, 0.017, 0.032, height, joint)
+    for (let i = 0; i < 18; i++) b(5.74, 0.098, 4.4 + i * 1.41, 2.52, 0.03, 0.021, joint)
+    compressor(face, 5.7, 11.44, 0.13)
+    line(5.7, 0.128, 11.44, 6.99, 0.128, 11.44, 0.034, 0x867a67)
   }
   b(centre, 0.35, (height + top) / 2, end - edge, 0.72, height - top, ivory)
   b(centre, 0.49, height + 0.085, end - edge + 0.17, 0.86, 0.17, 0x424953)
@@ -280,8 +280,9 @@ export function railwayFacade(floors, pitch, height, mirror = false) {
   }
 }
 
-const streetWall = -17.5
-const storefront = streetWall - 2.94
+// Витрины остаются у тротуара, жилая часть отступает вглубь квартала.
+export const streetWall = -12.35
+export const storefront = -20.44
 const groceryDoor = 1.47
 const stripeDoor = -2.74
 const stairDepth = 1.33
@@ -339,7 +340,7 @@ export function railwayShops() {
   const shop = frame(0, storefront, PI)
   const { b: out, sign: label } = shop
   const depth = streetWall - storefront
-  footprints.push([-10.54, storefront, 42.64, depth, ''])
+  footprints.push([-10.54, storefront, 42.64, depth, '', '#railway'])
   out(-10.78, -depth / 2, 4.173, 42.86, depth + 0.45, 0.133, 0x494544)
   out(-10.78, 0.184, 4.097, 42.81, 0.213, 0.148, 0x574e44)
   out(7.5, -depth / 2, 2.06, 6.12, depth, 4.12, 0xe49373, true)
@@ -371,7 +372,7 @@ export function railwayShops() {
   stairway(shop, -groceryDoor, false)
   shadow(10.78, storefront, 52, 2.4)
   // Витрины за Пятёрочкой продолжают общую линию выступа.
-  footprints.push([32.1, storefront, 16.9, depth, ''])
+  footprints.push([32.1, storefront, 16.9, depth, '', '#railway'])
   out(-40.55, -depth / 2, 2.06, 16.9, depth, 4.12, 0xb7b2a7, true)
   out(-40.55, -depth / 2, 4.173, 16.9, depth + 0.34, 0.133, 0x494544)
   for (let i = 0; i < 2; i++) {
@@ -397,7 +398,7 @@ function cornerShops() {
   const face = frame(66, cornerShopFront, PI)
   const { b, sign } = face
   const end = frame(66, streetWall, -PI / 2)
-  footprints.push([66 - width, cornerShopFront, width, depth, ''])
+  footprints.push([66 - width, cornerShopFront, width, depth, '', '#railway-corner'])
   block(...face.at(width / 2, -depth / 2), width, depth)
   // Общий объём с двумя разными фасадами. Узкие окна смотрят на переулок,
   // ворота в торце обращены к проезду через 53/1.
@@ -417,7 +418,7 @@ function cornerShops() {
   sign(1.12, 0.025, 2.86, 1.48, 0.29, 'БУЛ. Т. ЯНАБИ', 'white', '#2663a2')
   sign(1.12, 0.027, 2.41, 0.57, 0.53, '53', 'white', '#2663a2', 0.9)
   b(1.98, 0.089, 3.39, 0.22, 0.21, 0.091, 0xd1d0c8)
-  const gate = 1.98
+  const gate = depth - 2.37
   panelWall(end, 0, depth - skin, 0, height, 0, skin, grey, [[gate, 1.55, 2.77, 3.1]])
   end.b(gate, -0.26, 1.55, 2.77, 0.066, 3.1, 0x393430)
   for (let i = 0; i < 24; i++) end.b(gate, -0.213, 0.065 + i * 0.128, 2.65, 0.035, 0.113, 0x504843)

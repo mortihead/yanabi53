@@ -1,3 +1,4 @@
+import { north51, south51, length51 } from './layout53.js'
 import * as T from 'three'
 import { canvas, frame, instance, PI, shadow } from './world.js'
 import { compressor, glazing } from './frontage.js'
@@ -168,10 +169,10 @@ const shops = [
   [7.5, 'СТРИЖКА SHOP', '#292720', 0xe1b63c],
 ]
 export function stores51() {
-  const face = frame(-10.5, 26.5, PI / 2)
+  const face = frame(-10.5, north51, PI / 2)
   const { b, sign, line, at } = face
-  b(35.25, -0.75, 1.94, 70.5, 1.5, 3.88, 0x928f86, true)
-  b(35.25, 0.17, 3.86, 70.5, 0.51, 0.08, 0x77736a)
+  b(length51 / 2, -0.75, 1.94, length51, 1.5, 3.88, 0x928f86, true)
+  b(length51 / 2, 0.17, 3.86, length51, 0.51, 0.08, 0x77736a)
   let start = 0
   shops.forEach(([w, title, ink, color], i) => {
     const u = start + w / 2,
@@ -225,6 +226,6 @@ export function stores51() {
 }
 export function storeElevation51(x, y) {
   const v = -10.5 - x
-  if (y < 26.5 || y > 97 || v < 0 || v >= 2.5) return 0
+  if (y < north51 || y > south51 || v < 0 || v >= 2.5) return 0
   return 0.8 - 0.15 * Math.max(0, Math.floor((v - 1) / 0.3))
 }
