@@ -1,7 +1,7 @@
 import { infillElevation } from './infill202.js'
 import { center51, driveY, north51, railwayCenterY } from './layout53.js'
 import { landscaping, grove, gardenFences } from './landscape.js'
-import { track } from './sports.js'
+import { track, obstacleStrip } from './sports.js'
 import { districtViews, residences } from './district.js'
 import { schoolElevation, schoolFence } from './school.js'
 import { storeElevation51 } from './boulevard51.js'
@@ -39,6 +39,7 @@ const points = [
   ['Детский сад № 262', 80.6, 45, 0, 0.14],
 ]
 let windowView = false,
+  schoolZoom = 0,
   panoramaLift = 0
 let playing = false,
   started = false,
@@ -69,9 +70,10 @@ const viewpoints = new Map([
   ['#20-2', [164, 17, -1.57, 0.48]],
   ['#22А', [261, 68, -0.46, 0.19]],
   ['#262', [115, 48, 1.57, 0.15]],
+  ['#north68', [162.8, 104.7, 1.962, -0.01]],
   ['#east68', [170, 184.6, -3.04, 0.302]],
   ['#school', [96, 188, 0, 0.18]],
-  ['#field', [116, 131, -0.29, -0.065]],
+  ['#field', [116, 134, -0.29, -0.065]],
   ['#court', [157, 164, -1.34, 0.04]],
   ['#trail', [17, 119, 0.84, 0.03]],
   ['#264', [182, 76, -1.23, 0.206]],
@@ -109,11 +111,13 @@ function openView(hash = location.hash) {
   const viewPoint = viewpoints.get(hash)
   if (!viewPoint) return
   windowView = hash === '#window'
+  schoolZoom = hash === '#north68' ? 1 : 0
   // Панорама снята выше глаз. При ходьбе камера плавно опускается.
   panoramaLift =
     {
       '#railway-annexes': 10.5,
       '#clinic-corner': 0.87,
+      '#north68': 0.98,
       '#peace': 2.7,
       '#ferina': 1.5,
       '#corner': 1.5,
@@ -135,14 +139,18 @@ function openView(hash = location.hash) {
 addEventListener('hashchange', () => openView())
 const keys = new Set(),
   visited = new Set()
+function updateFov() {
+  const normal = camera.aspect < 1 ? 79 : 64
+  // Сохраняем горизонтальный охват панорамы при изменении размера окна.
+  const vertical = (halfWidth) => T.MathUtils.radToDeg(2 * Math.atan(halfWidth / camera.aspect))
+  camera.fov = windowView
+    ? T.MathUtils.clamp(vertical(0.396), 29, 87)
+    : T.MathUtils.lerp(normal, T.MathUtils.clamp(vertical(0.478), 19, normal), schoolZoom)
+  camera.updateProjectionMatrix()
+}
 function resize() {
   camera.aspect = innerWidth / innerHeight
-  camera.fov = windowView
-    ? Math.min(87, Math.max(29, (2 * Math.atan(0.396 / camera.aspect) * 180) / PI))
-    : camera.aspect < 1
-      ? 79
-      : 64
-  camera.updateProjectionMatrix()
+  updateFov()
   renderer.setPixelRatio(
     Math.min(devicePixelRatio, touch ? 1.35 : 1.55, Math.sqrt(2350000 / (innerWidth * innerHeight))),
   )
@@ -317,7 +325,9 @@ function drawMap() {
   p.fillText('Бульвар Тухвата Янаби', 0, 0)
   p.restore()
   track(p)
-  p.fillStyle = '#61434b'
+  p.fillStyle = '#c2a277'
+  p.fillRect(...obstacleStrip)
+  p.fillStyle = '#585a5c'
   p.fillRect(151, 138, 21, 30)
   p.fillStyle = '#a45646'
   p.fillRect(89.2, 144, 6.8, 22)
@@ -349,6 +359,7 @@ function drawMap() {
 }
 function jump(i) {
   panoramaLift = 0
+  schoolZoom = 0
   windowView = false
   resize()
   ;[, x, y, yaw, pitch] = points[i]
@@ -390,6 +401,7 @@ function showMap() {
   })
   for (const [label, hash] of [
     ['Лицей № 68', '#school'],
+    ['Лицей со стороны садиков', '#north68'],
     ['Торец лицея со стороны Ферина', '#east68'],
     ['Беговые дорожки лицея', '#field'],
     ['Баскетбольная площадка', '#court'],
@@ -562,7 +574,13 @@ function update(dt) {
     resize()
     $('#toast').style.opacity = 0
   }
-  if (forward || side) panoramaLift = Math.max(0, panoramaLift - dt * Math.max(1.65, panoramaLift * 1.35))
+  const zoomingOut = schoolZoom > 0 && (schoolZoom < 1 || forward || side)
+  if (zoomingOut) {
+    schoolZoom = Math.max(0, schoolZoom - dt * 1.65)
+    updateFov()
+  }
+  if (forward || side || zoomingOut)
+    panoramaLift = Math.max(0, panoramaLift - dt * Math.max(1.65, panoramaLift * 1.35))
   const speed = key('ShiftLeft') || key('ShiftRight') ? 5.4 : touch ? 3.5 : 2.39
   const len = (dt * speed) / Math.max(1, Math.hypot(forward, side)),
     oldX = x,

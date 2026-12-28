@@ -120,7 +120,7 @@ const result = await build({
  if(Math.abs(facadeX(7.5,39.77,2.11)[0]-7)>.01 || facadeX(7.5,42.1325,2.11)[0]<7.05)
    throw Error('У угла дома 51 должно быть одно окно с решёткой')
  if(facadeX(9,42.41,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yanabi-north','#east68','#20-2','#22А','#262','#school','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat']){
+ for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yanabi-north','#north68','#east68','#20-2','#22А','#262','#school','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
@@ -189,6 +189,17 @@ const result = await build({
  x=170;y=183.5
  for(let j=0;j<110;j++)move(-.1,0)
  if(schoolElevation(x,y)<1||x<159)throw Error('Закрыта лестница на торце лицея')
+ x=119;y=132.4
+ for(let j=0;j<420;j++)move(.1,0)
+ if(x<160.9)throw Error('Полоса препятствий перекрывает беговую дорожку')
+ x=117.6;y=136
+ for(let j=0;j<140;j++)move(0,.1)
+ if(y<149.1||schoolElevation(x,y)<.7)throw Error('Закрыта лестница со стороны спортплощадки')
+ for(const height of [2.13,5.21,8.29]){
+   const ray=new T.Raycaster(new T.Vector3(145.35,height,170),new T.Vector3(0,0,1),0,8)
+   const z=ray.intersectObjects(scene.children)[0]?.point.z
+   if(!(z>176.7&&z<176.97))throw Error('Неверная плоскость окон учебного корпуса на высоте '+height)
+ }
  x=-21.9;y=19
  for(let j=0;j<120;j++)move(0,.1)
  if(y<30.9)throw Error('Закрыт проход с тротуара у киоска')

@@ -16,10 +16,10 @@ export const schoolFence = [
   [181, 223, 81, 223],
   [81, 223, 81, 191.3],
 ]
-function wing(x, y, w, d, h, faces, id = '') {
+function wing(x, y, w, d, h, faces, { id = '', custom = {}, view } = {}) {
   const cx = x + w / 2,
     cy = y + d / 2
-  footprints.push([x, y, w, d, id])
+  footprints.push([x, y, w, d, id, view])
   box(cx, cy, h / 2, w, d, h, cream, 0, true, wall)
   box(cx, cy, 0.33, w + 0.06, d + 0.06, 0.66, 0x6a6661)
   box(cx, cy, h + 0.056, w + 0.23, d + 0.23, 0.112, steel)
@@ -31,6 +31,11 @@ function wing(x, y, w, d, h, faces, id = '') {
   ]
   sides.forEach(([u, v, a, l], i) => {
     const f = frame(u, v, a)
+    if (custom[i]) {
+      custom[i](f, l)
+      shadow(u, v, l * 1.35, 4, a)
+      return
+    }
     const count = Math.floor(l / 4.14)
     for (let row = 0; row < Math.round(h / 3.25); row++) {
       const z = 2.24 + row * 3.23
@@ -47,6 +52,84 @@ function wing(x, y, w, d, h, faces, id = '') {
     shadow(u, v, l * 1.35, 4, a)
   })
 }
+// Со стороны поля окна классов объединены в ленты по шесть створок.
+// На крыле спортзала верхние проёмы выше нижних, часть фрамуг закрыта.
+function windowBands(f, length, bays, floors, gym = false) {
+  const { b } = f
+  const w = length / bays
+  if (gym) masonry(frame(...f.at(0, 0.11), f.angle), length / 2 - w, 4.32, 0.37, 25, true)
+  for (let row = 0; row < floors; row++) {
+    const z = gym && row ? 5.57 : 2.13 + row * 3.08
+    const tall = gym && row === 1
+    const h = tall ? 2.38 : 1.77
+    for (let i = 0; i < bays; i++) {
+      const u = (i + 0.5) * w - length / 2
+      const width = w - (gym ? 0.38 : 0.54)
+      b(u, 0.053, z, width + 0.13, 0.116, h + 0.14, 0x676863)
+      const infill = tall && i > 0 && i < 4
+      glazing(
+        f,
+        u,
+        z - (infill ? 0.383 : 0),
+        width,
+        tall ? 8 : 6,
+        white,
+        (row * 3 + i * 2) % 7,
+        0.138,
+        infill ? h - 0.766 : h,
+        tall && !infill,
+      )
+      if (infill) b(u, 0.143, z + h / 2 - 0.38, width, 0.16, 0.76, 0xf4f3e7)
+      if (!gym && !row && i === bays - 1) {
+        b(u, 0.268, 1.43, 2.13, 0.14, 2.85, 0x26689b)
+        b(u, 0.356, 1.41, 0.039, 0.043, 2.82, steel)
+        b(u, 0.46, 2.93, 2.42, 1.12, 0.109, steel)
+      }
+    }
+    for (const s of [-1, 1]) b(0, 0.045, z + s * (h / 2 + 0.11), length, 0.037, 0.026, 0xb5b3a9)
+  }
+  for (let i = 1; i < bays * 4; i++) {
+    const u = (i * w) / 4 - length / 2
+    b(u, 0.046, gym ? 4.05 : 5.28, 0.018, 0.036, gym ? 8.1 : 10.56, 0xc0bdb4)
+  }
+}
+
+function sportsWing(front) {
+  const { b } = front
+  b(0, 0.038, 4.05, 23, 0.081, 8.1, 0xe9e9df)
+  for (let i = 1; i < 16; i++) b((i * 23) / 16 - 11.5, 0.087, 4.05, 0.021, 0.022, 8.1, 0xc2bfb7)
+  for (let i = 1; i < 6; i++) b(0, 0.087, i * 1.35, 23, 0.022, 0.028, 0xc2bfb7)
+  // Кирпичный тамбур с козырьком и бетонными ступенями.
+  const door = frame(117.6, 149.56, PI)
+  b(0.9, 0.71, 1.83, 4.2, 1.46, 3.66, 0x9a5842, true)
+  masonry(door, 0, 0, 4.17, 36)
+  b(0.9, 1.08, 3.73, 4.54, 2.37, 0.14, steel, false, 0.056)
+  for (let j = 0; j < 20; j++) b(-1.25 + j * 0.225, 1.08, 3.82, 0.044, 2.37, 0.042, 0x939b9e, false, 0.056)
+  door.b(0, 0.11, 1.87, 1.85, 0.13, 2.43, 0x573a30)
+  door.b(0, 0.19, 1.86, 1.69, 0.06, 2.28, 0x854632)
+  door.b(0, 0.24, 1.86, 0.035, 0.038, 2.27, steel)
+  door.b(0.21, 0.279, 1.76, 0.05, 0.058, 0.29, steel)
+  door.b(1.47, 0.15, 2.15, 0.62, 0.09, 0.43, 0x26508d)
+  door.b(0, 0.45, 0.36, 2.8, 0.9, 0.72, 0x99978f)
+  for (let j = 0; j < 5; j++) {
+    const h = (5 - j) * 0.144
+    door.b(0, 1.06 + j * 0.32, h / 2, 2.8, 0.32, h, 0xbab9b1)
+  }
+  for (const s of [-1, 1]) {
+    for (const v of [0.18, 0.9, 2.5]) {
+      const h = v < 1 ? 1.67 : 0.96
+      door.b(s * 1.36, v, h / 2, 0.055, 0.055, h, steel, true)
+    }
+    for (const h of [1.19, 1.67]) {
+      door.line(s * 1.36, 0.18, h, s * 1.36, 0.9, h, 0.045, steel)
+      door.line(s * 1.36, 0.9, h, s * 1.36, 2.5, h - 0.71, 0.045, steel)
+    }
+  }
+  for (const u of [5.82, 9.37])
+    for (const z of [2.28, 5.47]) glazing(front, u, z, 2.96, 5, white, 3, 0.137, 1.78)
+  shadow(117.6, 149.5, 6, 3)
+}
+
 function crest() {
   return canvas(768, 768, (p, w, h) => {
     p.fillStyle = '#09638a'
@@ -87,6 +170,8 @@ function crest() {
 const steps = 7,
   rise = 0.15
 export function schoolElevation(x, y) {
+  if (Math.abs(x - 117.6) < 1.36 && y >= 147.06 && y <= 149.56)
+    return Math.min(5, 1 + Math.floor((y - 147.06) / 0.32)) * 0.144
   if (x >= 159 && x <= 162.58 && Math.abs(y - 183.5) < 1.43)
     return Math.min(steps, Math.floor((162.58 - x) / 0.34) + 1) * rise
   if (x < 112.4 || x > 117 || Math.abs(y - 188) > 3.5) return 0
@@ -162,13 +247,16 @@ function eastEnd() {
     b(0, 1.54 + i * 0.34, h - 0.029, 2.88, 0.038, 0.058, 0xd3cbbc)
   }
 }
-export function school(path, rail, bench) {
-  wing(117, 184, 19, 12, 10.96, [2], 'Лицей № 68')
+export function school(path, rail, bench, lamp) {
+  wing(117, 184, 19, 12, 10.96, [2], { id: 'Лицей № 68' })
   wing(93, 196, 26, 13, 10.56, [1, 3])
-  wing(132, 177, 27, 13, 10.57, [1, 3])
+  wing(132, 177, 27, 13, 10.57, [3], { custom: { 1: (f, l) => windowBands(f, l, 5, 3) } })
   eastEnd()
   wing(117, 170, 6, 14, 4.55, [0, 2])
-  wing(107, 151, 23, 19, 8.1, [0, 1, 2])
+  wing(107, 151, 23, 19, 8.1, [0], {
+    custom: { 1: sportsWing, 2: (f, l) => windowBands(f, l, 5, 2, true) },
+    view: '#north68',
+  })
   wing(119, 196, 19, 6, 4.55, [3])
   portal()
   const right = frame(117, 194, PI / 2)
@@ -188,7 +276,8 @@ export function school(path, rail, bench) {
   path(148, 136, 148, 174, 1.9, true)
   path(148, 153, 151, 153, 1.8, true)
   path(148, 174, 115, 174, 1.8, true)
-  path(119, 136, 119, 151, 2.7, true)
+  path(117.6, 136, 117.6, 147.2, 2.7, true)
+  path(117.6, 145.5, 148, 145.5, 1.5, true)
   path(88, 190, 88, 128, 2, true)
   path(88, 136, 174, 136, 2, true)
   path(88, 179, 117, 179, 2, true)
@@ -213,5 +302,20 @@ export function school(path, rail, bench) {
     }
     sign(2.16, 0.104, 1.32, 1.28, 0.39, 'ЛИЦЕЙ № 68', '#ffffff', '#234969')
   }
-  schoolSports(rail)
+  schoolSports()
+  for (const [x, y, h] of [
+    [156.4, 172, 13.4],
+    [152.9, 173, 10.7],
+    [142.4, 166, 14.4],
+    [139.8, 161, 11.9],
+    [128, 148, 10.5],
+    [124, 147, 12.2],
+    [112, 146, 11.1],
+    [107, 149, 10.2],
+  ])
+    tree(x, y, h, true, true)
+  lamp(149.4, 170, PI / 2)
+  lamp(149.55, 139, PI / 2)
+  bench(134, 164)
+  for (const x of [133.5, 136.2, 145.6]) tree(x, 157, 2.1, false)
 }

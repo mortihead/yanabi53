@@ -20,6 +20,7 @@ try {
     ['House20', 1440, 1000, '#20'],
     ['Ferina20', 1440, 960, '#ferina'],
     ['Peace20', 1400, 1050, '#peace'],
+    ['North68', 1896, 786, '#north68'],
     ['East68', 1320, 1050, '#east68'],
     ['South53', 1500, 840, '#yanabi-south'],
     ['North53', 1500, 840, '#yanabi-north'],

@@ -45,9 +45,9 @@ function crown(x, y, z, r, p, detail) {
       }
   }
 }
-export function tree(x, y, h, detail = true) {
-  const p = pick(shades),
-    birch = rand() < 0.49,
+export function tree(x, y, h, detail = true, autumnBirch = false) {
+  const p = autumnBirch ? pick([shades[2], [0x6d753b, 0x9b9e46, 0xc3b448]]) : pick(shades),
+    birch = autumnBirch || rand() < 0.49,
     c = birch ? 0xd4d0b9 : 0x564835,
     r = h * 0.019
   block(x, y, 2 * r, 2 * r)
@@ -60,12 +60,12 @@ export function tree(x, y, h, detail = true) {
     }
   for (let j = 0; j < 6; j++) {
     const a = j * 2.39 + rand(),
-      s = h * (0.12 + rand() * 0.085),
+      s = h * ((autumnBirch ? 0.074 : 0.12) + rand() * 0.085),
       u = x + Math.sin(a) * s,
       v = y + Math.cos(a) * s,
       z = h * (0.52 + j * 0.071)
     beam(x + 0.13, y, h * (0.235 + j * 0.064), u, v, z, r * 0.55, c)
-    crown(u, v, z, h * (0.141 + rand() * 0.054), p, detail)
+    crown(u, v, z, h * ((autumnBirch ? 0.105 : 0.141) + rand() * 0.054), p, detail)
   }
   shadow(x, y, h * 0.92, h * 0.79)
 }

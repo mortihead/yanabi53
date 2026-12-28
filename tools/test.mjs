@@ -73,7 +73,7 @@ try {
     await shot(page, 'map' + id)
   }
   await page.keyboard.press('m')
-  for (const label of ['Вид вдоль дома 53', 'У карусели']) {
+  for (const label of ['Вид вдоль дома 53', 'Лицей со стороны садиков', 'У карусели']) {
     await page.getByText(label, { exact: true }).click()
     await page.waitForSelector('dialog[open]', { state: 'detached' })
     await page.keyboard.down('KeyW')

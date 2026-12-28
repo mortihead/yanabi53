@@ -312,5 +312,5 @@ export function district({ path, rail, lamp, bench, yardSlide }) {
   yardSlide(167, 45, 0)
   yardSlide(168, 81, PI)
   for (let y = 27; y < 94; y += 9) tree(214, y, 7 + (y % 4), false)
-  school(path, rail, bench)
+  school(path, rail, bench, lamp)
 }
