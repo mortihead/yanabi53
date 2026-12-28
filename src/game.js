@@ -1,5 +1,5 @@
 import { passenger } from './passenger.js'
-import { createWeather, rain } from './weather.js'
+import { createWeather, forecast, rain } from './weather.js'
 import { createBus } from './bus.js'
 import { windTime } from './wind.js'
 import { infillElevation } from './infill202.js'
@@ -30,6 +30,7 @@ const $ = (s) => document.querySelector(s),
   atlas = $('#atlas'),
   plan = $('#plan')
 const touch = matchMedia('(pointer:coarse)').matches
+const weatherTimer = forecast()
 const skies = [
   ['clear', 'Ясно'],
   ['rain', 'Дождь'],
@@ -106,7 +107,7 @@ const viewpoints = new Map([
   ['#shops-corner', [74, -26.5, 2.55, 0.12]],
   ['#railway', [-26, -36.5, 0.35, 0.387]],
   ['#53-1', [79, -33, PI / 2, 0.39]],
-  ['#bus', [-24.9, 27.8, 1.996, -0.018]],
+  ['#bus', [-24.86, 27.8, 1.77, -0.018]],
   ['#animals', [16.53, 7.87, -0.25, -0.39]],
   ['#cat', [38.24, 14.68, 0.54, -0.54]],
   ['#annex', [76.25, 8.52, 2.29, 0.06]],
@@ -142,7 +143,6 @@ function openView(hash = location.hash) {
     }[hash] ?? 0
   resize()
   ;[x, y, yaw, pitch] = viewPoint
-  if (hash === '#bus' && camera.aspect < 0.8) yaw += 0.12
   rideControls()
   dirty = true
   if (atlas.open) atlas.close()
@@ -486,15 +486,16 @@ $('#sound').onclick = () => {
   $('#sound use').setAttribute('href', sound ? '#volume' : '#muted')
   $('#sound').title = sound ? 'Выключить звук' : 'Включить звуки двора'
 }
-function changeWeather(index) {
+function changeWeather(index, gradual = false) {
   weather.set(index)
   const [id, label] = skies[index]
   $('#weather use').setAttribute('href', '#' + id)
   $('#weather span').textContent = label
   $('#weather').setAttribute('aria-label', label + '. Сменить погоду')
-  changeTime(timeIndex)
+  changeTime(timeIndex, gradual)
 }
 $('#weather').onclick = () => {
+  weatherTimer.reset()
   changeWeather((rain.value + 1) % skies.length)
   if (playing)
     toast(
@@ -502,10 +503,10 @@ $('#weather').onclick = () => {
         (rain.value && !sound ? (touch ? ' · Звук через динамик' : ' · V включит звук') : ''),
     )
 }
-function changeTime(index) {
+function changeTime(index, gradual = false) {
   timeIndex = index
   const [id, label, icon] = times[index]
-  updateLight = setTime(id)
+  updateLight = setTime(id, gradual)
   dirty = true
   $('#time use').setAttribute('href', icon)
   $('#time span').textContent = label
@@ -616,6 +617,36 @@ function move(dx, dy) {
   x = T.MathUtils.clamp(x, -42, 314)
   y = T.MathUtils.clamp(y, railwayCenterY - 18, 249)
 }
+const marker = new T.Vector3()
+function doorHint() {
+  const ride = $('#ride'),
+    hint = $('#doorHint')
+  const door = rider.nearestDoor(x, y)
+  const atPlatform = x >= -26.8 && x <= -19 && y >= (x < -24.4 ? 27 : 31.5) && y <= 43
+  const approaching = bus.position.x > -29 && bus.position.z > 36.8 && bus.position.z < 60
+  if (rider.aboard || !atPlatform || (!door && !approaching)) {
+    hint.hidden = true
+    ride.classList.remove('by-door')
+    return
+  }
+  const open = door && bus.doors === 1
+  const prompt = open && door.reachable
+  hint.hidden = !!prompt
+  ride.classList.toggle('by-door', !!prompt)
+  const node = prompt ? ride : hint
+  const label = !open
+    ? 'Дождитесь открытия дверей ЛиАЗа'
+    : 'Подойдите к двери · ' + Math.round(door.distance) + ' м'
+  if (!prompt && hint.textContent !== label) hint.textContent = label
+  if (open) {
+    camera.updateMatrixWorld()
+    marker.set(door.x, 2.24, door.y).project(camera)
+  }
+  const visible = open && marker.z > 0 && marker.z < 1 && Math.abs(marker.x) < 1.04
+  hint.classList.toggle('pointing', visible)
+  node.style.setProperty('--door-x', (visible ? (marker.x + 1) * 50 : 50) + 'vw')
+  node.style.setProperty('--door-y', (visible ? (1 - marker.y) * 50 : 72) + 'vh')
+}
 function rideControls() {
   const label = rider.action(x, y)
   if ($('#board span').textContent === label) return
@@ -701,6 +732,8 @@ function frame(now) {
   elapsed += dt
   if (!started || (playing && !atlas.open)) windTime.value += dt
   if (playing && !atlas.open) {
+    const nextWeather = weatherTimer.tick(dt, rain.value)
+    if (nextWeather !== rain.value) changeWeather(nextWeather, true)
     const step = update(dt)
     const wasAboard = rider.aboard,
       angle = bus.angle
@@ -764,6 +797,7 @@ function frame(now) {
   )
   if (rider.aboard) camera.position.y = rider.position.y + (0.009 * Math.sin(elapsed * 7) * bus.speed) / 11.5
   camera.rotation.set(h, -a - PI / 2, 0, 'YXZ')
+  if (playing) doorHint()
   const moveSun = dirty || Math.hypot(cx - lx, cy - ly) > 9
   updateLight(cx, cy, moveSun)
   if (moveSun) {

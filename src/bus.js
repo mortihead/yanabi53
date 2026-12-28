@@ -1,3 +1,4 @@
+import { busCrowd } from './busCrowd.js'
 import { wetGlass } from './weather.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -134,6 +135,8 @@ function door(parent, z, side) {
   }
 }
 
+const doorOffsets = [-2.05, 3.57]
+const stopDuration = 15.5
 function model(root) {
   const { box, disc, part, finish } = assembly(root, cabinPaint)
   const wipers = []
@@ -146,7 +149,7 @@ function model(root) {
   // Пол, кожухи колёс и ступени.
   box(0, 0.768, 0, 1.83, 0.43, 10.06, seal, 0.12)
   box(-0.27, 0.943, 0, 1.85, 0.115, 10.13, 0x645b50)
-  for (const z of [-2.05, 3.57]) {
+  for (const z of doorOffsets) {
     for (const s of [-1, 1]) {
       doors.push(door(root, z, s))
       box(1.195, 1.52, z + s * 0.727, 0.105, 2.21, 0.074, red)
@@ -393,6 +396,7 @@ export function createBus(scene) {
   const root = new T.Group()
   scene.add(root)
   const { wheels, doors, wipers } = model(root)
+  const crowd = busCrowd(scene, root, doorOffsets, -33 + radius, stop)
   const body = [0, 0, 1.26, 5.345, 1, 0]
   barriers.push(body)
   const station = south - stop
@@ -411,7 +415,7 @@ export function createBus(scene) {
     body[1] = y
     body[4] = cos(angle)
     body[5] = -sin(angle)
-    doorAngle = smooth(wait, 0.38, 1.38) * smooth(8.5 - wait, 0.45, 1.41)
+    doorAngle = smooth(wait, 0.38, 1.38) * smooth(stopDuration - wait, 0.45, 1.41)
     doors.forEach((set) => set(doorAngle))
     const turn = (s >= straight && s < straight + bend) || s >= loop - bend
     for (const { mount, hub, front } of wheels) {
@@ -424,6 +428,8 @@ export function createBus(scene) {
     speed = Math.sqrt(3.2 * distance)
     wait = 0
     pose()
+    crowd.reset()
+    crowd.update(0)
   }
   function update(dt, px, py) {
     const [x, y, , , c, q] = body
@@ -447,17 +453,23 @@ export function createBus(scene) {
       if (remaining <= delta + 0.001) {
         s = station
         speed = 0
-        wait = 8.5
+        wait = stopDuration
+        crowd.arrive()
       }
       if (clearance <= delta) speed = 0
     }
     pose()
+    crowd.update(dt, px, py)
   }
   arrive(25)
   return {
     arrive,
     update,
     position: root.position,
+    doorOffsets,
+    get atStop() {
+      return wait > 0
+    },
     get angle() {
       return root.rotation.y
     },

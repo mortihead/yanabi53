@@ -15,8 +15,21 @@ export function passenger(bus) {
     seat = -1
     requested = false
   }
+  // Остановившийся ЛиАЗ всегда ориентирован на север, двери справа.
+  function nearestDoor(x, y) {
+    if (seat >= 0 || !bus.atStop) return null
+    const u = bus.position.x + 1.25
+    if (x < u || x > u + 8) return null
+    const [front, rear] = bus.doorOffsets
+    const z = y - bus.position.z
+    const v = bus.position.z + (Math.abs(z - front) < Math.abs(z - rear) ? front : rear)
+    const distance = Math.hypot(u - x, v - y)
+    return distance <= 9
+      ? { x: u, y: v, distance, reachable: distance <= 2.35 && Math.abs(y - v) < 1.9 }
+      : null
+  }
   function canBoard(x, y) {
-    return bus.doors === 1 && x >= -26.65 && x <= -20 && y >= 27 && y <= 43
+    return bus.doors === 1 && nearestDoor(x, y)?.reachable
   }
   function action(x, y) {
     if (seat < 0) return canBoard(x, y) ? 'Сесть в ЛиАЗ' : ''
@@ -39,6 +52,7 @@ export function passenger(bus) {
   return {
     leave,
     action,
+    nearestDoor,
     interact,
     update,
     get aboard() {

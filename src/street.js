@@ -385,7 +385,8 @@ export function street() {
   for (const s of [-1, 1]) {
     const edge = driveY + (s * driveWidth) / 2
     for (const [a, b, end] of [
-      [-26.3, -23.7, -23.7],
+      // Проход от пешеходной части въезда к передней двери ЛиАЗа.
+      [s > 0 ? -24.68 : -26.3, -23.7, -23.7],
       [-20.1, -15.35, 6.7],
     ]) {
       const y = edge + s * 0.48

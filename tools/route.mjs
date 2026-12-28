@@ -253,7 +253,10 @@ const result = await build({
  x=66;y=14.05;move(0,.15)
  if(y>14.12)throw Error('Игрок прошёл сквозь стену постройки у 53/1')
  // Проверяем проезд длинного кузова мимо машин и ограждений за полный круг.
- const testBus=createBus(new T.Scene())
+ const testScene=new T.Scene()
+ const testBus=createBus(testScene)
+ const pedestrians=testScene.getObjectByName('Тени пассажиров на тротуаре')
+ if(pedestrians.count!==4)throw Error('Очередь у павильона не собралась')
  const hull=barriers.at(-1)
  const nearby=barriers.filter(b=>b!==hull && b[0]<-19)
  function overlaps(a,b) {
@@ -265,12 +268,15 @@ const result = await build({
    }
    return !separated(a,b)&&!separated(b,a)
  }
- let stops=0,open=false,opposite=false
+ let stops=0,open=false,opposite=false,alighted=false,boarded=false
  for(let i=0;i<2800&&stops<2;i++){
    testBus.update(.04,20,7)
    for(const other of nearby)if(overlaps(hull,other)){
      throw Error('Касание ЛиАЗа в точке '+hull.slice(0,2)+' с препятствием '+other)
    }
+   if(pedestrians.count===8 && testBus.doors===1)alighted=true
+   if(alighted && pedestrians.count===4 && testBus.doors===1)boarded=true
+   if(testBus.speed>0 && pedestrians.count!==4)throw Error('ЛиАЗ уехал во время посадки')
    if(testBus.doors>0 && testBus.speed>0)throw Error('ЛиАЗ тронулся с открытыми дверями')
    if(testBus.doors===1 && !open){
      if(Math.abs(hull[1]-36.8)>.01 || Math.abs(hull[0]+28.05)>.01)throw Error('Двери открылись вне остановки')
@@ -279,6 +285,7 @@ const result = await build({
    open=testBus.doors===1
    if(hull[0]<-37 && hull[1]>100)opposite=true
  }
+ if(!alighted||!boarded)throw Error('Не завершён обмен пассажиров')
  if(stops!==2||!opposite)throw Error('ЛиАЗ не прошёл полный круг '+stops)
  testBus.arrive(20)
  for(let i=0;i<180;i++)testBus.update(.04,-28.05,41)
@@ -288,6 +295,11 @@ const result = await build({
  if(rider.aboard) throw Error('Посадка на ходу')
  testBus.arrive()
  for(let i=0;i<120;i++)rider.update(.04,-25,35)
+ if(rider.action(-25,37.55)||rider.action(-21,33)||rider.action(-29,34.75))throw Error('Посадка вдали от дверей')
+ if(!rider.action(-25.5,40.37))throw Error('Нельзя сесть через заднюю дверь')
+ ;[x,y,yaw]=viewpoints.get('#bus')
+ for(let j=0;j<68&&!rider.action(x,y);j++)move(.1*Math.cos(yaw),.1*Math.sin(yaw))
+ if(!rider.action(x,y))throw Error('Перекрыт подход от точки обзора к двери')
  rider.interact(0,0)
  if(rider.aboard) throw Error('Посадка за пределами остановки')
  rider.interact(-25,35)
@@ -315,6 +327,13 @@ const result = await build({
  disembark()
  move(0,0)
  if(Math.hypot(x+25.45,y-34.75)>.01)throw Error('Препятствие при выходе')
+ const timer=forecast(()=>0)
+ if(timer.tick(44,0)!==0||timer.tick(1,0)!==1)throw Error('Не поменялась погода')
+ timer.tick(30,1)
+ timer.reset()
+ if(timer.tick(20,1)!==1)throw Error('Ручной выбор погоды сброшен слишком рано')
+ const late=forecast(()=>.999)
+ if(late.tick(104,0)!==0||late.tick(1,0)!==2)throw Error('Не выбрана гроза')
  let strikes=0
  const storm=createWeather(new T.Scene(),testBus,()=>strikes++)
  storm.set(2)

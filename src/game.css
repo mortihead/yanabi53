@@ -509,3 +509,45 @@ h2 {
     inset-inline: 12px;
   }
 }
+#hud:has(#doorHint:not([hidden])) #tip {
+  display: none;
+}
+#doorHint,
+#hud #ride.by-door {
+  position: fixed;
+  left: clamp(min(44vw, 125px), var(--door-x), max(56vw, 100vw - 125px));
+  top: clamp(96px, var(--door-y), 100vh - 126px);
+  bottom: auto;
+  right: auto;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 90vw;
+}
+#hud #ride:not(.by-door) {
+  left: auto;
+  top: auto;
+}
+#doorHint {
+  border-radius: 20px;
+  padding: 10px 15px;
+  font-size: 14px;
+  font-weight: 550;
+  text-align: center;
+  text-shadow: 0 1px 3px #0005;
+  background: #102021df;
+}
+#hud #ride.by-door #board {
+  box-shadow: 0 3px 14px #0006;
+}
+#doorHint.pointing::after,
+#hud #ride.by-door::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 7px);
+  border: 7px solid transparent;
+  border-top-color: #102021df;
+}
+#hud #ride.by-door::after {
+  border-top-color: var(--accent);
+}

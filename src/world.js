@@ -279,7 +279,12 @@ export function lighting() {
       ambient: [0x96b4ff, 0x656da5, 0.41],
     },
   }
-  return (time) => {
+  return (time, gradual = false) => {
+    const start = clock.value
+    const oldSun = sun.intensity,
+      oldAmbient = hemi.intensity,
+      oldFog = scene.fog.density
+    const previous = [u.top, u.low, u.cloud].map((color) => color.value.clone())
     const {
       direction,
       sky: [top, low, cloud],
@@ -306,9 +311,22 @@ export function lighting() {
     hemi.color.set(skyColor)
     hemi.groundColor.set(ground)
     const ambient = intensity * (wet ? (rain.value === 2 ? 0.67 : 0.86) : 1)
-    hemi.intensity = ambient
+    const sunlight = sun.intensity,
+      fog = scene.fog.density
+    const colors = [u.top, u.low, u.cloud]
+    const target = colors.map((color) => color.value.clone())
     return (x, y, moveSun = true) => {
-      hemi.intensity = ambient + flash.value * 2.7
+      // При естественной смене погоды облака, туман и дневной свет меняются вместе.
+      if (gradual) {
+        const mix = T.MathUtils.smoothstep(clock.value - start, 0, 3.2)
+        colors.forEach((color, i) => color.value.lerpColors(previous[i], target[i], mix))
+        scene.fog.color.copy(u.low.value)
+        scene.fog.density = T.MathUtils.lerp(oldFog, fog, mix)
+        sun.intensity = T.MathUtils.lerp(oldSun, sunlight, mix)
+        hemi.intensity = T.MathUtils.lerp(oldAmbient, ambient, mix)
+        if (mix === 1) gradual = false
+      } else hemi.intensity = ambient
+      hemi.intensity += flash.value * 2.7
       sky.position.copy(camera.position)
       if (!moveSun) return
       sun.target.position.set(Math.round(x), 0, Math.round(y))

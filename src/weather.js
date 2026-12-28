@@ -55,6 +55,31 @@ function drops(bus) {
   return { mesh, axis, count }
 }
 
+// И ручной выбор, и автоматическая смена дают полный интервал до следующей
+// перемены. Считаем только время активной прогулки.
+export function forecast(random = Math.random) {
+  let remaining
+  function reset() {
+    remaining = 45 + random() * 60
+  }
+  reset()
+  return {
+    reset,
+    tick(dt, current) {
+      remaining -= dt
+      if (remaining > 0) return current
+      reset()
+      // Ясная погода и дождь встречаются чаще грозы.
+      const options = [
+        [1, 1, 1, 2],
+        [0, 0, 2, 2],
+        [1, 1, 1, 0],
+      ]
+      return options[current][Math.floor(random() * 4)]
+    },
+  }
+}
+
 export function createWeather(scene, bus, thunder) {
   const { mesh, axis, count } = drops(bus)
   scene.add(mesh)

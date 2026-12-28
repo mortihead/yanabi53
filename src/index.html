@@ -32,7 +32,7 @@
 <button id="pauseBtn" class="ingame" aria-label="Пауза"><svg><use href="#pause"/></svg></button>
 <nav>
 <button id="time" title="Сменить время суток"><svg><use href="#sun"/></svg><span>День</span></button>
-<button id="weather" title="Сменить погоду (R)"><svg><use href="#clear"/></svg><span>Ясно</span></button>
+<button id="weather" title="Погода меняется автоматически. Сменить сейчас (R)"><svg><use href="#clear"/></svg><span>Ясно</span></button>
 <button id="sound" aria-label="Звук" title="Включить звуки двора"><svg><use href="#muted"/></svg></button>
 <button id="full" title="На весь экран" aria-label="На весь экран"><svg><use href="#expand"/></svg></button>
 </nav>
@@ -48,6 +48,7 @@
 </section>
 <div class="ingame" id="hud">
 <button class="atlas"><svg><use href="#map"/></svg><span id="score">Места 0 / 5</span><kbd>M</kbd></button>
+<div id="doorHint" role="status" hidden></div>
 <div id="ride" hidden>
 <button id="seat" hidden>Сменить место<kbd>C</kbd></button>
 <button id="board"><svg><use href="#coach"/></svg><span></span><kbd>E</kbd></button>
