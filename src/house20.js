@@ -69,13 +69,18 @@ function tower(f, u) {
   b(u, 2.09, 37.22, 0.038, 0.06, 2.62, 0x625e56)
 }
 
+function loggiaStyle(i, key) {
+  const style = (key * 13 + i * 7 + i * i) % 17
+  const color = [0xbab9ae, 0x979b98, 0xbac0bb, 0x95968f][(i + key) % 4]
+  return { style, color }
+}
+
 // На Ферина фронты центральных лоджий сходятся под углом. Плиты заходят в стену задней кромкой.
 function loggia(f, u, width, depth, slope, i, key) {
   const z = 3.92 + i * pitch
   const front = frame(...f.at(u, depth), f.angle + Math.atan(slope))
   const w = width * Math.hypot(1, slope)
-  const style = (key * 13 + i * 7 + i * i) % 17
-  const color = [0xbab9ae, 0x979b98, 0xbac0bb, 0x95968f][(i + key) % 4]
+  const { style, color } = loggiaStyle(i, key)
   front.b(0, -depth * 0.55, z, w, depth * 1.1, 0.15, 0x6a665e)
   front.b(0, 0, z + 0.56, w, 0.13, 1, color)
   front.b(0, 0.01, z + 1.07, w, 0.16, 0.07, iron)
@@ -98,6 +103,38 @@ function loggia(f, u, width, depth, slope, i, key) {
     )
   if (i === 10) front.b(0, -depth * 0.55, z + pitch, w, depth * 1.1, 0.15, 0x69665e)
 }
+// Парапеты между подъездами стоят в плоскости стены, рамы находятся внутри проёмов.
+function insetLoggias(f, openings) {
+  for (let i = 0; i < 11; i++) {
+    const base = 3.92 + i * pitch
+    for (const side of [-1, 1]) {
+      const u = side * 1.15
+      const key = 6 + side
+      const { style, color } = loggiaStyle(i, key)
+      openings.push([u, base + 1.425, 2.28, 2.74])
+      f.b(u, 0.235, base + 0.56, 2.28, 0.13, 1.01, color)
+      f.b(u, 0.24, base + 1.07, 2.28, 0.14, 0.07, iron)
+      if (style < 3) {
+        glazing(f, u - 0.36, base + 1.92, 1.42, 3, trim, i, 0.04, 1.5)
+        f.b(u + 0.72, 0.06, base + 1.94, 0.7, 0.08, 1.66, 0x715342)
+      } else {
+        glazing(
+          f,
+          u,
+          base + 1.95,
+          2.22,
+          style % 2 ? 4 : 5,
+          style < 8 ? 0x604c40 : trim,
+          i + key,
+          0.12,
+          1.69,
+          style < 6,
+        )
+      }
+    }
+  }
+}
+
 function facade(f, street) {
   const { b } = f,
     openings = []
@@ -113,26 +150,30 @@ function facade(f, street) {
       }
     b(0, 0.31, 3.81 + i * pitch, length20, 0.037, 0.046, 0x756d5f)
   }
+  if (!street) {
+    for (const u of [-1.15, 1.15]) {
+      openings.push([u, 2.13, 2.28, 1.68])
+      glazing(f, u, 2.13, 2.28, 3, trim, 2, 0.12, 1.68, true)
+    }
+    insetLoggias(f, openings)
+  }
   panelWall(f, -half, half, 0.74, 36.69, 0.3, 0.3, concrete, openings)
   for (const s of [-1, 1]) {
     for (const x of street ? [5.5, 8.18, 10.82, 13.5] : [3.97, 11.4, 13.79, 16.15])
       b(s * x, 0.31, 18.75, 0.044, 0.024, 35.86, 0x766e60)
+    if (!street) continue
     for (let i = 0; i < 11; i++) {
-      if (street) {
-        for (let j = 0; j < 2; j++) {
-          const x = (j + 0.5) * 2.75
-          loggia(f, s * x, 2.75, 1.48 + 0.172 * x, s * 0.172, i, j + 2 + s)
-          loggia(f, s * (13.5 + x), 2.75, 1.77, 0, i, j + 7 + s)
-        }
-      } else loggia(f, s * 1.15, 2.3, 1.54, 0, i, 6 + s)
+      for (let j = 0; j < 2; j++) {
+        const x = (j + 0.5) * 2.75
+        loggia(f, s * x, 2.75, 1.48 + 0.172 * x, s * 0.172, i, j + 2 + s)
+        loggia(f, s * (13.5 + x), 2.75, 1.77, 0, i, j + 7 + s)
+      }
     }
-    for (const [x, d] of street
-      ? [
-          [5.5, 2.43],
-          [13.5, 1.77],
-          [half - 0.06, 1.77],
-        ]
-      : [[2.3, 1.54]])
+    for (const [x, d] of [
+      [5.5, 2.43],
+      [13.5, 1.77],
+      [half - 0.06, 1.77],
+    ])
       b(s * x, d / 2, 19.84, 0.12, d, 31.9, 0x918a7f)
   }
   for (let x = -half + 0.5; x <= half - 0.4; x += 1.36) b(x, 0.33, 36.22, 0.42, 0.04, 0.12, 0x504c45)
@@ -143,7 +184,6 @@ export function house20() {
   const yard = frame(263, center20, PI / 2)
   facade(yard, false)
   for (const y of entries20) tower(yard, y - center20)
-  glazing(yard, 0, 2.13, 4.5, 6, trim, 2, 0.4, 1.68, true)
   const street = frame(282, center20, -PI / 2)
   facade(street, true)
   street.b(0, 3.13, 2.06, length20, 6.26, 4.12, 0xbdb6a8, true)

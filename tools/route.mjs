@@ -114,6 +114,19 @@ const result = await build({
  x=232;y=start22-gap/2
  for(let j=0;j<390;j++)move(.1,0)
  if(x<270.9)throw Error('Закрыт проход между торцами 20 и 22')
+ // Проверяем обе половины центрального блока на всех жилых этажах дома 20.
+ function yardFace20(u,z){
+   return new T.Raycaster(new T.Vector3(260,z,center20+u),new T.Vector3(1,0,0),0,4).intersectObjects(scene.children)[0]?.point.x
+ }
+ for(let i=0;i<11;i++){
+   const base=3.92+i*2.89
+   for(const side of [-1,1]){
+     const wall=yardFace20(side*2.42,base+1.94)
+     const slab=yardFace20(side*1.15,base+.56)
+     const inset=yardFace20(side*1.15,base+1.94)-wall
+     if(!(Math.abs(slab-wall)<.01 && inset>.08 && inset<.3))throw Error('Глубина лоджии дома 20, этаж '+(i+2)+' '+[wall,slab,inset,side])
+   }
+ }
  // Из двора доходим до каждой двери и проверяем открытые переходы над ней.
  for(const v of entries20){
    x=254;y=v
