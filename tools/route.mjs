@@ -105,6 +105,15 @@ const result = await build({
  for(let j=0;j<110;j++)move(-2/110,.1)
  for(let j=0;j<50;j++)move(-.05,.1)
  if(Math.hypot(x-258,y-6)>.01)throw Error('Закрыт проход между домами 20 и 20/1')
+ // Проверяем взаимное положение жилых корпусов независимо от угла обзора.
+ const [west20,start20,,length20]=footprints.find(lot=>lot[4]==='20')
+ const [west22,start22,width22,length22]=footprints.find(lot=>lot[4]==='22')
+ const gap=start22-(start20+length20)
+ if(gap<1||gap>5||west22+width22>=west20||Math.abs(length20/length22-.5)>.06)
+   throw Error('Неверное положение торцов 20 и 22, просвет '+gap)
+ x=232;y=start22-gap/2
+ for(let j=0;j<390;j++)move(.1,0)
+ if(x<270.9)throw Error('Закрыт проход между торцами 20 и 22')
  // Из двора доходим до каждой двери и проверяем открытые переходы над ней.
  for(const v of entries20){
    x=254;y=v

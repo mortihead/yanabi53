@@ -25,7 +25,7 @@ export const residences = [
   ['24/1', 226.35, 222, 2, north],
   ['24/2', 207, 196, 2, east],
   ['24/3', 197, 142, 4, east],
-  ['22', 243, 64, 4, west],
+  ['22', 249.5, 73.25, 4, west],
 ]
 export const districtViews = residences.map(([id, x, y, count, a]) => {
   const offset = id === '22' ? 14 : count === 2 ? 5 : count === 6 ? 34 : 22
@@ -243,7 +243,8 @@ export function district({ path, rail, lamp, bench, yardSlide }) {
   for (const x of [4.42, 248.58]) path(x, 109, x, 207, 2.51, true)
   for (const x of [41.6, 215.4]) path(x, 179, x, 213, 2.51, true)
   for (const x of [51.6, 205.4]) path(x, 106, x, 177, 2.51, true)
-  path(234.55, 28, 234.55, 100, 2.51, true)
+  path(241, 38, 241, 109, 2.51, true)
+  for (const y of [38, 102]) path(228, y, 241, y, 2.51, true)
 
   for (const x of [9, 37, 47, 210, 220, 244, 228]) {
     const [start, end] =

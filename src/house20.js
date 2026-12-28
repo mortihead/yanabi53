@@ -11,9 +11,12 @@ const pitch = 2.89,
   trim = 0xe0ded4,
   iron = 0x383935
 export const north20 = -3
-export const south20 = north20 + 53
+// На плане жилая часть занимает чуть больше половины длины четырёхсекционного дома 22.
+const length20 = 38
+const half = length20 / 2
+export const south20 = north20 + length20
 export const center20 = (north20 + south20) / 2
-export const entries20 = [center20 - 9, center20 + 11]
+export const entries20 = [center20 - 7.7, center20 + 7.7]
 export function elevation20(x, y) {
   if (x > 263 || x < 259.45 || !entries20.some((v) => Math.abs(y - v) < 1.64)) return 0
   return Math.min(0.84, (x - 259.45) * 0.49)
@@ -98,41 +101,41 @@ function loggia(f, u, width, depth, slope, i, key) {
 function facade(f, street) {
   const { b } = f,
     openings = []
-  const axes = street ? [9.5, 13.3, 17.1] : [4.43, 15.46, 19.45, 23.48]
+  const axes = street ? [6.85, 9.5, 12.15] : [3.16, 12.58, 14.99, 17.48]
   for (let i = 0; i < 12; i++) {
     const z = i ? 5.46 + (i - 1) * pitch : 2.16
     for (const s of [-1, 1])
       for (const x of axes) {
-        const w = x === 23.48 ? 2.19 : 1.52
+        const w = x === 17.48 ? 2.05 : x === 3.16 ? 1.28 : 1.48
         openings.push([s * x, z, w, 1.52])
         glazing(f, s * x, z, w, w > 2 ? 3 : 2, trim, i + Math.round(x) + s, 0.09, 1.52)
         if (i && (i * 7 + Math.round(x * 5) + s) % 19 === 0) compressor(f, s * x + 0.44, z - 1.09, 0.32)
       }
-    b(0, 0.31, 3.81 + i * pitch, 53, 0.037, 0.046, 0x756d5f)
+    b(0, 0.31, 3.81 + i * pitch, length20, 0.037, 0.046, 0x756d5f)
   }
-  panelWall(f, -26.5, 26.5, 0.74, 36.69, 0.3, 0.3, concrete, openings)
+  panelWall(f, -half, half, 0.74, 36.69, 0.3, 0.3, concrete, openings)
   for (const s of [-1, 1]) {
-    for (const x of street ? [7.55, 11.4, 15.2, 19] : [6.22, 13.87, 17.45, 21.46])
+    for (const x of street ? [5.5, 8.18, 10.82, 13.5] : [3.97, 11.4, 13.79, 16.15])
       b(s * x, 0.31, 18.75, 0.044, 0.024, 35.86, 0x766e60)
     for (let i = 0; i < 11; i++) {
       if (street) {
         for (let j = 0; j < 2; j++) {
-          const x = (j + 0.5) * 3.76
-          loggia(f, s * x, 3.76, 1.48 + 0.172 * x, s * 0.172, i, j + 2 + s)
-          loggia(f, s * (18.98 + x), 3.76, 1.77, 0, i, j + 7 + s)
+          const x = (j + 0.5) * 2.75
+          loggia(f, s * x, 2.75, 1.48 + 0.172 * x, s * 0.172, i, j + 2 + s)
+          loggia(f, s * (13.5 + x), 2.75, 1.77, 0, i, j + 7 + s)
         }
-      } else loggia(f, s * 1.55, 3.1, 1.54, 0, i, 6 + s)
+      } else loggia(f, s * 1.15, 2.3, 1.54, 0, i, 6 + s)
     }
     for (const [x, d] of street
       ? [
-          [7.52, 2.78],
-          [18.98, 1.77],
-          [26.44, 1.77],
+          [5.5, 2.43],
+          [13.5, 1.77],
+          [half - 0.06, 1.77],
         ]
-      : [[3.1, 1.54]])
+      : [[2.3, 1.54]])
       b(s * x, d / 2, 19.84, 0.12, d, 31.9, 0x918a7f)
   }
-  for (let x = -26; x <= 26; x += 1.36) b(x, 0.33, 36.22, 0.42, 0.04, 0.12, 0x504c45)
+  for (let x = -half + 0.5; x <= half - 0.4; x += 1.36) b(x, 0.33, 36.22, 0.42, 0.04, 0.12, 0x504c45)
 }
 
 export function house20() {
@@ -140,16 +143,16 @@ export function house20() {
   const yard = frame(263, center20, PI / 2)
   facade(yard, false)
   for (const y of entries20) tower(yard, y - center20)
-  glazing(yard, 0, 2.13, 5.72, 7, trim, 2, 0.4, 1.68, true)
+  glazing(yard, 0, 2.13, 4.5, 6, trim, 2, 0.4, 1.68, true)
   const street = frame(282, center20, -PI / 2)
   facade(street, true)
-  street.b(0, 3.13, 2.06, 53, 6.26, 4.12, 0xbdb6a8, true)
-  footprints.push([282, north20, 6.26, 53, null, '#ferina'])
-  street.b(0, 3.16, 4.2, 53.35, 6.47, 0.16, iron)
-  street.b(0, 6.28, 0.36, 53, 0.16, 0.72, 0x686457)
-  for (let j = -8; j <= 8; j++) {
-    const x = j * 3
-    street.b(x - 1.5, 6.28, 2.43, 0.04, 0.06, 3.38, 0x847f75)
+  street.b(0, 3.13, 2.06, length20, 6.26, 4.12, 0xbdb6a8, true)
+  footprints.push([282, north20, 6.26, length20, null, '#ferina'])
+  street.b(0, 3.16, 4.2, length20 + 0.35, 6.47, 0.16, iron)
+  street.b(0, 6.28, 0.36, length20, 0.16, 0.72, 0x686457)
+  for (let j = -6; j <= 6; j++) {
+    const x = j * 2.9
+    street.b(x - 1.45, 6.28, 2.43, 0.04, 0.06, 3.38, 0x847f75)
     if (j === 4 || j === -2) {
       glazing(street, x, 1.49, 2.14, 2, trim, 3, 6.36, 2.85, true)
       street.b(x, 7.14, 3, 3.72, 1.89, 0.16, 0x486063)
@@ -168,8 +171,8 @@ export function yard20(path, lamp) {
   path(262.5, -10, 260.5, 1, 3.2, true)
   path(260.5, 1, 258, 6, 3.2, true)
   path(258, 6, 254, 9, 3.2, true)
-  tree(246, 26.8, 10)
-  tree(257, 44, 6.6)
+  tree(246, 23.5, 10)
+  tree(261, 44, 6.6)
   lamp(246.1, 14, PI / 2)
   for (const [x, y, c, model] of [
     [249, 12, 0xe3e0d9, 'creta'],
