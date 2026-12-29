@@ -108,6 +108,8 @@ const viewpoints = new Map([
   ['#garden51', [11.62, north51 + 0.17, 2.29, -0.107]],
   ['#51-yard', [31, 43.9, 2.95, 0.408]],
   ['#yanabi-south', [-26, 28.8, -0.77, 0.35]],
+  ['#yurmaty', [-36.5, 0.7, -2.695, -0.095]],
+  ['#market-gate', [-42, -12.6, -3.085, 0.09]],
   ['#yanabi-north', [-32, 5.6, 0.73, 0.23]],
   ['#53', [-35, -5.7, 0, 0.395]],
   ['#shop', [-14.65, -26.6, 0.337, 0.234]],
@@ -165,6 +167,7 @@ function openView(hash = location.hash) {
       '#corner': 1.5,
       '#drive': 0.83,
       '#yanabi-south': 0.83,
+      '#yurmaty': 1.08,
       '#garden51': 0.51,
     }[hash] ?? 0
   resize()
@@ -351,6 +354,18 @@ function drawMap() {
   }
   for (const [u, v, w, d, id] of footprints) {
     if (!id) continue
+    if (id === 'Юрматы') {
+      p.save()
+      p.translate(u + w / 2 + 0.58, v + d / 2)
+      p.rotate(-PI / 2)
+      p.font = 'bold 6.5px Arial'
+      p.fillStyle = '#175940'
+      p.fillRect(-18, -3.48, 36, 6.96)
+      p.fillStyle = '#ffffff'
+      p.fillText(id, 0, 0)
+      p.restore()
+      continue
+    }
     p.fillStyle = '#24342c'
     p.font = 'bold 7px Arial'
     const textWidth = Math.min(p.measureText(id).width, id === 'Лицей № 68' ? 43 : Math.max(w - 1, 16))
@@ -524,6 +539,8 @@ function showMap() {
     ['Детский сад № 264', '#264'],
     ['Дом 53 с бульвара Янаби', '#yanabi-south'],
     ['Киоск и рекламный щит', '#yanabi-north'],
+    ['Рынок Юрматы', '#yurmaty'],
+    ['Вход на рынок у перехода', '#market-gate'],
     ['Вид вдоль дома 53', '#drive'],
     ['Вид из окна дома 53', '#window'],
     ['У карусели', '#playground'],
@@ -683,7 +700,7 @@ function move(dx, dy) {
       x -= dist * s
     }
   }
-  x = T.MathUtils.clamp(x, -42, 314)
+  x = T.MathUtils.clamp(x, -48.6, 314)
   y = T.MathUtils.clamp(y, railwayCenterY - 18, 249)
 }
 const marker = new T.Vector3()

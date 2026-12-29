@@ -1,3 +1,4 @@
+import { yurmaty } from './yurmaty.js'
 import { stations } from './stations.js'
 import { railwayStreet, railwayPlantings } from './railwayStreet.js'
 import { annexFront, north51, south51, driveY, driveWidth, railwayCenterY } from './layout53.js'
@@ -61,8 +62,8 @@ function streets() {
   box(100, 50, -0.17, 800, 700, 0.34, 0xffffff, 0, false, grass)
   path(-33, -140, -33, 185, 13)
   for (const [a, b] of [
-    [-140, railwayCenterY - 4],
-    [railwayCenterY + 4, 185],
+    [-140, -75],
+    [57, 185],
   ])
     box(-39.5, (a + b) / 2, 0.056, 0.17, b - a, 0.148, 0xcac1ae)
   const near = driveY - driveWidth / 2,
@@ -112,7 +113,7 @@ function streets() {
   path(-21, railwayCenterY + 4, -21, -20.82, 3.22, true)
   path(-15, railwayCenterY - 9, -15, railwayCenterY - 4, 3.5, true)
   path(-21.9, far, -21.9, 122, 3.1, true)
-  path(-57, -20.82, -16, -20.82, 2.4, true)
+  path(-26.5, -20.82, -16, -20.82, 2.4, true)
   path(-18, -21.76, 33.6, -21.76, 3.3, true)
   path(32.1, -21.76, 49, -21.76, 3.3, true)
   path(48.9, cornerShopFront - 1.04, 66, cornerShopFront - 1.04, 2.12, true)
@@ -331,9 +332,7 @@ function play() {
     box(94 + j * 19, 35, 2.42, 4.7, 3.52, 0.17, [blue, yellow, red][j])
   }
 }
-function crossing() {
-  const x = -12.68,
-    y = railwayCenterY + 4.4
+function crossing(x, y, angle) {
   cyl(x, y, 1.67, 0.05, 3.34, 0x93958b, true)
   const map = canvas(256, 256, (p) => {
     p.fillStyle = '#e3ed23'
@@ -370,11 +369,13 @@ function crossing() {
     p.lineTo(91, 180)
     p.stroke()
   })
-  box(x, y, 3.08, 0.085, 1.05, 1.05, 0x696b64)
-  for (const s of [-1, 1]) plaque(x - s * 0.052, y, 3.08, (s * PI) / 2, 1.05, 1.05, map)
+  const f = frame(x, y, angle)
+  f.b(0, 0, 3.08, 1.05, 0.085, 1.05, 0x696b64)
+  for (const s of [-1, 1]) plaque(...f.at(0, s * 0.052), 3.08, angle + (s > 0 ? 0 : PI), 1.05, 1.05, map)
 }
 export function street() {
-  crossing()
+  crossing(-12.68, railwayCenterY + 4.4, PI / 2)
+  crossing(-40.02, -15.58, -0.35)
   streets()
   kiosk()
   stop()
@@ -463,4 +464,5 @@ export function street() {
   railwayPlantings(lamp)
   parking68(lamp)
   yard49(path, lamp, cable)
+  yurmaty(path, lamp, cable)
 }

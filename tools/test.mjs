@@ -70,6 +70,7 @@ try {
   await page.waitForSelector('dialog[open]', { state: 'detached' })
   await shot(page, 'map51')
   for (const [x, y, id] of [
+    [0.011, 0.096, 'Yurmaty'],
     [0.133, 0.692, '49'],
     [0.83, 0.692, '24'],
     [0.48, 0.78, '68'],

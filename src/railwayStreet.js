@@ -51,9 +51,8 @@ function zebra(path, x, width) {
 }
 
 export function railwayStreet(path) {
-  path(-166, railwayCenterY, 300, railwayCenterY, 8)
+  path(-39.5, railwayCenterY, 300, railwayCenterY, 8)
   for (const y of [near, far]) {
-    curb(-166, y, -39.5, y)
     curb(-26.5, y, -22.65, y)
     curb(-19.35, y, -16.9, y)
     curb(-13.1, y, 66, y)

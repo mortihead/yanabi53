@@ -89,8 +89,8 @@ export function trees() {
     tree(20 + rand() * 9, 38 + j * 5.2, 6 + rand() * 5, false)
     tree(88 + j * 5.38, 24, 7 + rand() * 5, false)
     tree(87 + j * 5.46, 89, 6 + rand() * 5, false)
-    tree(-46, -40 + j * 11, 8 + rand() * 6, false)
-    tree(-40 + 15 * j, -48, 8 + rand() * 7, false)
+    tree(j < 10 ? -80 : -46, -40 + j * 11, 8 + rand() * 6, false)
+    tree(j === 0 ? -69 : -40 + 15 * j, -48, 8 + rand() * 7, false)
   }
   for (let j = 0; j < 72; j++) {
     const x = pick([-18.26, -18.68, 20, 28, 69, 87, 92]),
