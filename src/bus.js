@@ -392,11 +392,11 @@ function pathPoint(s) {
   return [-33 - radius * cos(a), south + radius * sin(a)]
 }
 
-export function createBus(scene) {
+export async function createBus(scene) {
   const root = new T.Group()
   scene.add(root)
   const { wheels, doors, wipers } = model(root)
-  const crowd = busCrowd(scene, root, doorOffsets, -33 + radius, stop)
+  const crowd = await busCrowd(scene, root, doorOffsets, -33 + radius, stop)
   const body = [0, 0, 1.26, 5.345, 1, 0]
   barriers.push(body)
   const station = south - stop

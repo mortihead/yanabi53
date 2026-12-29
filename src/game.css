@@ -283,6 +283,14 @@ h2 {
   color: #565c50;
   margin: 16px 0 10px;
 }
+.credits {
+  font-size: 13px;
+  color: #565c50;
+  margin: 16px 0 0;
+}
+.credits a {
+  color: inherit;
+}
 #places {
   display: grid;
   grid-template-columns: 1fr 1fr;

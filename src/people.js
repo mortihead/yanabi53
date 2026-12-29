@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { suitPassenger } from './suit.js'
 import { ao } from './world.js'
 
 const { sin, cos, PI } = Math
@@ -9,7 +10,6 @@ const taper = new T.CylinderGeometry(0.5, 0.41, 1, 10)
 const cloth = new T.MeshLambertMaterial({ flatShading: true })
 const profiles = [
   // Куртка, брюки, волосы, кожа, отделка, рост и аксессуары.
-  [0x345570, 0x293547, 0x452a24, 0xe4ac87, 0xead6ac, 1.04, 'cap'],
   [0xc65542, 0x354763, 0x613720, 0xf1bc98, 0xf6d391, 0.97, 'bun'],
   [0x567957, 0x343b3c, 0xaea698, 0xd29873, 0xe3e0ca, 1, 'glasses'],
   [0x714b78, 0x313344, 0x382727, 0xdea57e, 0xdb8d93, 0.95, 'bob'],
@@ -106,8 +106,8 @@ function person(parent, part, index) {
   return { root, pose }
 }
 
-// Все пассажиры используют общие геометрии. В кадре обновляем только матрицы суставов.
-export function people(scene) {
+// Для остальных пассажиров обновляем только матрицы общих геометрий.
+export async function people(scene) {
   const group = new T.Group(),
     parts = new Map()
   function part(parent, shape, color, x, y, z, w, h, d) {
@@ -118,7 +118,9 @@ export function people(scene) {
     if (!parts.has(shape)) parts.set(shape, [])
     parts.get(shape).push([node, new T.Color(color)])
   }
-  const actors = profiles.map((_, i) => person(group, part, i))
+  const man = await suitPassenger()
+  scene.add(man.root)
+  const actors = [man, ...profiles.map((_, i) => person(group, part, i))]
   const batches = []
   for (const [shape, list] of parts) {
     const mesh = new T.InstancedMesh(shape, cloth, list.length)

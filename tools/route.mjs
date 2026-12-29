@@ -9,8 +9,9 @@ const result = await build({
   stdin: {
     resolveDir: process.cwd() + '/src',
     contents:
-      script.slice(0, script.search(/try\s*\{\s*init\(/)) +
+      script.slice(0, script.indexOf('\ninit().catch')) +
       `
+ window.check=(async()=>{
  houses();street();trees();landscaping()
  finish()
  scene.updateMatrixWorld(true)
@@ -134,7 +135,7 @@ const result = await build({
  if(Math.abs(facadeX(7.5,39.77,2.11)[0]-7)>.01 || facadeX(7.5,42.1325,2.11)[0]<7.05)
    throw Error('У угла дома 51 должно быть одно окно с решёткой')
  if(facadeX(9,42.41,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yanabi-north','#north68','#east68','#20-2','#22А','#262','#school','#yard49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus']){
+ for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yanabi-north','#north68','#east68','#20-2','#22А','#262','#school','#yard49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus','#passengers']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
@@ -268,7 +269,14 @@ const result = await build({
  if(y>14.12)throw Error('Игрок прошёл сквозь стену постройки у 53/1')
  // Проверяем проезд длинного кузова мимо машин и ограждений за полный круг.
  const testScene=new T.Scene()
- const testBus=createBus(testScene)
+ const testBus=await createBus(testScene)
+ const man=testScene.getObjectByName('Пассажир в костюме')
+ const suit=man.getObjectByName('Suit')
+ const joint=name=>suit.skeleton.getBoneByName(name)
+ const hip=joint('hips'), head=joint('head')
+ const gaze=head.rotation.y
+ if(!suit.isSkinnedMesh || man.position.y>.1 || hip.position.y<.85)throw Error('Пассажир не ждёт у остановки')
+ let stepped=false, seated=false
  const pedestrians=testScene.getObjectByName('Тени пассажиров на тротуаре')
  if(pedestrians.count!==4)throw Error('Очередь у павильона не собралась')
  const hull=barriers.at(-1)
@@ -288,6 +296,15 @@ const result = await build({
    for(const other of nearby)if(overlaps(hull,other)){
      throw Error('Касание ЛиАЗа в точке '+hull.slice(0,2)+' с препятствием '+other)
    }
+   if(man.position.y>.95 && testBus.doors===1){
+     man.updateMatrixWorld(true)
+     const top=head.getWorldPosition(new T.Vector3()).y+.17
+     if(!Number.isFinite(top) || top>2.59)throw Error('Пассажир задел потолок '+top)
+   }
+   if(man.position.y>.1 && man.position.y<.99 &&
+      Math.abs(joint('kneeL').rotation.x-joint('kneeR').rotation.x)>.25)stepped=true
+   if(testBus.speed>0 && stops===1 && man.position.y===1 && hip.position.y<.6 &&
+      joint('thighL').rotation.x>1.3 && joint('kneeR').rotation.x< -1.2)seated=true
    if(pedestrians.count===8 && testBus.doors===1)alighted=true
    if(alighted && pedestrians.count===4 && testBus.doors===1)boarded=true
    if(testBus.speed>0 && pedestrians.count!==4)throw Error('ЛиАЗ уехал во время посадки')
@@ -301,6 +318,9 @@ const result = await build({
  }
  if(!alighted||!boarded)throw Error('Не завершён обмен пассажиров')
  if(stops!==2||!opposite)throw Error('ЛиАЗ не прошёл полный круг '+stops)
+ if(!stepped || !seated || head.rotation.y===gaze)throw Error('Не отработала анимация пассажира в костюме')
+ for(let i=0;i<110;i++)testBus.update(.04,20,7)
+ if(man.position.y>.1 || hip.position.y<.8)throw Error('Пассажир не вышел из ЛиАЗа после круга')
  testBus.arrive(20)
  for(let i=0;i<180;i++)testBus.update(.04,-28.05,41)
  if(testBus.speed>0 || hull[1]<47)throw Error('Автобус не пропустил пешехода')
@@ -418,11 +438,12 @@ const result = await build({
  }
  if(visited.size!==5)throw Error('Не все точки доступны')
  for(let i=0;i<120;i++)move(.1,-.2)
- window.check={count:visited.size,barriers:barriers.length,stopped:x}
+ return {count:visited.size,barriers:barriers.length,stopped:x}
+ })()
  `,
   },
   bundle: true,
-  loader: { '.mp3': 'binary' },
+  loader: { '.mp3': 'binary', '.glb': 'binary' },
   write: false,
 })
 const browser = await chromium.launch({ channel: 'chrome', headless: true })

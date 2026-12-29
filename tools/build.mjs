@@ -7,7 +7,7 @@ const result = await build({
   entryPoints: ['src/game.js'],
   minify: true,
   bundle: true,
-  loader: { '.mp3': 'binary' },
+  loader: { '.mp3': 'binary', '.glb': 'binary' },
   write: false,
   format: 'iife',
   target: 'es2020',

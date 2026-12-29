@@ -112,6 +112,7 @@ const viewpoints = new Map([
   ['#shops-corner', [74, -26.5, 2.55, 0.12]],
   ['#railway', [-26, -36.5, 0.35, 0.387]],
   ['#53-1', [79, -33, PI / 2, 0.39]],
+  ['#passengers', [-26.05, 32.84, 1.52, -0.32]],
   ['#bus', [-24.86, 27.8, 1.77, -0.018]],
   ['#animals', [16.53, 7.87, -0.25, -0.39]],
   ['#cat', [38.24, 14.68, 0.54, -0.54]],
@@ -130,7 +131,7 @@ function openView(hash = location.hash) {
   const viewPoint = viewpoints.get(hash)
   if (!viewPoint) return
   rider.leave()
-  if (hash === '#bus') bus.arrive()
+  if (hash === '#bus' || hash === '#passengers') bus.arrive()
   windowView = hash === '#window'
   schoolZoom = hash === '#north68' ? 1 : 0
   // Панорама снята выше глаз. При ходьбе камера плавно опускается.
@@ -181,7 +182,7 @@ function resize() {
   renderer.setSize(innerWidth, innerHeight, false)
   dirty = true
 }
-function init() {
+async function init() {
   renderer = new T.WebGLRenderer({ canvas: view, antialias: true, powerPreference: 'high-performance' })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
@@ -193,7 +194,7 @@ function init() {
   water = puddles()
   finish()
   animals = createAnimals(scene)
-  bus = createBus(scene)
+  bus = await createBus(scene)
   rider = passenger(bus)
   weather = createWeather(scene, bus, () => {
     if (sound && playing) playThunder()
@@ -442,6 +443,7 @@ function showMap() {
   })
   for (const [label, hash] of [
     ['ЛиАЗ № 110 у остановки', '#bus'],
+    ['Пассажиры ЛиАЗа', '#passengers'],
     ['Лицей № 68', '#school'],
     ['Парковка у школьного забора', '#parking68'],
     ['Лицей со стороны садиков', '#north68'],
@@ -821,9 +823,7 @@ function frame(now) {
   renderer.render(scene, camera)
   requestAnimationFrame(frame)
 }
-try {
-  init()
-} catch (e) {
+init().catch((e) => {
   console.error(e)
   $('#loading').textContent = 'Не удалось запустить 3D. Включите WebGL 2 и обновите страницу.'
-}
+})
