@@ -115,7 +115,7 @@ export async function driver(parent, assembly) {
       rim.rotation.z = 0
     }
     t += dt
-    rim.rotation.z = T.MathUtils.damp(rim.rotation.z, turn ? 0.48 : 0, 5, dt)
+    rim.rotation.z = T.MathUtils.damp(rim.rotation.z, turn * 0.48, 5, dt)
     rim.updateMatrix()
     for (const [i, hold] of hands.entries()) {
       target

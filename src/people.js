@@ -107,7 +107,7 @@ function person(parent, part, index) {
 }
 
 // Для остальных пассажиров обновляем только матрицы общих геометрий.
-export async function people(scene) {
+export async function people(scene, extra) {
   const group = new T.Group(),
     parts = new Map()
   function part(parent, shape, color, x, y, z, w, h, d) {
@@ -124,6 +124,7 @@ export async function people(scene) {
   const actors = profiles.map((_, i) => person(group, part, i))
   actors.unshift(man)
   actors.splice(2, 0, cool)
+  for(let i=0;i<extra;i++)actors.push(person(group, part, (i*3+1)%profiles.length))
   const batches = []
   for (const [shape, list] of parts) {
     const mesh = new T.InstancedMesh(shape, cloth, list.length)

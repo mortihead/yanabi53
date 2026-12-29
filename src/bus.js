@@ -1,3 +1,5 @@
+import { ring, stops } from './ring.js'
+import { traffic } from './traffic.js'
 import { driver } from './driver.js'
 import { busCrowd } from './busCrowd.js'
 import { wetGlass } from './weather.js'
@@ -368,50 +370,28 @@ function model(root) {
   return { wheels, doors, wipers }
 }
 
-// В модели есть только участок маршрута на Янаби. На концах бульвара
-// автобус разворачивается, а к павильону подъезжает дверями к тротуару.
-const north = -34.5,
-  south = 236,
-  stop = 36.8,
-  radius = 4.95
-const straight = south - north,
-  bend = PI * radius,
-  loop = 2 * (straight + bend)
 const smooth = T.MathUtils.smoothstep
-function pathPoint(s) {
-  if (s < straight) {
-    const y = south - s
-    // Объезд припаркованных перед аптекой машин.
-    return [-33 + radius - 3.32 * smooth(32 - y, 0, 22) * smooth(y, -33, -19), y]
-  }
-  s -= straight
-  if (s < bend) return [-33 + radius * cos(s / radius), north - radius * sin(s / radius)]
-  s -= bend
-  if (s < straight) return [-33 - radius, north + s]
-  const a = (s - straight) / radius
-  return [-33 - radius * cos(a), south + radius * sin(a)]
-}
 
 export async function createBus(scene) {
   const root = new T.Group()
   scene.add(root)
   const { wheels, doors, wipers } = model(root)
-  const [crowd, drive] = await Promise.all([
-    busCrowd(scene, root, doorOffsets, -33 + radius, stop),
+  const [crowd, drive, cars] = await Promise.all([
+    busCrowd(scene, root, doorOffsets),
     driver(root, assembly),
+    traffic(scene),
   ])
   const body = [0, 0, 1.26, 5.345, 1, 0]
   barriers.push(body)
-  const station = south - stop
+  let next = 0,
+    current = 0
   let s = 0,
     speed = 0,
     wait = 0,
     spin = 0,
     doorAngle = 0
   function pose(dt) {
-    const [x, y] = pathPoint(s)
-    const [a, b] = pathPoint((s + 0.05) % loop)
-    const angle = Math.atan2(x - a, y - b)
+    const [x, y, angle] = ring.pose(s)
     root.position.set(x, 0, y)
     root.rotation.y = angle
     body[0] = x
@@ -420,19 +400,21 @@ export async function createBus(scene) {
     body[5] = -sin(angle)
     doorAngle = smooth(wait, 0.38, 1.38) * smooth(stopDuration - wait, 0.45, 1.41)
     doors.forEach((set) => set(doorAngle))
-    const turn = (s >= straight && s < straight + bend) || s >= loop - bend
+    const turn = Math.sin(ring.pose(s + 2.5)[2] - angle) * 3.45
     drive(dt, turn, doorAngle)
     for (const { mount, hub, front } of wheels) {
       hub.rotation.x = spin
-      mount.rotation.y = front && turn ? 0.55 : 0
+      mount.rotation.y = front ? turn * 0.55 : 0
     }
   }
-  function arrive(distance = 4.6) {
-    s = station - distance
+  function arrive(distance = 4.6, index = 0) {
+    next = current = index
+    s = ring.wrap(stops[index].distance - distance)
+    cars.reset(s)
     speed = Math.sqrt(3.2 * distance)
     wait = 0
     pose(0)
-    crowd.reset()
+    crowd.reset(index)
     crowd.update(0)
   }
   function update(dt, px, py) {
@@ -441,27 +423,34 @@ export async function createBus(scene) {
     const across = (px - x) * c + (py - y) * q
     if (wait > 0) wait = Math.max(0, wait - dt)
     else {
-      const remaining = s < station ? station - s : loop - s + station
-      const turnIn = straight - (s % (straight + bend))
+      const station = stops[next].distance
+      const remaining = ring.wrap(station - s)
+      const turnIn = ring.turnIn(s)
       const limit = Math.min(
         11.5,
         Math.sqrt(4.1 ** 2 + 3.45 * Math.max(0, turnIn)),
         Math.sqrt(3.2 * remaining),
       )
-      const clearance = Math.abs(across) < 1.9 && ahead > 0 ? Math.max(0, ahead - 6.25) : Infinity
+      const clearance = Math.min(
+        cars.busGap(s),
+        Math.abs(across) < 1.9 && ahead > 0 ? Math.max(0, ahead - 6.25) : Infinity,
+      )
       const target = Math.min(limit, Math.sqrt(7 * clearance))
       speed = T.MathUtils.clamp(target, speed - 3.65 * dt, speed + 1.57 * dt)
       const delta = Math.min(speed * dt, remaining, clearance)
-      s = (s + delta) % loop
+      s = ring.wrap(s + delta)
       spin -= delta / 0.505
       if (remaining <= delta + 0.001) {
         s = station
         speed = 0
         wait = stopDuration
-        crowd.arrive()
+        current = next
+        next = (next + 1) % stops.length
+        crowd.arrive(current)
       }
       if (clearance <= delta) speed = 0
     }
+    cars.update(dt, px, py, s)
     pose(dt)
     crowd.update(dt, px, py)
   }
@@ -471,6 +460,18 @@ export async function createBus(scene) {
     update,
     position: root.position,
     doorOffsets,
+    get station() {
+      return stops[current]
+    },
+    get nextStop() {
+      return stops[next]
+    },
+    get exitStop() {
+      return stops[wait > stopDuration - 1.41 ? current : next]
+    },
+    get distanceToStop() {
+      return ring.wrap(stops[next].distance - s)
+    },
     get atStop() {
       return wait > 0
     },

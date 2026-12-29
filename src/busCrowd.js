@@ -1,3 +1,4 @@
+import { stops } from './ring.js'
 import { MathUtils } from 'three'
 import { people } from './people.js'
 
@@ -36,30 +37,16 @@ function route(door, row, second, rear) {
     [3.66, ...step[5]],
     [4.02, 2.12, door, pavement],
   ]
-  // Вышедшие расходятся в разные стороны по тротуару. Пока автобус
-  // разворачивается, у павильона снова собираются ожидающие.
-  const sidewalk = second ? 6.75 : 5.97
-  if (rear)
-    path.push(
-      [5.4, 3.54, 5.08, pavement],
-      [7.6, sidewalk, 5.75, pavement],
-      [22, sidewalk, 24, pavement],
-      [24, sidewalk + 0.43, 24, pavement],
-      [39, sidewalk + 0.43, 5.5, pavement],
-      [41.3, 4.52, 3.4, pavement],
-    )
-  else
-    path.push(
-      [5.8, 2.41, -4.41, pavement],
-      [7.2, 2.53, -6.3, pavement],
-      [10.5, sidewalk, -7.51, pavement],
-      [23, sidewalk, -23, pavement],
-      [25, sidewalk + 0.44, -23, pavement],
-      [38.5, sidewalk + 0.44, -7.55, pavement],
-      [41.6, 2.59, -6.5, pavement],
-      [43, 2.48, -4.67, pavement],
-    )
-  path.push([46, ...line])
+  // Обходим очередь вдоль бордюра, оставляя проход под навесом.
+  const side = rear ? 1 : -1
+  const end = second ? 7.3 : 6.1
+  path.push(
+    [6, 2.38, side * 5.2, pavement],
+    [8.6, 3.2, side * end, pavement],
+    [16, 3.2, side * end, pavement],
+    [19, 2.36, side * 4.4, pavement],
+    [23, ...line],
+  )
   const enter = [
     [0, ...line],
     [5.1, ...line],
@@ -93,8 +80,8 @@ function follow(actor, path, time, dt, facing) {
   return [lerp(x, x1, k), lerp(z, z1, k), lerp(h, h1, k), seated, speed, actor.heading]
 }
 
-export async function busCrowd(scene, root, doors, stopX, stopZ) {
-  const { actors, draw } = await people(scene)
+export async function busCrowd(scene, root, doors) {
+  const { actors, draw } = await people(scene, (stops.length - 1) * 4)
   const paths = [
     route(doors[0], 2, false, false),
     route(doors[0], 3, true, false),
@@ -107,33 +94,52 @@ export async function busCrowd(scene, root, doors, stopX, stopZ) {
     [-1, 7],
     [1, 6],
   ]
+  // На каждой платформе своя очередь. При обмене меняем цели групп, а не координаты людей.
   let time = 0,
-    visit = 0,
-    atStop = Infinity
-  function reset() {
-    visit = 0
-    atStop = Infinity
-    actors.forEach((a, i) => {
-      a.heading = i < 4 ? paths[i].waiting : 0
-      a.offset = 0
+    onboard = 1
+  const queues = []
+  function reset(index) {
+    onboard = 1
+    const order = [0, ...stops.slice(1).map((_, i) => i + 3)]
+    stops.forEach((stop, i) => {
+      const group = order[(i - index + stops.length) % stops.length]
+      queues[i] = group
+      actors.slice(group * 4, group * 4 + 4).forEach((a, j) => {
+        a.stop = stop
+        a.elapsed = Infinity
+        a.heading = paths[j].waiting
+        a.offset = 0
+      })
     })
+    for (const a of actors.slice(4, 12)) {
+      a.stop = stops[index]
+      a.elapsed = Infinity
+      a.heading = a.offset = 0
+    }
   }
-  function arrive() {
-    visit = 1 - visit
-    atStop = 0
+  function arrive(index) {
+    const exiting = onboard
+    onboard = queues[index]
+    queues[index] = exiting
+    for (const group of [exiting, onboard]) {
+      for (const actor of actors.slice(group * 4, group * 4 + 4)) {
+        actor.stop = stops[index]
+        actor.elapsed = 0
+      }
+    }
   }
   function update(dt, px = Infinity, py = Infinity) {
     time += dt
-    atStop += dt
     const a = root.rotation.y,
       c = cos(a),
       s = sin(a)
     for (const [i, actor] of actors.entries()) {
       let pose
-      if (i < 8) {
+      if (i < 8 || i >= 12) {
         const { enter, exit, waiting, delay } = paths[i % 4]
-        const boarding = Math.floor(i / 4) !== visit
-        pose = follow(actor, boarding ? enter : exit, atStop - delay, dt, waiting)
+        const boarding = Math.floor(i / 4) === onboard
+        actor.elapsed += dt
+        pose = follow(actor, boarding ? enter : exit, actor.elapsed - delay, dt, waiting)
       } else {
         const [side, row] = regulars[i - 8]
         pose = [side * 0.835, seat(row), 1, 1, 0, 0]
@@ -146,13 +152,18 @@ export async function busCrowd(scene, root, doors, stopX, stopZ) {
         actor.root.rotation.y = a + angle
       } else {
         // Если игрок стоит на пути вышедшего человека, обходим его по тротуару.
-        const lateral = px - stopX - x
-        const around = 1 - smoothstep(Math.abs(py - stopZ - z), 0.18, 1.43)
+        const [u, v] = actor.stop.local(px, py)
+        const lateral = u - x
+        const around = 1 - smoothstep(Math.abs(v - z), 0.18, 1.43)
         const offset = (lateral > 0.18 ? -1 : 1) * Math.max(0, 0.76 - Math.abs(lateral))
-        const target = h === pavement && x > 1.82 && speed > 0 ? Math.max(1.84 - x, around * offset) : 0
+        const target =
+          Number.isFinite(u) && h === pavement && x > 1.82 && speed > 0
+            ? Math.max(1.84 - x, around * offset)
+            : 0
         actor.offset = MathUtils.damp(actor.offset, target, 12, dt)
-        actor.root.position.set(stopX + x + actor.offset, h, stopZ + z)
-        actor.root.rotation.y = angle
+        const [wx, wy] = actor.stop.at(x + actor.offset, z)
+        actor.root.position.set(wx, h, wy)
+        actor.root.rotation.y = actor.stop.angle + angle
       }
       actor.pose(time, dt, speed, sit, inside, steps ? 1 : 0)
     }

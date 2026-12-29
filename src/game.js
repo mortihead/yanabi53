@@ -1,3 +1,4 @@
+import { stops, ring } from './ring.js'
 import { puddles } from './puddles.js'
 import { passenger } from './passenger.js'
 import { createWeather, forecast, rain } from './weather.js'
@@ -112,6 +113,8 @@ const viewpoints = new Map([
   ['#shops-corner', [74, -26.5, 2.55, 0.12]],
   ['#railway', [-26, -36.5, 0.35, 0.387]],
   ['#53-1', [79, -33, PI / 2, 0.39]],
+  ...stops.slice(1).map((stop) => [stop.hash, [...stop.at(2.36, -7.8), 1.52 - stop.angle, 0.045]]),
+  ['#dok-view', [-41, 148, 0.84, 0.042]],
   ['#driver', [-25.88, 32.12, 3.03, 0.155]],
   ['#cool-man', [-26.25, 42.07, -1.36, -0.27]],
   ['#passengers', [-26.05, 32.84, 1.52, -0.32]],
@@ -133,8 +136,15 @@ function openView(hash = location.hash) {
   const viewPoint = viewpoints.get(hash)
   if (!viewPoint) return
   rider.leave()
+  if (hash === '#dok-view')
+    bus.arrive(
+      23,
+      stops.findIndex((s) => s.hash === '#dok'),
+    )
   if (hash === '#driver') bus.arrive(0.12)
-  if (['#bus', '#passengers', '#cool-man'].includes(hash)) bus.arrive()
+  const station = stops.findIndex((s) => s.hash === hash)
+  if (station >= 0) bus.arrive(4.6, station)
+  if (['#passengers', '#cool-man'].includes(hash)) bus.arrive()
   windowView = hash === '#window'
   viewZoom = hash === '#north68' || hash === '#driver' ? 1 : 0
   // Панорама снята выше глаз. При ходьбе камера плавно опускается.
@@ -385,6 +395,28 @@ function drawMap() {
     p.font = 'bold 6px Arial'
     p.fillText(i + 1, u, v + 0.23)
   })
+  p.strokeStyle = '#b84831'
+  p.lineWidth = 1.1
+  p.beginPath()
+  for (let s = 0; s < ring.length; s += 3) p.lineTo(...ring.point(s))
+  p.closePath()
+  p.stroke()
+  for (const stop of stops) {
+    p.fillStyle = '#174e46'
+    p.beginPath()
+    p.arc(stop.x, stop.y, 4.7, 0, 2 * PI)
+    p.fill()
+    p.fillStyle = 'white'
+    p.font = 'bold 3.6px Arial'
+    p.fillText(stop.hash === '#dok' ? 'ДОК' : '110', stop.x, stop.y)
+  }
+  p.fillStyle = '#b84831'
+  p.strokeStyle = 'white'
+  p.lineWidth = 0.6
+  p.beginPath()
+  p.arc(bus.position.x, bus.position.z, 2.4, 0, PI * 2)
+  p.fill()
+  p.stroke()
   p.translate(x, y)
   p.rotate(yaw)
   p.fillStyle = '#1666d4'
@@ -418,7 +450,9 @@ plan.onclick = (e) => {
   const u = (((e.clientX - r.left) * 1000) / r.width - mapLeft) / mapScale,
     v = (((e.clientY - r.top) * 800) / r.height - mapTop) / mapScale
   const i = points.findIndex(([, a, b]) => Math.hypot(a - u, b - v) < 5.6)
-  if (i >= 0) jump(i)
+  const stop = stops.find((s) => Math.hypot(s.x - u, s.y - v) < 5.5)
+  if (stop) openView(stop.hash)
+  else if (i >= 0) jump(i)
   else {
     const lot = footprints.find(([x, y, w, d]) => u >= x && u <= x + w && v >= y && v <= y + d)
     if (lot?.[5]) openView(lot[5])
@@ -446,6 +480,8 @@ function showMap() {
   })
   for (const [label, hash] of [
     ['ЛиАЗ № 110 у остановки', '#bus'],
+    ...stops.slice(1).map((s) => ['Остановка ' + s.name, s.hash]),
+    ['Панорама ДОК', '#dok-view'],
     ['Пассажиры ЛиАЗа', '#passengers'],
     ['Cool Man у задней двери', '#cool-man'],
     ['Водитель ЛиАЗа', '#driver'],
@@ -640,8 +676,9 @@ function doorHint() {
   const ride = $('#ride'),
     hint = $('#doorHint')
   const door = rider.nearestDoor(x, y)
-  const atPlatform = x >= -26.8 && x <= -19 && y >= (x < -24.4 ? 27 : 31.5) && y <= 43
-  const approaching = bus.position.x > -29 && bus.position.z > 36.8 && bus.position.z < 60
+  const [u, v] = (bus.atStop ? bus.station : bus.nextStop).local(x, y)
+  const atPlatform = u >= 1.2 && u <= 9.25 && Math.abs(v) <= 10
+  const approaching = !bus.atStop && bus.distanceToStop < 24
   if (rider.aboard || !atPlatform || (!door && !approaching)) {
     hint.hidden = true
     ride.classList.remove('by-door')
@@ -682,12 +719,11 @@ function sit() {
   clear()
 }
 function disembark() {
-  x = -25.45
-  y = 34.75
-  yaw = PI
+  ;[x, y] = bus.station.at(2.6, bus.doorOffsets[0])
+  yaw = PI - bus.angle
   pitch = 0.01
   clear()
-  toast('Бульвар Тухвата Янаби')
+  toast(bus.station.name)
 }
 function interact() {
   if (!playing || atlas.open || !rider.action(x, y)) return
@@ -697,7 +733,7 @@ function interact() {
     sit()
     toast(touch ? 'Проведите пальцем для обзора' : 'ЛиАЗ № 110 · мышь для обзора')
   } else if (!rider.aboard) disembark()
-  else toast(rider.requested ? 'Выйдете на остановке после круга' : 'Остаёмся в салоне')
+  else toast(rider.requested ? 'Выход · ' + bus.exitStop.name : 'Остаёмся в салоне')
   rideControls()
 }
 $('#board').onclick = interact
@@ -753,10 +789,13 @@ function frame(now) {
     const nextWeather = weatherTimer.tick(dt, rain.value)
     if (nextWeather !== rain.value) changeWeather(nextWeather, true)
     const step = update(dt)
+    const stopped = bus.atStop
     const wasAboard = rider.aboard,
       angle = bus.angle
     rider.update(dt, x, y)
     if (rider.aboard) {
+      if (!stopped && bus.atStop) toast(bus.station.name)
+      if (stopped && !bus.atStop) toast('Следующая остановка · ' + bus.nextStop.name)
       const p = rider.position
       x = p.x
       y = p.z

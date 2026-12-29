@@ -1,3 +1,4 @@
+import { stations } from './stations.js'
 import { railwayStreet, railwayPlantings } from './railwayStreet.js'
 import { annexFront, north51, south51, driveY, driveWidth, railwayCenterY } from './layout53.js'
 import { billboard } from './billboard.js'
@@ -74,6 +75,15 @@ function streets() {
   ])
     box(-26.5, (a + b) / 2, 0.056, 0.17, b - a, 0.148, 0xcac1ae)
   railwayStreet(path)
+  // Заполняем углы покрытия на стыках дорог с разной шириной.
+  path(-39.5, 242, -33, 242, 13)
+  path(300, 242, 306.5, 242, 13)
+  path(300, railwayCenterY, 306.5, railwayCenterY, 8)
+  for (const x of [-26.5, 293.5]) {
+    const side = x < 0 ? 1 : -1
+    path(x, -24.5, x + side * 4, -28.5, 6)
+    path(x, 231.5, x + side * 4, 235.5, 6)
+  }
   path(-28, driveY, 14, driveY, driveWidth)
   path(12, 21, 12, 107, 5, false, false, surface('#92877a', 0.119, 5))
   box(14.5, 66, 0.056, 0.17, 69, 0.148, 0xcac1ae)
@@ -368,6 +378,13 @@ export function street() {
   streets()
   kiosk()
   stop()
+  stations(path, bench)
+  // Продолжение фонарей и воздушной линии вдоль дома 49.
+  for (const y of [145, 179, 211]) {
+    lamp(-25.3, y, PI / 2)
+    if (y !== 211)
+      for (const dx of [0, 0.38]) cable(-25.3 + dx, y, -25.3 + dx, y === 145 ? 179 : y + 32, 7.44 + dx)
+  }
   play()
   const posts = [-59, -27, 3.54, 37, 69, 101, 133]
   for (const [j, y] of posts.slice(0, -1).entries()) {
@@ -407,13 +424,14 @@ export function street() {
   cable(48.65, 14.95, 80, 11.99, 8.82)
   cable(19.95, 14.92, 18.47, 30.18, 8.82)
   lamp(5.1, railwayCenterY + 4.4, PI)
-  car(0.7, railwayCenterY + 2.7, 0.023, 0xb8b8b1)
-  car(10.3, railwayCenterY + 2.66, 0, 0x384051)
-  car(17, railwayCenterY + 2.59, PI + 0.032, 0x963831)
-  car(28.3, railwayCenterY + 2.65, 0.022, 0xebebe8)
-  car(-28.5, -5, PI / 2)
-  car(-28.5, 1, PI / 2)
-  car(-28.5, -17.5, PI / 2)
+  path(-4, -39.4, 33, -39.4, 5.8)
+  car(0.7, -39.4, 0.023, 0xb8b8b1)
+  car(10.3, -39.4, 0, 0x384051)
+  car(17, -39.4, PI + 0.032, 0x963831)
+  car(28.3, -39.4, 0.022, 0xebebe8)
+  car(-27.97, -5, PI / 2)
+  car(-27.97, 1, PI / 2)
+  car(-27.97, -18.5, PI / 2)
   car(73.5, -10.65, PI / 2 + 0.035, 0xabb7bd)
   car(76.16, -10.52, PI / 2 - 0.068, 0x334453)
   car(84.23, -10.46, -PI / 2 + 0.17, 0x42454a)

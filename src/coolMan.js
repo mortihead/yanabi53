@@ -1,10 +1,10 @@
 import * as T from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { embedded } from './embedded.js'
 import model from './models/cool_man.glb'
 
 // Cool Man, ardhanaputra, CC BY 4.0. Ссылки и описание адаптации на карте и в README.
 export async function coolPassenger() {
-  const { scene, animations } = await new GLTFLoader().parseAsync(model.buffer, '')
+  const { scene, animations } = await embedded(model)
   const root = new T.Group()
   root.name = 'Cool Man'
   const facing = new T.Group()
