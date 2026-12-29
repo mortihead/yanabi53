@@ -1,3 +1,4 @@
+import { driver } from './driver.js'
 import { busCrowd } from './busCrowd.js'
 import { wetGlass } from './weather.js'
 import * as T from 'three'
@@ -346,11 +347,10 @@ function model(root) {
   box(0.54, 1.42, -4.66, 0.78, 0.041, 0.045, silver, 0.018)
   box(0.54, 1.42, -4.66, 0.56, 0.052, 0.054, seal, 0.02)
   box(-0.58, 1.562, -4.812, 1.023, 0.351, 0.427, 0x38373b, 0.064)
-  box(-0.58, 1.773, -4.087, 0.518, 0.782, 0.359, 0x395775, 0.114)
-  part(new T.SphereGeometry(0.162, 12, 10), 0xc08d67, -0.58, 2.226, -4.138)
-  box(-0.58, 2.352, -4.161, 0.329, 0.099, 0.399, seal, 0.045)
-  for (const s of [-1, 1]) box(-0.58 + s * 0.212, 1.866, -4.429, 0.119, 0.137, 0.556, 0x395775, 0.046, -0.37)
-  part(new T.TorusGeometry(0.217, 0.023, 6, 24), seal, -0.58, 1.833, -4.697, -0.96)
+  box(-0.58, 1.44, -4.1, 0.55, 0.14, 0.47, 0x52342a, 0.055)
+  box(-0.58, 1.775, -3.916, 0.53, 0.68, 0.118, 0x623e32, 0.048, -0.09)
+  box(-0.58, 1.217, -4.1, 0.175, 0.42, 0.175, seal)
+  part(new T.CylinderGeometry(0.026, 0.046, 0.48, 16), seal, -0.58, 1.646, -4.673, PI / 2 - 0.96)
   finish()
   root.add(new T.Mesh(mergeGeometries(panes), glass))
   const shade = new T.Mesh(new T.PlaneGeometry(5.5, 17), ao.clone())
@@ -396,7 +396,10 @@ export async function createBus(scene) {
   const root = new T.Group()
   scene.add(root)
   const { wheels, doors, wipers } = model(root)
-  const crowd = await busCrowd(scene, root, doorOffsets, -33 + radius, stop)
+  const [crowd, drive] = await Promise.all([
+    busCrowd(scene, root, doorOffsets, -33 + radius, stop),
+    driver(root, assembly),
+  ])
   const body = [0, 0, 1.26, 5.345, 1, 0]
   barriers.push(body)
   const station = south - stop
@@ -405,7 +408,7 @@ export async function createBus(scene) {
     wait = 0,
     spin = 0,
     doorAngle = 0
-  function pose() {
+  function pose(dt) {
     const [x, y] = pathPoint(s)
     const [a, b] = pathPoint((s + 0.05) % loop)
     const angle = Math.atan2(x - a, y - b)
@@ -418,6 +421,7 @@ export async function createBus(scene) {
     doorAngle = smooth(wait, 0.38, 1.38) * smooth(stopDuration - wait, 0.45, 1.41)
     doors.forEach((set) => set(doorAngle))
     const turn = (s >= straight && s < straight + bend) || s >= loop - bend
+    drive(dt, turn, doorAngle)
     for (const { mount, hub, front } of wheels) {
       hub.rotation.x = spin
       mount.rotation.y = front && turn ? 0.55 : 0
@@ -427,7 +431,7 @@ export async function createBus(scene) {
     s = station - distance
     speed = Math.sqrt(3.2 * distance)
     wait = 0
-    pose()
+    pose(0)
     crowd.reset()
     crowd.update(0)
   }
@@ -458,7 +462,7 @@ export async function createBus(scene) {
       }
       if (clearance <= delta) speed = 0
     }
-    pose()
+    pose(dt)
     crowd.update(dt, px, py)
   }
   arrive(25)

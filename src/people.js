@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { suitPassenger } from './suit.js'
+import { coolPassenger } from './coolMan.js'
 import { ao } from './world.js'
 
 const { sin, cos, PI } = Math
@@ -11,7 +12,6 @@ const cloth = new T.MeshLambertMaterial({ flatShading: true })
 const profiles = [
   // Куртка, брюки, волосы, кожа, отделка, рост и аксессуары.
   [0xc65542, 0x354763, 0x613720, 0xf1bc98, 0xf6d391, 0.97, 'bun'],
-  [0x567957, 0x343b3c, 0xaea698, 0xd29873, 0xe3e0ca, 1, 'glasses'],
   [0x714b78, 0x313344, 0x382727, 0xdea57e, 0xdb8d93, 0.95, 'bob'],
   [0xe29b37, 0x35465b, 0x4c3021, 0xefbc94, 0x814231, 0.98, 'bob'],
   [0x278281, 0x383d50, 0x201c20, 0xc38b69, 0xeee7d6, 1.04, 'pack'],
@@ -118,9 +118,12 @@ export async function people(scene) {
     if (!parts.has(shape)) parts.set(shape, [])
     parts.get(shape).push([node, new T.Color(color)])
   }
-  const man = await suitPassenger()
-  scene.add(man.root)
-  const actors = [man, ...profiles.map((_, i) => person(group, part, i))]
+  const [man, cool] = await Promise.all([suitPassenger(), coolPassenger()])
+  scene.add(man.root, cool.root)
+  // У каждой двери первым стоит пассажир со скелетной анимацией.
+  const actors = profiles.map((_, i) => person(group, part, i))
+  actors.unshift(man)
+  actors.splice(2, 0, cool)
   const batches = []
   for (const [shape, list] of parts) {
     const mesh = new T.InstancedMesh(shape, cloth, list.length)

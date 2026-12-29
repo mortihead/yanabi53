@@ -50,7 +50,7 @@ const points = [
   ['Детский сад № 262', 80.6, 45, 0, 0.14],
 ]
 let windowView = false,
-  schoolZoom = 0,
+  viewZoom = 0,
   panoramaLift = 0
 let playing = false,
   started = false,
@@ -112,6 +112,8 @@ const viewpoints = new Map([
   ['#shops-corner', [74, -26.5, 2.55, 0.12]],
   ['#railway', [-26, -36.5, 0.35, 0.387]],
   ['#53-1', [79, -33, PI / 2, 0.39]],
+  ['#driver', [-25.88, 32.12, 3.03, 0.155]],
+  ['#cool-man', [-26.25, 42.07, -1.36, -0.27]],
   ['#passengers', [-26.05, 32.84, 1.52, -0.32]],
   ['#bus', [-24.86, 27.8, 1.77, -0.018]],
   ['#animals', [16.53, 7.87, -0.25, -0.39]],
@@ -131,9 +133,10 @@ function openView(hash = location.hash) {
   const viewPoint = viewpoints.get(hash)
   if (!viewPoint) return
   rider.leave()
-  if (hash === '#bus' || hash === '#passengers') bus.arrive()
+  if (hash === '#driver') bus.arrive(0.12)
+  if (['#bus', '#passengers', '#cool-man'].includes(hash)) bus.arrive()
   windowView = hash === '#window'
-  schoolZoom = hash === '#north68' ? 1 : 0
+  viewZoom = hash === '#north68' || hash === '#driver' ? 1 : 0
   // Панорама снята выше глаз. При ходьбе камера плавно опускается.
   panoramaLift =
     {
@@ -170,7 +173,7 @@ function updateFov() {
   const vertical = (halfWidth) => T.MathUtils.radToDeg(2 * Math.atan(halfWidth / camera.aspect))
   camera.fov = windowView
     ? T.MathUtils.clamp(vertical(0.396), 29, 87)
-    : T.MathUtils.lerp(normal, T.MathUtils.clamp(vertical(0.478), 19, normal), schoolZoom)
+    : T.MathUtils.lerp(normal, T.MathUtils.clamp(vertical(0.478), 19, normal), viewZoom)
   camera.updateProjectionMatrix()
 }
 function resize() {
@@ -399,7 +402,7 @@ function drawMap() {
 function jump(i) {
   rider.leave()
   panoramaLift = 0
-  schoolZoom = 0
+  viewZoom = 0
   windowView = false
   resize()
   ;[, x, y, yaw, pitch] = points[i]
@@ -444,6 +447,8 @@ function showMap() {
   for (const [label, hash] of [
     ['ЛиАЗ № 110 у остановки', '#bus'],
     ['Пассажиры ЛиАЗа', '#passengers'],
+    ['Cool Man у задней двери', '#cool-man'],
+    ['Водитель ЛиАЗа', '#driver'],
     ['Лицей № 68', '#school'],
     ['Парковка у школьного забора', '#parking68'],
     ['Лицей со стороны садиков', '#north68'],
@@ -715,9 +720,9 @@ function update(dt) {
     resize()
     $('#toast').style.opacity = 0
   }
-  const zoomingOut = schoolZoom > 0 && (schoolZoom < 1 || forward || side)
+  const zoomingOut = viewZoom > 0 && (viewZoom < 1 || forward || side)
   if (zoomingOut) {
-    schoolZoom = Math.max(0, schoolZoom - dt * 1.65)
+    viewZoom = Math.max(0, viewZoom - dt * 1.65)
     updateFov()
   }
   if (forward || side || zoomingOut)

@@ -135,7 +135,7 @@ const result = await build({
  if(Math.abs(facadeX(7.5,39.77,2.11)[0]-7)>.01 || facadeX(7.5,42.1325,2.11)[0]<7.05)
    throw Error('У угла дома 51 должно быть одно окно с решёткой')
  if(facadeX(9,42.41,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yanabi-north','#north68','#east68','#20-2','#22А','#262','#school','#yard49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus','#passengers']){
+ for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yanabi-north','#north68','#east68','#20-2','#22А','#262','#school','#yard49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus','#passengers','#cool-man','#driver']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
@@ -274,6 +274,13 @@ const result = await build({
  const suit=man.getObjectByName('Suit')
  const joint=name=>suit.skeleton.getBoneByName(name)
  const hip=joint('hips'), head=joint('head')
+ const cool=testScene.getObjectByName('Cool Man')
+ const wheel=testScene.getObjectByName('Руль')
+ const driver=testScene.getObjectByName('Водитель ЛиАЗа')
+ const driverHead=driver.getObjectByName('head')
+ const hand=cool.getObjectByName('RightHand')
+ const coolHips=cool.getObjectByName('Hips')
+ let saluted=false,coolSeated=false,steered=false,checkedDoors=false
  const gaze=head.rotation.y
  if(!suit.isSkinnedMesh || man.position.y>.1 || hip.position.y<.85)throw Error('Пассажир не ждёт у остановки')
  let stepped=false, seated=false
@@ -295,6 +302,22 @@ const result = await build({
    testBus.update(.04,20,7)
    for(const other of nearby)if(overlaps(hull,other)){
      throw Error('Касание ЛиАЗа в точке '+hull.slice(0,2)+' с препятствием '+other)
+   }
+   if(stops===0 && hand.getWorldPosition(new T.Vector3()).y>1.5)saluted=true
+   if(testBus.speed>0 && stops===1 && cool.position.y===1 && coolHips.position.y<.65)coolSeated=true
+   if(testBus.doors===1 && driverHead.rotation.y<-.4)checkedDoors=true
+   if(wheel.rotation.z>.3)steered=true
+   if(i%8===0){
+     for(const [side,sign] of [['L',-1],['R',1]]){
+       const palm=driver.getObjectByName('elbow'+side).localToWorld(new T.Vector3(sign*.009,-.337,-.034))
+       const rim=wheel.localToWorld(new T.Vector3(sign*.21,.03,0))
+       if(!(palm.distanceTo(rim)<.005))throw Error('Кисть водителя не на руле '+palm.distanceTo(rim))
+     }
+   }
+   if(cool.position.y>.9 && testBus.doors===1 && !coolSeated && i%5===0){
+     cool.updateMatrixWorld(true)
+     const bounds=new T.Box3().setFromObject(cool,true)
+     if(!(bounds.max.y<2.59 && bounds.min.y>cool.position.y-.05))throw Error('Cool Man пересекает пол или потолок')
    }
    if(man.position.y>.95 && testBus.doors===1){
      man.updateMatrixWorld(true)
@@ -318,8 +341,11 @@ const result = await build({
  }
  if(!alighted||!boarded)throw Error('Не завершён обмен пассажиров')
  if(stops!==2||!opposite)throw Error('ЛиАЗ не прошёл полный круг '+stops)
+ if(!saluted || !coolSeated)throw Error('Cool Man не поприветствовал автобус или не занял место')
+ if(!steered || !checkedDoors)throw Error('Водитель не повернул руль или не проверил посадку')
  if(!stepped || !seated || head.rotation.y===gaze)throw Error('Не отработала анимация пассажира в костюме')
  for(let i=0;i<110;i++)testBus.update(.04,20,7)
+ if(cool.position.y>.1 || coolHips.position.y<.9)throw Error('Cool Man не вышел из ЛиАЗа после круга')
  if(man.position.y>.1 || hip.position.y<.8)throw Error('Пассажир не вышел из ЛиАЗа после круга')
  testBus.arrive(20)
  for(let i=0;i<180;i++)testBus.update(.04,-28.05,41)
@@ -458,7 +484,7 @@ try {
   assert.equal(check?.count, 5)
   assert.ok(check.stopped < 84 && check.stopped > 83, 'Игрок прошёл сквозь ограду')
   console.log(
-    'Проверены будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
+    'Проверены водитель, анимация Cool Man, будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
     check.barriers,
   )
 } finally {
