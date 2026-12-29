@@ -7,13 +7,13 @@
 ## Новые виды с улицы и из двора
 
 - [Вид на дом 53 с бульвара Янаби](https://mortihead.github.io/yanabi53/#yanabi-south) и [обратная сторона щита](https://mortihead.github.io/yanabi53/#yanabi-north)
-- [Дом 20/1 с Железнодорожного переулка](https://mortihead.github.io/yanabi53/#railway201), [дворовый фасад 20/1](https://mortihead.github.io/yanabi53/#20-1) и [площадка с котом и голубями](https://mortihead.github.io/yanabi53/#bins201)
+- [Дом 20/1 с Железнодорожного переулка](https://mortihead.github.io/yanabi53/#railway201), [дворовый фасад 20/1](https://mortihead.github.io/yanabi53/#20-1), [двор со стороны стоянки](https://mortihead.github.io/yanabi53/#yard201) и [площадка с котом и голубями](https://mortihead.github.io/yanabi53/#bins201)
 - [ДОК у дома 49](https://mortihead.github.io/yanabi53/#dok) и [панорама с другой стороны бульвара](https://mortihead.github.io/yanabi53/#dok-view)
 - [ЛиАЗ № 110 у остановки](https://mortihead.github.io/yanabi53/#bus) и [пассажиры у передней двери](https://mortihead.github.io/yanabi53/#passengers)
 - [Лицей со стороны садиков](https://mortihead.github.io/yanabi53/#north68)
 - [Торец лицея со стороны Ферина](https://mortihead.github.io/yanabi53/#east68)
 
-Для 20/1 принято три подъезда с нумерацией от 20/2. Щит, подстанция и навес воссозданы приблизительно по фотографиям.
+Для 20/1 принято три подъезда с нумерацией от 20/2. Щит, подстанция и навес воссозданы приблизительно по фотографиям. Во дворе со стороны сада № 264 видны щебёночный заезд, лужи в колеях и площадка с цветной оградой. Размеры мансарды и расположение машин на газоне оценены по панораме 2023 года.
 
 ## Дом 20
 

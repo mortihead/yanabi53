@@ -12,7 +12,7 @@ import {
 import { PI, box, cyl, lampLight, frame, footprints, shadow, setSeed } from './world.js'
 import { glazing, compressor } from './frontage.js'
 import { panelWall } from './openings.js'
-import { tree } from './trees.js'
+import { springYard } from './yard201.js'
 import { masonry } from './annex.js'
 import { bins } from './yard.js'
 import { parkedCar } from './parking.js'
@@ -165,22 +165,43 @@ function binShelter() {
     b(j * 0.094, -0.96, 0.84, 0.04, 0.12, 1.63, 0x29664f)
     b(j * 0.098, 0, 2.25, 0.037, 2.32, 0.031, 0x748b7a)
   }
+  // Сетчатая секция для бутылок на торце со стороны площадки.
+  const cage = frame(207.44, 14.18, -PI / 2)
+  for (const s of [-1, 1]) {
+    for (const t of [-1, 1]) cage.b(s * 0.67, t * 0.39, 0.95, 0.046, 0.048, 1.83, 0xc79936)
+    for (let i = 0; i < 12; i++) {
+      cage.b(0, s * 0.39, 0.13 + i * 0.15, 1.37, 0.015, 0.017, 0x936f30)
+      cage.b(s * 0.67, 0, 0.13 + i * 0.15, 0.018, 0.8, 0.017, 0x936f30)
+    }
+    for (let k = -5; k <= 5; k++) cage.b(k * 0.118, s * 0.39, 0.95, 0.017, 0.017, 1.72, 0xad843d)
+  }
+  cage.b(0, 0, 1.89, 1.46, 0.92, 0.07, 0xbdaa77)
+  cage.b(0, 0, 0.12, 1.36, 0.8, 0.13, 0x667059, true)
+  for (let j = 0; j < 54; j++)
+    cage.b(
+      ((j % 6) - 2.5) * 0.198,
+      (((j % 18) / 6) | 0) * 0.207 - 0.21,
+      0.28 + 0.174 * Math.floor(j / 18),
+      0.162,
+      0.172,
+      0.158,
+      [0x658692, 0xddd5bb, 0x87a793, 0x987247, 0xb7bbb8][j % 5],
+      false,
+      Math.cos(j),
+    )
   shadow(205, 14, 5, 3)
 }
-export function yard201(path, lamp) {
+export function yard201(helpers) {
+  const { path } = helpers
   setSeed(201)
   path(177, 5.64, 250, 5.64, 1.96, true)
   for (const u of doors201) path(u, 2, u, 7, 3.15, true)
-  path(191, 13.43, 210, 13.43, 4.26)
-  path(223, 13.5, 226, 13.5, 4.8)
+  path(191, 13.43, 207.36, 13.43, 4.26)
   transformer()
   binShelter()
-  for (const x of [181, 184, 197, 201, 207, 211, 224, 228, 235, 250, 253])
-    tree(x, 3.88, 3.2 + (x % 5) * 0.51, false)
-  lamp(211, 12.42, PI)
+  springYard(helpers)
   parkedCar(199.2, 13.36, 0xc6cbce, 'rio', -1.52)
   parkedCar(195.8, 13.36, 0x813738, 'focus', -1.61)
-  parkedCar(224.5, 13.56, 0xf0f0ef, 'kalina', -1.53)
 }
 
 // Со стороны переулка лестничные окна чередуются с шагом в пол-этажа.

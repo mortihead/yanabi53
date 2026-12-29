@@ -166,7 +166,7 @@ const sapling = yardTree(function (x, y) {
 export function landscaping() {
   setSeed(68049)
   // Границы посадок по спутниковому снимку. В середине дворов оставлены поляны.
-  for (const [x, y, w, d] of [
+  plant([
     [18, 38, 15, 56],
     [26, 23, 30, 5],
     [49, 85, 14, 12],
@@ -176,11 +176,10 @@ export function landscaping() {
     [88, 86, 57, 8],
     [100, 28, 6, 14],
     [119, 25, 6, 15],
-    [160, 23, 12, 8],
-    [160, 32, 5, 57],
-    [165, 87, 47, 8],
-    [209, 24, 16, 68],
-    [226, 21, 8, 7],
+  ])
+  // Сохраняем исходную расстановку в остальных дворах при изменениях у сада.
+  setSeed(1073779746)
+  plant([
     [252, 47, 12, 51],
     [268, 87, 14, 115],
     [286, 81, 6, 134],
@@ -203,7 +202,11 @@ export function landscaping() {
     [10, 233, 62, 3],
     [82, 233, 98, 3],
     [187, 233, 49, 3],
-  ]) {
+  ])
+  for (let x = 114; x < 174; x += 4.7) if (clear(x, 108.62)) sapling(x, 108.62)
+}
+function plant(plots) {
+  for (const [x, y, w, d] of plots) {
     for (let u = x + 1; u < x + w; u += 4.2)
       for (let v = y + 1; v < y + d; v += 4.24) {
         const a = u + rand() * 2.9 - 1,
@@ -211,5 +214,4 @@ export function landscaping() {
         if (rand() < 0.89 && clear(a, b)) sapling(a, b)
       }
   }
-  for (let x = 114; x < 174; x += 4.7) if (clear(x, 108.62)) sapling(x, 108.62)
 }

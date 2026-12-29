@@ -214,9 +214,9 @@ function residential([id, x, y, count, a], index, path) {
     end.sign(4.5, 0.06, 3.64, 2.68, 0.64, id, 'white', '#245482')
   }
 }
-export function district({ path, rail, lamp, bench, yardSlide }) {
+export function district({ path, rail, lamp, bench, yardSlide, cable }) {
   yard20(path, lamp)
-  yard201(path, lamp)
+  yard201({ path, lamp, bench, yardSlide, cable })
   setSeed(4924)
   residences.forEach((r, i) => residential(r, i, path))
   for (const [x, y, u, v, width] of [
@@ -312,7 +312,6 @@ export function district({ path, rail, lamp, bench, yardSlide }) {
       tree(x, y, 6 + ((y + x) % 6), false)
     }
   }
-  for (let y = 23; y < 98; y += 9) tree(222, y, 8 + (y % 4), false)
   for (let x = 0; x < 295; x += 7) box(x, 242, 0.057, 3, 0.14, 0.016, 0xe2dfd3)
   for (let y = -20; y < 240; y += 7) box(300, y, 0.057, 0.14, 3, 0.016, 0xe2dfd3)
   path(189, 9, 189, 29, 3, true)
@@ -323,6 +322,5 @@ export function district({ path, rail, lamp, bench, yardSlide }) {
   path(186, 72, 186, 66, 2, true)
   yardSlide(167, 45, 0)
   yardSlide(168, 81, PI)
-  for (let y = 27; y < 94; y += 9) tree(214, y, 7 + (y % 4), false)
   school(path, rail, bench, lamp)
 }

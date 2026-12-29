@@ -1,3 +1,4 @@
+import { roof264, mansardWindows } from './roof264.js'
 import { infillStreet } from './infill202.js'
 import { shops532 } from './railwayAnnex.js'
 import { annex53 } from './annex53.js'
@@ -368,9 +369,10 @@ export function houses() {
   building(263, north20, 282, south20, 12, 0xa49780, ['far'], '20')
   house20()
   building(268, 52, 284, 79, 2, 0xd5b98d, surrounding, '22А')
-  building(194, 36, 207, 78, 2, 0xe1c48a, surrounding, '264')
-  building(178, 52, 194, 66, 2, 0xe0ca9e, surrounding)
-  for (const [x, y, a, l] of [
+  building(194, 36, 207, 78, 2, 0xf0ebdc, [], '264')
+  building(178, 52, 194, 66, 2, 0xf0ebdc)
+  roof264()
+  for (const [x, y, a, l, shop] of [
     [186, 66, 0, 16],
     [200.5, 78, 0, 13],
     [207, 57, -PI / 2, 42],
@@ -379,9 +381,17 @@ export function houses() {
     [186, 52, PI, 16],
     [194, 72, PI / 2, 12],
     [200.5, 36, PI, 13],
-    [268, 65, PI / 2, 26],
+    [268, 65, PI / 2, 26, true],
   ]) {
     const f = frame(x, y, a)
+    if (!shop) {
+      mansardWindows(f, l)
+      f.b(0, 0.045, 3.8, l, 0.13, 0.23, 0xd3be88)
+      f.b(0, 0.052, 6.91, l, 0.14, 0.21, 0xe6cf9c)
+      const n = Math.round(l / 2.85)
+      for (let j = 0; j < n; j++)
+        glazing(f, ((j + 0.5 - n / 2) * l) / n, 5.34, 1.68, 2, white, j, 0.13, 1.8, true)
+    }
     for (let j = -Math.floor((l - 3) / 8); j <= Math.floor((l - 3) / 8); j++) {
       glazing(
         f,
@@ -398,7 +408,7 @@ export function houses() {
     }
     f.b(0, 0.84, 3.01, 3.07, 1.77, 0.122, 0x476c75)
   }
-  frame(186, 66).sign(0, 0.1, 3.54, 6.3, 0.65, 'ДЕТСКИЙ САД № 264', 'white', '#267267')
+  frame(186, 66).sign(0, 0.16, 3.54, 6.3, 0.65, 'ДЕТСКИЙ САД № 264', 'white', '#267267')
   frame(268, 65, PI / 2).sign(0, 0.1, 3.26, 7, 0.8, 'НАХОДКА', 'white', '#286546')
   railwayShops()
 }

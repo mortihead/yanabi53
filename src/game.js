@@ -59,7 +59,7 @@ let playing = false,
   sound = false,
   renderer,
   animals,
-  water,
+  updateWater,
   bus,
   rider,
   weather,
@@ -82,6 +82,7 @@ const viewpoints = new Map([
   ['#clinic-corner', [173.2, -34.3, 1.16, 0.36]],
   ['#railway201', [245, -39, 2.01, 0.421]],
   ['#20-1', [243, 19, -2.35, 0.43]],
+  ['#yard201', [225.06, 10.1, 2.326, -0.124]],
   ['#bins201', [212, 8.35, 2.83, -0.065]],
   ['#20-2', [164, 17, -1.57, 0.48]],
   ['#22А', [261, 68, -0.46, 0.19]],
@@ -95,7 +96,7 @@ const viewpoints = new Map([
   ['#yard49', [27.4, 104.7, 2.035, -0.135]],
   ['#bins49', [27.48, 106.6, 1.22, -0.155]],
   ['#trail', [20.4, 122, 0.84, 0.03]],
-  ['#264', [182, 76, -1.23, 0.206]],
+  ['#264', [179.2, 78.5, -1.13, 0.287]],
   ['#boulevard51', [-35, center51, 0, 0.39]],
   ['#stores51', [-19, 64.5, 0.52, 0.163]],
   ['#51', [45.16, 14.19, 2.29, 0.32]],
@@ -153,6 +154,7 @@ function openView(hash = location.hash) {
       '#railway-annexes': 10.5,
       '#clinic-corner': 0.87,
       '#yard49': 1.3,
+      '#yard201': 1.16,
       '#parking68': 1.2,
       '#north68': 0.98,
       '#peace': 2.7,
@@ -204,7 +206,7 @@ async function init() {
   street()
   trees()
   landscaping()
-  water = puddles()
+  updateWater = puddles()
   finish()
   animals = createAnimals(scene)
   bus = await createBus(scene)
@@ -501,6 +503,7 @@ function showMap() {
     ['Угол поликлиники и арка 20/2', '#clinic-corner'],
     ['20/1 с Железнодорожного переулка', '#railway201'],
     ['Лоджии дома 20/1', '#20-1'],
+    ['Двор дома 20/1', '#yard201'],
     ['Кот и голуби у 20/1', '#bins201'],
     ['Дом 20 со двора', '#20'],
     ['Дом 20 с улицы Ферина', '#ferina'],
@@ -863,7 +866,7 @@ function frame(now) {
     renderer.shadowMap.needsUpdate = true
     dirty = false
   }
-  water.visible = Math.hypot(cx - 90, cy - 111) < 47
+  updateWater(cx, cy)
   renderer.render(scene, camera)
   requestAnimationFrame(frame)
 }

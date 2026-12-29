@@ -13,6 +13,7 @@ const result = await build({
       `
  window.check=(async()=>{
  houses();street();trees();landscaping()
+ const showPuddles=puddles()
  finish()
  scene.updateMatrixWorld(true)
  // Проверяем реальные поверхности в собранной сцене. Первый луч попадает в
@@ -101,6 +102,28 @@ const result = await build({
    for(let i=0;i<15;i++)move(0,.1)
    if(y>=v)throw Error('Можно пройти сквозь стену будки '+hash)
  }
+ // Отражения рассчитываются только для ближайшего двора.
+ const pools=scene.children.filter(m=>m.isReflector)
+ for(const [u,v,name] of [[221,15,'Лужи во дворе 20/1'],[90,111,'Лужи у школьного забора'],[50,10,null]]){
+   showPuddles(u,v)
+   const visible=pools.filter(m=>m.visible)
+   if(visible.length!==(name?1:0) || name && visible[0].name!==name)
+     throw Error('Неверный набор отражений около '+u+', '+v)
+ }
+ function roofHeight(u,v){
+   return new T.Raycaster(new T.Vector3(u,15,v),new T.Vector3(0,-1,0),0,9).intersectObjects(scene.children)[0]?.point.y
+ }
+ // Луч проходит между козырьками соседних окон мансарды.
+ const profile=[roofHeight(200.45,54),roofHeight(204,54),roofHeight(207.2,55.64),roofHeight(186,59)]
+ const [ridge,slope,eave,wing]=profile
+ if(!(ridge>12.5 && slope>10 && slope<ridge && eave>7.5 && eave<9 && wing>12.5))
+   throw Error('Неверный профиль мансарды детского сада № 264, высоты '+profile)
+ x=221.59;y=10
+ for(let i=0;i<80;i++)move(0,.1)
+ if(!(y>15.5 && y<16.2))throw Error('Не удалось пройти через лужи до припаркованной машины у 20/1')
+ x=213.5;y=10
+ for(let i=0;i<34;i++)move(0,.1)
+ if(y<13.35)throw Error('Закрыт вход на площадку во дворе 20/1')
  // Сравниваем вынос витрин и аптеки с плоскостью жилых этажей.
  function west53(y,z){
    const ray=new T.Raycaster(new T.Vector3(-26,z,y),new T.Vector3(1,0,0),0,24)
@@ -135,7 +158,7 @@ const result = await build({
  if(Math.abs(facadeX(7.5,39.77,2.11)[0]-7)>.01 || facadeX(7.5,42.1325,2.11)[0]<7.05)
    throw Error('У угла дома 51 должно быть одно окно с решёткой')
  if(facadeX(9,42.41,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yanabi-north','#north68','#east68','#20-2','#22А','#262','#school','#yard49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus','#passengers','#cool-man','#driver','#dok-view','#dok','#stop-rail','#stop-school','#stop-ferina']){
+ for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#yard201','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yanabi-north','#north68','#east68','#20-2','#22А','#262','#school','#yard49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus','#passengers','#cool-man','#driver','#dok-view','#dok','#stop-rail','#stop-school','#stop-ferina']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
@@ -512,7 +535,7 @@ try {
   assert.equal(check?.count, 5)
   assert.ok(check.stopped < 84 && check.stopped > 83, 'Игрок прошёл сквозь ограду')
   console.log(
-    'Проверены 16 машин, пять остановок, водитель, анимация Cool Man, будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
+    'Проверены двор 20/1, мансарда сада № 264, лужи, 16 машин, пять остановок, водитель, анимация Cool Man, будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
     check.barriers,
   )
 } finally {

@@ -16,6 +16,7 @@ try {
   for (const [name, w, h, hash] of [
     ['Railway201', 1650, 880, '#railway201'],
     ['House201', 1450, 900, '#20-1'],
+    ['Yard201', 1600, 900, '#yard201'],
     ['Bins201', 1450, 900, '#bins201'],
     ['House20', 1440, 1000, '#20'],
     ['Ferina20', 1440, 960, '#ferina'],

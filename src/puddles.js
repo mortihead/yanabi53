@@ -6,7 +6,7 @@ import { PI, rand, scene, shadow } from './world.js'
 
 // Все лужи на грунтовке лежат в одной плоскости и используют одно отражение.
 // Для него достаточно силуэтов ближних объектов без теней и мелких деталей.
-function surroundings() {
+function surroundings(cx, cy) {
   const local = new T.Scene()
   const material = new T.MeshBasicMaterial({ color: 0xb0aba6 })
   const m = new T.Matrix4(),
@@ -17,7 +17,7 @@ function surroundings() {
     for (let i = 0; i < mesh.count; i++) {
       const data = mesh.instanceMatrix.array,
         k = i * 16
-      if (Math.abs(data[k + 12] - 90) > 21 || Math.abs(data[k + 14] - 111) > 21 || data[k + 13] < 0.12)
+      if (Math.abs(data[k + 12] - cx) > 21 || Math.abs(data[k + 14] - cy) > 21 || data[k + 13] < 0.12)
         continue
       if (Math.max(Math.abs(data[k]), Math.abs(data[k + 5]), Math.abs(data[k + 10])) < 0.18) continue
       indices.push(i)
@@ -36,8 +36,7 @@ function surroundings() {
 }
 
 export function puddles() {
-  const shapes = []
-  for (const [x, y, w, d] of [
+  const school = pool(90, 111, 'Лужи у школьного забора', [
     [85.3, 108.7, 1.14, 1.66],
     [84.3, 111.06, 0.38, 0.76],
     [86.6, 107.8, 0.34, 0.86],
@@ -47,7 +46,26 @@ export function puddles() {
     [86.4, 118.72, 0.46, 0.58],
     [82.4, 112.3, 0.42, 0.25],
     [98.5, 105.3, 0.87, 0.28],
-  ]) {
+  ])
+  const yard = pool(221, 15, 'Лужи во дворе 20/1', [
+    [220.14, 13.43, 0.46, 1.05],
+    [220.49, 14.95, 0.32, 0.38],
+    [221.73, 12.41, 0.29, 0.45],
+    [221.94, 14.96, 0.55, 0.88],
+    [223.46, 15.43, 0.48, 0.21],
+    [218.18, 13.16, 0.85, 0.39],
+    [217.72, 13.86, 0.34, 0.19],
+    [224.37, 12.9, 0.52, 0.67],
+  ])
+  return (x, y) => {
+    school.visible = Math.hypot(x - 90, y - 111) < 47
+    yard.visible = Math.hypot(x - 221, y - 15) < 47
+  }
+}
+
+function pool(cx, cy, name, spots) {
+  const shapes = []
+  for (const [x, y, w, d] of spots) {
     const points = []
     for (let j = 0; j < 68; j++) {
       const a = (j * PI) / 34,
@@ -101,7 +119,7 @@ export function puddles() {
         }`,
     },
   })
-  water.name = 'Лужи у школьного забора'
+  water.name = name
   water.rotation.x = -PI / 2
   water.position.y = 0.054
   water.getRenderTarget().texture.type = T.UnsignedByteType
@@ -109,7 +127,7 @@ export function puddles() {
   const reflect = water.onBeforeRender
   let local
   water.onBeforeRender = (renderer, world, camera) => {
-    local ??= surroundings()
+    local ??= surroundings(cx, cy)
     local.background = world.fog.color
     reflect.call(water, renderer, local, camera)
   }

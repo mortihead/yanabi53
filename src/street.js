@@ -458,7 +458,7 @@ export function street() {
     }
   }
   drive(path)
-  district({ path, rail, lamp, bench, yardSlide })
+  district({ path, rail, lamp, bench, yardSlide, cable })
   trails(path)
   railwayPlantings(lamp)
   parking68(lamp)

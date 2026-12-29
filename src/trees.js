@@ -149,7 +149,7 @@ export function trees() {
 }
 
 // Прозрачные веточки ранней весной оставляют видимыми лоджии за деревом.
-function twigs() {
+function twigs(leaves = true) {
   const map = canvas(256, 256, (p) => {
     function twig(x, y, angle, l, n) {
       const dx = l * Math.sin(angle),
@@ -166,7 +166,7 @@ function twigs() {
         const u = x + d * dx,
           v = y + d * dy
         if (n) twig(u, v, a, l * (0.52 + rand() * 0.19), n - 1)
-        else if (rand() < 0.52) {
+        else if (leaves && rand() < 0.52) {
           p.fillStyle = pick(['#a9954a', '#a7ac52', '#9d983e', '#776832', '#7b8038', '#8e6e38'])
           p.beginPath()
           p.ellipse(u, v, 2.4, 4 + rand() * 2.9, a, 0, PI * 2)
@@ -200,7 +200,7 @@ function limb(x, y, z, u, v, t, r, c) {
   )
 }
 
-const springTree = yardTree(function (x, y, h, birch, tips, whitewash = false) {
+const springTree = yardTree(function (x, y, h, birch, tips, whitewash = false, minY = -Infinity) {
   const c = birch ? 0xd4cab4 : 0x624b3c
   const diameter = h * (birch ? 0.021 : 0.033)
   block(x, y, diameter, diameter)
@@ -236,7 +236,7 @@ const springTree = yardTree(function (x, y, h, birch, tips, whitewash = false) {
       const a = i * 2.094 + j * 1.63 + rand() * 0.69
       const len = h * (0.16 + rand() * 0.118) * (1 - j * 0.108)
       const dx = Math.max(whitewash ? 8.45 - u : -Infinity, Math.cos(a) * len),
-        dy = Math.sin(a) * len * 0.77
+        dy = Math.max(minY - v, Math.sin(a) * len * 0.77)
       const mx = u + dx * 0.53,
         my = v + dy * 0.53,
         mz = z + len * (rand() * 0.59 + 0.27)
@@ -254,7 +254,7 @@ const springTree = yardTree(function (x, y, h, birch, tips, whitewash = false) {
         const ang = a + (k % 2 ? 1 : -1) * (0.51 + rand() * 0.78)
         const size = h * (0.103 + rand() * 0.093)
         const ex = Math.max(whitewash ? 8.85 : -Infinity, px + Math.cos(ang) * size * 0.48),
-          ey = py + Math.sin(ang) * size * 0.48
+          ey = Math.max(minY + size * 0.68, py + Math.sin(ang) * size * 0.48)
         const ez = pz + size * (0.15 + rand() * 0.36)
         limb(px, py, pz, ex, ey, ez, 0.019 + 0.009 * rand(), 0x524031)
         for (let l = 0; l < 2; l++) {
@@ -376,4 +376,45 @@ export function shrubs(x, y, r) {
     beam(x, y, 0.04, u, v, h, 0.034, 0x594a35)
     blob(u, v, h, r * 0.88, r * 0.81, r * 0.83, [0x617331, 0x4b6233, 0x738a39, 0x9c9b3d][i % 4], true)
   }
+}
+
+export function trees201() {
+  const bare = twigs(false),
+    sparse = twigs()
+  for (const [x, y, h, birch] of [
+    [181, 3.8, 9, true],
+    [196, 3.9, 11, true],
+    [204, 3.9, 7],
+    [212, 3.8, 12, true],
+    [225, 3.8, 9, true],
+    [235, 3.9, 8],
+    [251, 3.8, 12, true],
+    [202.15, 17.4, 11, true],
+    [225.7, 16.9, 12, true],
+    [221.6, 23.8, 9],
+    [192.9, 25.9, 10, true],
+    [197.1, 30.4, 8],
+    [205.5, 26.8, 9, true],
+    [211.6, 22.8, 7],
+    [215.7, 28.5, 12, true],
+    [222.1, 38.2, 9, true],
+    [212.9, 42.6, 11, true],
+    [219.9, 51.2, 9],
+    [213.9, 60.9, 10, true],
+    [220.6, 70.7, 9],
+    [212.4, 76.1, 12, true],
+    [220.6, 87, 8, true],
+    [207.6, 89.2, 10],
+    [196.2, 90, 8, true],
+    [183.2, 88, 10, true],
+    [171.4, 91.2, 9],
+    [162.6, 77.3, 10, true],
+    [163.7, 64, 9],
+    [162, 46, 8, true],
+    [165, 34, 11, true],
+    [169, 24.3, 10],
+  ])
+    springTree(x, y, h, birch, birch ? bare : sparse, false, 2.08)
+  spruce(191.8, 34.8, 12.9)
+  spruce(190.1, 36.7, 10.6)
 }
