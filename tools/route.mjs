@@ -158,7 +158,7 @@ const result = await build({
  if(Math.abs(facadeX(7.5,39.77,2.11)[0]-7)>.01 || facadeX(7.5,42.1325,2.11)[0]<7.05)
    throw Error('У угла дома 51 должно быть одно окно с решёткой')
  if(facadeX(9,42.41,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#yard201','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yanabi-north','#north68','#east68','#20-2','#22А','#262','#school','#yard49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus','#passengers','#cool-man','#driver','#dok-view','#dok','#stop-rail','#stop-school','#stop-ferina']){
+ for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#yard201','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yanabi-north','#north68','#east68','#20-2','#entry202','#22А','#262','#school','#yard49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus','#passengers','#cool-man','#driver','#dok-view','#dok','#stop-rail','#stop-school','#stop-ferina']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
@@ -252,6 +252,25 @@ const result = await build({
    for(let j=0;j<45;j++)move(0,.1)
    if(railwayElevation(x,y)<.26||y<-19.98)throw Error('Закрыта входная ниша с переулка у '+u)
  }
+ // Со двора на втором этаже обычные окна, выше две пары лоджий.
+ function yard202Y(x,z){
+   const ray=new T.Raycaster(new T.Vector3(x,z,7),new T.Vector3(0,0,-1),0,3)
+   return ray.intersectObjects(scene.children)[0]?.point.z
+ }
+ for(const side of [-1,1]){
+   for(const u of [4.5,8.35]){
+     const column=164.5+side*u
+     if(!(yard202Y(column,5.7)<5.2))throw Error('Закрыто окно под лоджией 20/2 у '+column)
+     for(let i=0;i<7;i++){
+       if(!(yard202Y(column,7.6+i*2.9)>6.35))throw Error('Нет выноса лоджии 20/2 на этаже '+(i+3))
+     }
+   }
+ }
+ if(!(yard202Y(163.23,1.52)>5.45 && yard202Y(163.23,2.52)>6.5 && yard202Y(159.7,3.04)<5.25))
+   throw Error('Неверный профиль двери, козырька или стеклоблоков 20/2')
+ x=163.23;y=9
+ for(let j=0;j<42;j++)move(0,-.1)
+ if(!(y>5.6&&y<5.85))throw Error('Перекрыта дверь 20/2 или можно пройти сквозь неё, y='+y)
  // Две непрерывные полосы остекления и две выступающие лоджии у вставки.
  for(const side of [-1,1]){
    const windowX=164.5+side*1.98

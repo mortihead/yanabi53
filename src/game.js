@@ -84,7 +84,8 @@ const viewpoints = new Map([
   ['#20-1', [243, 19, -2.35, 0.43]],
   ['#yard201', [225.06, 10.1, 2.326, -0.124]],
   ['#bins201', [212, 8.35, 2.83, -0.065]],
-  ['#20-2', [164, 17, -1.57, 0.48]],
+  ['#20-2', [167.7, 19.7, -1.76, 0.607]],
+  ['#entry202', [166.18, 11.16, -1.804, 0.218]],
   ['#22А', [261, 68, -0.46, 0.19]],
   ['#262', [115, 48, 1.57, 0.15]],
   ['#parking68', [79.65, 103.3, 0.601, -0.186]],
@@ -155,6 +156,8 @@ function openView(hash = location.hash) {
       '#clinic-corner': 0.87,
       '#yard49': 1.3,
       '#yard201': 1.16,
+      '#20-2': 1.25,
+      '#entry202': 0.46,
       '#parking68': 1.2,
       '#north68': 0.98,
       '#peace': 2.7,
@@ -315,12 +318,19 @@ function drawMap() {
   for (const [u, v, w, d, id, annexView] of footprints) {
     p.fillStyle = annexView ? '#c6bcaa' : id === '53' ? '#d18b50' : '#a9a899'
     p.fillRect(u, v, w, d)
+    if (id === '20/2') {
+      p.fillStyle = '#fffdf5'
+      for (const x of [156, 173]) p.fillRect(x - 2, v, 4, d)
+    }
     if (id === '53/1') {
       p.fillStyle = '#fffdf5'
       for (const s of [-1, 1]) p.fillRect(linkX + s * passageOffset - 1.63, v, 3.26, d)
     }
   }
   p.fillStyle = '#935b38'
+  p.beginPath()
+  p.arc(163.23, 5, 1.03, 0, 2 * PI)
+  p.fill()
   for (const u of doors201) {
     p.beginPath()
     p.arc(u, 1, 1.03, 0, 2 * PI)
@@ -501,6 +511,8 @@ function showMap() {
     ['Магазины дома 53/2', '#53-2'],
     ['Пристройки 53/2 и 20/1', '#railway-annexes'],
     ['Угол поликлиники и арка 20/2', '#clinic-corner'],
+    ['Фасад с лоджиями 20/2', '#20-2'],
+    ['Подъезд дома 20/2', '#entry202'],
     ['20/1 с Железнодорожного переулка', '#railway201'],
     ['Лоджии дома 20/1', '#20-1'],
     ['Двор дома 20/1', '#yard201'],
