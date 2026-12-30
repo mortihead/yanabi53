@@ -30,8 +30,35 @@ function joint(parent, x = 0, y = 0, z = 0) {
   return node
 }
 
+// Ручки сходятся в ладони. Сумка висит под кистью независимо от сгиба локтя.
+function shoppingBag(forearm, part, index) {
+  const bag = joint(forearm, 0, -0.28, 0)
+  const color = [0xe8c98c, 0x468f74, 0xad4951, 0x4c79ab, 0xe5e2ce][index % 5]
+  const trim = index % 5 === 4 ? 0x38558a : 0xf6eac9
+  for (const s of [-1, 1]) {
+    const handle = joint(bag, 0, -0.074, s * 0.059)
+    handle.rotation.x = -s * 0.66
+    part(handle, soft, trim, 0, 0, 0, 0.026, 0.196, 0.025)
+  }
+  part(bag, soft, color, 0, -0.307, 0, 0.175, 0.332, 0.352)
+  part(bag, soft, trim, 0, -0.155, 0, 0.18, 0.027, 0.358)
+  if (index % 2) {
+    for (const z of [-0.118, -0.06, 0.06, 0.118]) part(bag, soft, trim, 0, -0.309, z, 0.179, 0.31, 0.015)
+    for (const h of [-0.402, -0.239]) part(bag, soft, trim, 0, h, 0, 0.181, 0.013, 0.35)
+  } else {
+    part(bag, soft, trim, 0, -0.394, 0, 0.181, 0.042, 0.354)
+    for (const s of [-1, 1]) {
+      part(bag, round, s > 0 ? 0xc95830 : 0x91a34c, 0, -0.15, 0.095 * s, 0.122, 0.119, 0.135)
+    }
+    const loaf = joint(bag, 0, -0.117, 0.01)
+    loaf.rotation.x = 0.22
+    part(loaf, round, 0xd3984b, 0, 0, 0, 0.106, 0.301, 0.104)
+  }
+  return bag
+}
+
 // Локальный ноль у подошв, направление взгляда вдоль -Z.
-function person(parent, part, index) {
+function person(parent, part, index, bagSide = 0) {
   const [coat, pants, hair, skin, trim, height, style] = profiles[index]
   const root = joint(parent),
     hips = joint(root),
@@ -76,7 +103,8 @@ function person(parent, part, index) {
     part(knee, taper, pants, 0, -0.186, 0, 0.133, 0.411, 0.15)
     part(ankle, soft, dark, 0, -0.027, -0.045, 0.133, 0.109, 0.254)
     part(ankle, soft, 0x645954, 0, -0.07, -0.046, 0.134, 0.027, 0.257)
-    return { s, arm, forearm, thigh, knee, ankle }
+    const bag = bagSide === s ? shoppingBag(forearm, part, index) : null
+    return { s, arm, forearm, thigh, knee, ankle, bag }
   })
   let stride = index
   function pose(t, dt, speed, seated, inside, stairs) {
@@ -92,11 +120,21 @@ function person(parent, part, index) {
     body.rotation.y = 0.048 * a * motion
     head.rotation.y = 0.18 * sin(0.8 * t + index * 3) * (1 - 0.75 * motion)
     head.rotation.x = 0.033 * idle - stairs * 0.15
-    for (const { s, arm, forearm, thigh, knee, ankle } of limbs) {
+    for (const { s, arm, forearm, thigh, knee, ankle, bag } of limbs) {
       const swing = s * a * motion
       arm.rotation.x = -swing * 0.35 + 0.11 * seated
       arm.rotation.z = s * 0.07
       forearm.rotation.x = 0.18 + seated * 1.04 + 0.095 * motion
+      if (bag) {
+        arm.rotation.x = -0.16 * swing
+        arm.rotation.z = s * 0.244
+        forearm.rotation.x = 0.095
+        // Компенсируем поворот плеча, оставляя небольшой запаздывающий взмах.
+        bag.quaternion.copy(body.quaternion).multiply(arm.quaternion).multiply(forearm.quaternion).invert()
+        bag.rotateY(body.rotation.y)
+        bag.rotateX(0.097 * s * cos(stride) * motion)
+        bag.rotateZ(s * (0.055 + 0.032 * idle))
+      }
       const lift = Math.max(0, s * cos(stride)) * motion
       thigh.rotation.x = seated * 1.5 + swing * 0.49 + lift * (0.29 + stairs * 0.49)
       knee.rotation.x = -seated * 1.42 - lift * (0.63 + stairs * 0.54)
@@ -106,8 +144,26 @@ function person(parent, part, index) {
   return { root, pose }
 }
 
-// Для остальных пассажиров обновляем только матрицы общих геометрий.
 export async function people(scene, extra) {
+  const { group, part, batch } = crowd(scene)
+  const [man, cool] = await Promise.all([suitPassenger(), coolPassenger()])
+  scene.add(man.root, cool.root)
+  // У каждой двери первым стоит пассажир со скелетной анимацией.
+  const actors = profiles.map((_, i) => person(group, part, i))
+  actors.unshift(man)
+  actors.splice(2, 0, cool)
+  for (let i = 0; i < extra; i++) actors.push(person(group, part, (i * 3 + 1) % profiles.length))
+  return batch(actors, 'Тени пассажиров на тротуаре')
+}
+
+export function shoppers(scene, styles, bounds) {
+  const { group, part, batch } = crowd(scene)
+  const actors = styles.map(([profile, side]) => person(group, part, profile, side))
+  return batch(actors, 'Тени покупателей Юрматы', bounds)
+}
+
+// У пассажиров и покупателей общие формы, но отдельные наборы матриц.
+function crowd(scene) {
   const group = new T.Group(),
     parts = new Map()
   function part(parent, shape, color, x, y, z, w, h, d) {
@@ -118,40 +174,39 @@ export async function people(scene, extra) {
     if (!parts.has(shape)) parts.set(shape, [])
     parts.get(shape).push([node, new T.Color(color)])
   }
-  const [man, cool] = await Promise.all([suitPassenger(), coolPassenger()])
-  scene.add(man.root, cool.root)
-  // У каждой двери первым стоит пассажир со скелетной анимацией.
-  const actors = profiles.map((_, i) => person(group, part, i))
-  actors.unshift(man)
-  actors.splice(2, 0, cool)
-  for(let i=0;i<extra;i++)actors.push(person(group, part, (i*3+1)%profiles.length))
-  const batches = []
-  for (const [shape, list] of parts) {
-    const mesh = new T.InstancedMesh(shape, cloth, list.length)
-    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
-    mesh.frustumCulled = false
-    mesh.receiveShadow = true
-    list.forEach(([, color], i) => mesh.setColorAt(i, color))
-    batches.push({ mesh, list })
-    scene.add(mesh)
-  }
-  const shadows = new T.InstancedMesh(new T.PlaneGeometry(1.32, 1.04).rotateX(-PI / 2), ao, actors.length)
-  shadows.name = 'Тени пассажиров на тротуаре'
-  shadows.frustumCulled = false
-  scene.add(shadows)
-  const matrix = new T.Matrix4()
-  function draw() {
-    group.updateMatrixWorld()
-    for (const { mesh, list } of batches) {
-      list.forEach(([node], i) => mesh.setMatrixAt(i, node.matrixWorld))
-      mesh.instanceMatrix.needsUpdate = true
+  function batch(actors, name, bounds) {
+    const batches = []
+    for (const [shape, list] of parts) {
+      const mesh = new T.InstancedMesh(shape, cloth, list.length)
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+      if (bounds) mesh.boundingSphere = bounds
+      else mesh.frustumCulled = false
+      mesh.receiveShadow = true
+      list.forEach(([, color], i) => mesh.setColorAt(i, color))
+      batches.push({ mesh, list })
+      scene.add(mesh)
     }
-    shadows.count = 0
-    for (const { root } of actors) {
-      const p = root.position
-      if (p.y < 0.2) shadows.setMatrixAt(shadows.count++, matrix.makeTranslation(p.x, 0.099, p.z))
+    const shadows = new T.InstancedMesh(new T.PlaneGeometry(1.32, 1.04).rotateX(-PI / 2), ao, actors.length)
+    shadows.name = name
+    if (bounds) shadows.boundingSphere = bounds
+    else shadows.frustumCulled = false
+    scene.add(shadows)
+    const matrix = new T.Matrix4()
+    function draw() {
+      group.updateMatrixWorld()
+      for (const { mesh, list } of batches) {
+        list.forEach(([node], i) => mesh.setMatrixAt(i, node.matrixWorld))
+        mesh.instanceMatrix.needsUpdate = true
+      }
+      shadows.count = 0
+      for (const { root } of actors) {
+        const p = root.position
+        if (p.y < 0.2)
+          shadows.setMatrixAt(shadows.count++, matrix.makeTranslation(p.x, Math.max(0.099, p.y + 0.012), p.z))
+      }
+      shadows.instanceMatrix.needsUpdate = true
     }
-    shadows.instanceMatrix.needsUpdate = true
+    return { actors, draw }
   }
-  return { actors, draw }
+  return { group, part, batch }
 }

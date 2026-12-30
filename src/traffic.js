@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { marketCrowd } from './marketCrowd.js'
 import { embedded } from './embedded.js'
 import { ring, oppositeLane } from './ring.js'
 import { ao, barriers } from './world.js'
@@ -103,6 +104,9 @@ export async function traffic(scene) {
     const type = [0, 1, 0, 2, 0, 1, 0, 0][i % 8]
     return car(scene, templates[type].scene, type, i, i < 6 ? 1 : -1)
   })
+  const market = marketCrowd(scene)
+  const bus = { s: 0, speed: 0, direction: 1, half: 5.345 }
+  const vehicles = [...cars, bus]
   function reset(s) {
     cars.forEach((v, i) => {
       v.s = v.lane.wrap(
@@ -111,6 +115,8 @@ export async function traffic(scene) {
       v.speed = 8
       v.place(0)
     })
+    bus.s = s
+    market.reset(vehicles)
   }
   // Дистанция до ближайшего бампера считается вдоль полосы, включая стык круга.
   function gap(lane, s, half, direction) {
@@ -129,7 +135,7 @@ export async function traffic(scene) {
         dy = py - hull[1]
       // У моделей Kenney капот направлен вдоль локальной оси +Z.
       const ahead = dy * hull[4] - dx * hull[5]
-      let space = gap(lane, s, half, direction)
+      let space = Math.min(gap(lane, s, half, direction), market.clearance(v))
       if (direction > 0) space = Math.min(space, ring.wrap(busS - s) - half - 7.6)
       if (ahead > 0 && Math.abs(dx * hull[4] + dy * hull[5]) < 1.6)
         space = Math.min(space, ahead - half - 1.25)
@@ -143,5 +149,11 @@ export async function traffic(scene) {
       v.place(delta)
     }
   }
-  return { reset, update, busGap: (s) => gap(ring, s, 5.345, 1) }
+  function beginStep(s, speed, dt) {
+    bus.s = s
+    bus.speed = speed
+    market.update(dt, vehicles)
+    return Math.min(gap(ring, s, bus.half, 1), market.clearance(bus))
+  }
+  return { reset, update, beginStep }
 }

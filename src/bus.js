@@ -421,6 +421,7 @@ export async function createBus(scene) {
     const [x, y, , , c, q] = body
     const ahead = (px - x) * q - (py - y) * c
     const across = (px - x) * c + (py - y) * q
+    const gap = cars.beginStep(s, speed, dt)
     if (wait > 0) wait = Math.max(0, wait - dt)
     else {
       const station = stops[next].distance
@@ -432,7 +433,7 @@ export async function createBus(scene) {
         Math.sqrt(3.2 * remaining),
       )
       const clearance = Math.min(
-        cars.busGap(s),
+        gap,
         Math.abs(across) < 1.9 && ahead > 0 ? Math.max(0, ahead - 6.25) : Infinity,
       )
       const target = Math.min(limit, Math.sqrt(7 * clearance))
