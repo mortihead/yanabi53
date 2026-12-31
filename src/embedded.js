@@ -7,9 +7,11 @@ export async function embedded(resource) {
   const model = await resourceBytes(resource)
   const loader = new GLTFLoader()
   loader.register((parser) => ({
-    name: 'EmbeddedImages',
+    // Заменяем штатный обработчик WebP, иначе он первым перехватывает текстуру и запрашивает blob: URL.
+    name: 'EXT_texture_webp',
     async loadTexture(index) {
-      const image = parser.json.images[parser.json.textures[index].source]
+      const def = parser.json.textures[index]
+      const image = parser.json.images[def.extensions?.EXT_texture_webp?.source ?? def.source]
       const bytes = await parser.getDependency('bufferView', image.bufferView)
       const bitmap = await createImageBitmap(new Blob([bytes], { type: image.mimeType }), {
         colorSpaceConversion: 'none',

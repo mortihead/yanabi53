@@ -22,7 +22,14 @@ try {
       const pack = file.match(/^assets\/([a-z]+)-[a-f0-9]+\.bin$/)
       if (pack) packs.push(pack[1])
       if (pack || ['index.html', 'game.css', 'game.js'].includes(file)) {
-        return route.fulfill({ path: dir + '/' + file })
+        const headers =
+          dir === 'server-dist' && file === 'index.html'
+            ? {
+                'Content-Security-Policy':
+                  "default-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+              }
+            : {}
+        return route.fulfill({ path: dir + '/' + file, headers })
       }
     }
     errors.push('Неожиданный запрос ' + url)
@@ -62,6 +69,7 @@ try {
   dir = 'server-dist'
   await open(base + 'index.html#gopnik')
   await page.waitForSelector('#dialogue:not([hidden])')
+  await visit('#passengers')
   dir = null
   await open(pathToFileURL('Yanabi53.html').href + '#bins49')
   await visit('#gopnik')
