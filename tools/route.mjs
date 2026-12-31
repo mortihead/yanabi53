@@ -26,6 +26,37 @@ const result = await build({
  const glance=neck.rotation.x
  updateLocals(1,20,20)
  if(!(glance>.14&&Math.abs(neck.rotation.x)<.06))throw Error('Нет реакции на прохожего')
+ const smoker=byStop[0],drinker=byStop[1]
+ const wrist=drinker.getObjectByName('Wrist')
+ const smoke=smoker.getObjectByName('Дым')
+ if(!smoke||drinker.getObjectByName('Сигарета'))throw Error('Перепутаны роли у павильона')
+ const talk=(seconds,px,pz,sound=true)=>{
+   const lines=[]
+   for(let frame=0;frame<Math.round(seconds*25);frame++){
+     const line=updateLocals(.04,px,pz,sound)
+     if(line&&line.text!==lines.at(-1)?.text)lines.push(line)
+   }
+   return lines
+ }
+ const phrases=talk(3.1,14.95,5.86)
+ if(phrases.map(l=>l.text).join(' ')!=='Эй, есть сигаретка? А если найду?'||
+    phrases[0].person!==phrases[1].person)throw Error('Обращение у дома 53')
+ if(talk(8.7,14.95,5.86).at(-1)?.text!=='Ага. Вон, на асфальте.')throw Error('Нет ответа у подъезда')
+ talk(4,20,20)
+ const callout=talk(.95,-25,32)
+ const initial=wrist.getWorldPosition(new T.Vector3())
+ callout.push(...talk(2.1,-25,32).slice(1))
+ const rim=wrist.localToWorld(new T.Vector3(-.079,.085,-.003))
+ const mouth=drinker.getObjectByName('Neck').localToWorld(new T.Vector3(-.03,-.011,-.144))
+ if(rim.distanceTo(mouth)>.016||callout.length!==2)throw Error('Горлышко не доходит до губ или пропущена реплика')
+ talk(3.7,-25,32)
+ if(!smoke.visible||!smoke.children.some(p=>p.visible)||wrist.getWorldPosition(new T.Vector3()).distanceTo(initial)>.03)
+   throw Error('Нет дыма или рука не вернулась на место')
+ const replies=talk(19,-25,32)
+ if(replies.length!==2||replies[0].person===replies[1].person||replies[0].text!=='Слышь, сто десятый ушёл?')
+   throw Error('Разговор у остановки или повторное обращение без ухода')
+ if(talk(1,Infinity,0).length||talk(1,-25,32)[0]?.text!=='Эй, есть сигаретка?')
+   throw Error('Реакция на уход и возвращение')
  finish()
  scene.updateMatrixWorld(true)
  // Проверяем реальные поверхности в собранной сцене. Первый луч попадает в

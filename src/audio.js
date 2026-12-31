@@ -15,6 +15,7 @@ let ctx,
 const active = new Set()
 
 export function toggle(enabled) {
+  if (!enabled) stopSpeech()
   if (!ctx) {
     ctx = new AudioContext()
     // Декодируем встроенные записи только при первом включении звука.
@@ -117,7 +118,41 @@ function busEngine(slow, fast) {
     previous = bus.doors
   }
 }
+
+let lastLine
+function stopSpeech() {
+  if (!lastLine) return
+  window.speechSynthesis.cancel()
+  lastLine = null
+}
+
+export function speak(line, x, z) {
+  const synth = window.speechSynthesis
+  if (!synth || !window.SpeechSynthesisUtterance) return
+  // Длительность синтеза зависит от устройства. Даём закончить фразу после исчезновения субтитра.
+  if (lastLine && Math.hypot(lastLine.person.x - x, lastLine.person.z - z) > 6.5) stopSpeech()
+  if (!line) return
+  const { person, text } = line
+  if (lastLine?.person === person && lastLine.text === text) return
+  const distance = Math.hypot(person.x - x, person.z - z)
+  if (distance >= 6.5) return
+  lastLine = line
+  const utterance = new SpeechSynthesisUtterance(text)
+  utterance.lang = 'ru-RU'
+  const russian = synth.getVoices().filter((v) => /^ru[-_]/i.test(v.lang))
+  const men = russian.filter((v) =>
+    /Yuri|Mikhail|Pavel|Dmitr|Maxim|Aleks|Юрий|Павел|Дмитрий|Максим|Александр/i.test(v.name),
+  )
+  const voice = men[person.sip ? 1 : 0] || men[0] || russian[0]
+  if (voice) utterance.voice = voice
+  utterance.pitch = person.sip ? 0.84 : 0.67
+  utterance.rate = person.sip ? 1.1 : 1
+  utterance.volume = Math.min(1, (6.5 - distance) / 3.5)
+  synth.speak(utterance)
+}
+
 export function muteScene() {
+  stopSpeech()
   weatherSound?.update(0, false)
   if (engine) engine(null)
 }

@@ -27,7 +27,7 @@ import { porchElevation, yardEntries } from './yardFacade.js'
 import { houses } from './houses.js'
 import { street } from './street.js'
 import { trees } from './trees.js'
-import { toggle, audioTick, muteScene, playThunder } from './audio.js'
+import { toggle, audioTick, muteScene, playThunder, speak } from './audio.js'
 const $ = (s) => document.querySelector(s),
   view = $('#view'),
   atlas = $('#atlas'),
@@ -722,7 +722,7 @@ function doorHint() {
   const [u, v] = (bus.atStop ? bus.station : bus.nextStop).local(x, y)
   const atPlatform = u >= 1.2 && u <= 9.25 && Math.abs(v) <= 10
   const approaching = !bus.atStop && bus.distanceToStop < 24
-  if (rider.aboard || !atPlatform || (!door && !approaching)) {
+  if (rider.aboard || !atPlatform || (!door && (!approaching || !$('#dialogue').hidden))) {
     hint.hidden = true
     ride.classList.remove('by-door')
     return
@@ -820,6 +820,28 @@ function update(dt) {
   visit()
   return step
 }
+function showDialogue(line) {
+  const subtitle = $('#dialogue')
+  subtitle.hidden = !line
+  if (sound && !document.hidden) speak(line, windowView || rider.aboard ? Infinity : x, y)
+  if (!line) return
+  const { person, text } = line
+  if (subtitle.textContent !== text) subtitle.textContent = text
+  camera.updateMatrixWorld()
+  person.neck.getWorldPosition(marker)
+  marker.y += 0.29
+  marker.project(camera)
+  const visible =
+    marker.z > 0 && marker.z < 1 && Math.abs(marker.x) < 0.95 && marker.y > -0.75 && marker.y < 0.58
+  subtitle.classList.toggle('pointing', visible)
+  subtitle.style.left = (visible ? clampPercent((marker.x + 1) * 50) : 50) + 'vw'
+  subtitle.style.top = (visible ? (1 - marker.y) * 50 : 77) + 'vh'
+}
+function clampPercent(percent) {
+  const margin = Math.min(50, 13300 / innerWidth)
+  return T.MathUtils.clamp(percent, margin, 100 - margin)
+}
+
 let last = 0,
   lx = Infinity,
   ly = Infinity
@@ -828,6 +850,7 @@ function frame(now) {
   last = now
   elapsed += dt
   if (!started || (playing && !atlas.open)) windTime.value += dt
+  let dialogue
   if (playing && !atlas.open) {
     const nextWeather = weatherTimer.tick(dt, rain.value)
     if (nextWeather !== rain.value) changeWeather(nextWeather, true)
@@ -845,7 +868,7 @@ function frame(now) {
       yaw += angle - bus.angle
     } else if (wasAboard) disembark()
     rideControls()
-    updateGopniks(dt, windowView || rider.aboard ? Infinity : x, y)
+    dialogue = updateGopniks(dt, windowView || rider.aboard ? Infinity : x, y, sound)
     animals.update(dt, windowView || rider.aboard ? Infinity : x, y)
     if (sound)
       audioTick(
@@ -898,7 +921,10 @@ function frame(now) {
   )
   if (rider.aboard) camera.position.y = rider.position.y + (0.009 * Math.sin(elapsed * 7) * bus.speed) / 11.5
   camera.rotation.set(h, -a - PI / 2, 0, 'YXZ')
-  if (playing) doorHint()
+  if (playing && !atlas.open) {
+    showDialogue(dialogue)
+    doorHint()
+  }
   const moveSun = dirty || Math.hypot(cx - lx, cy - ly) > 9
   updateLight(cx, cy, moveSun)
   if (moveSun) {

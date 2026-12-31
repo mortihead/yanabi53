@@ -4,7 +4,7 @@ import { embedded } from './embedded.js'
 import { block, shadow } from './world.js'
 import model from './models/gopnik.glb'
 
-// Gopnik, Abrazafarolas, CC BY 4.0. В игровой копии добавлены кости спины и шеи.
+// Gopnik, Abrazafarolas, CC BY 4.0. В игровой копии разделены рукав и колено, добавлены скелет и анимация глотка.
 // Координаты на тротуаре или крыльце, высота опоры, разворот, масштаб со знаком и цвет спортивного костюма.
 const spots = [
   [-23.23, 32.12, 0.081, 2.19, 1, 0],
@@ -37,8 +37,105 @@ function tracksuit(map, tint) {
   return material
 }
 
+const { smoothstep, damp, clamp, lerp } = T.MathUtils
+const greeting = ['Эй, есть сигаретка?', 'А если найду?']
+const conversations = [
+  ['Слышь, сто десятый ушёл?', 'Да мы ж на нём приехали!'],
+  ['Семки остались?', 'Ага. Вон, на асфальте.'],
+]
+
+function smokeTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 64
+  const ctx = canvas.getContext('2d')
+  const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32)
+  gradient.addColorStop(0, '#f4f6ff')
+  gradient.addColorStop(0.42, '#e1ecff73')
+  gradient.addColorStop(1, '#d6e8ff00')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, 64, 64)
+  return new T.CanvasTexture(canvas)
+}
+
+function cigarette(root, jaw, map) {
+  const paper = new T.Mesh(
+    new T.CylinderGeometry(0.0044, 0.0044, 0.083, 8).translate(0, -0.0415, 0),
+    new T.MeshLambertMaterial({ color: 0xeee4d0 }),
+  )
+  paper.name = 'Сигарета'
+  paper.rotation.x = 0.94
+  paper.position.set(-0.006, -0.011, -0.084)
+  jaw.add(paper)
+  const ember = new T.Mesh(new T.SphereGeometry(0.005, 8, 6), new T.MeshBasicMaterial())
+  ember.position.y = -0.083
+  paper.add(ember)
+  // После выдоха дым поднимается независимо от поворота головы.
+  const trail = new T.Group()
+  trail.name = 'Дым'
+  trail.visible = false
+  root.add(trail)
+  const wisps = Array.from({ length: 10 }, () => {
+    const puff = new T.Sprite(new T.SpriteMaterial({ map, depthWrite: false }))
+    puff.raycast = () => {} // Дым не мешает проверке видимости объектов.
+    trail.add(puff)
+    return { puff, origin: new T.Vector3(), drift: new T.Vector3(), age: Infinity }
+  })
+  const direction = new T.Vector3(),
+    origin = new T.Vector3()
+  return (t, near) => {
+    const inhale = smoothstep(t, 0, 1.15) * (1 - smoothstep(t, 1.3, 1.85))
+    paper.rotation.x = 0.94 + 0.32 * inhale
+    ember.material.color.setRGB(0.46 + 0.54 * inhale, 0.025 + 0.36 * inhale, 0.005)
+    trail.visible = near && t > 1.65 && t < 4.2
+    if (!trail.visible) return
+    root.worldToLocal(paper.getWorldPosition(origin))
+    root.worldToLocal(ember.getWorldPosition(direction)).sub(origin)
+    direction.y = 0
+    direction.normalize()
+    wisps.forEach((wisp, i) => {
+      const { puff } = wisp
+      const age = (t - 1.65 - i * 0.07) / 1.9
+      puff.visible = age > 0 && age < 1
+      if (!puff.visible) return
+      if (age < wisp.age) {
+        wisp.origin.copy(origin)
+        wisp.drift.copy(direction)
+      }
+      wisp.age = age
+      puff.position.copy(wisp.origin).addScaledVector(wisp.drift, 0.055 + 0.38 * (1 - (1 - age) ** 3))
+      puff.position.x += age * (0.13 + 0.055 * Math.sin(i + age * 8))
+      puff.position.y += age * (0.18 + 0.26 * age + 0.04 * Math.cos(i))
+      puff.scale.setScalar(0.052 + 0.34 * age)
+      puff.material.opacity = 0.32 * (1 - age) ** 1.4
+    })
+  }
+}
+
+function drink(root, clip) {
+  const mixer = new T.AnimationMixer(root)
+  const action = mixer.clipAction(clip)
+  action.setLoop(T.LoopOnce)
+  action.clampWhenFinished = true
+  action.play()
+  let sip = 0
+  return (t, dt) => {
+    const target = smoothstep(t, 0, 1.6) * (1 - smoothstep(t, 2.25, 3.8))
+    sip += clamp(target - sip, -dt, dt)
+    // Клип включает наклон головы. На время глотка он заменяет взгляд на прохожего.
+    action.time = sip * clip.duration
+    mixer.update(0)
+    return smoothstep(sip, 0, 0.56)
+  }
+}
+
+function turnTo(person, x, z) {
+  const delta = Math.atan2(person.x - x, person.z - z) - person.angle
+  return Math.atan2(Math.sin(delta), Math.cos(delta)) * person.mirror
+}
+
 export async function createGopniks(scene) {
-  const { scene: source } = await embedded(model)
+  const { scene: source, animations } = await embedded(model)
+  const smoke = smokeTexture()
   const map = source.getObjectByName('Gopnik').material.map
   const suits = [
     [1, 1, 1],
@@ -59,31 +156,96 @@ export async function createGopniks(scene) {
     shadow(x, z, 1.43 * size, 1.25 * size, -angle, y + 0.009)
     const neck = root.getObjectByName('Neck')
     const back = root.getObjectByName('Back')
-    return { x, z, angle, neck, back, mirror: Math.sign(scale), phase: i * 2.4 }
-  })
-
-  let time = 0
-  return (dt, px, pz) => {
-    time += dt
-    for (const { x, z, angle, neck, back, mirror, phase } of locals) {
-      const dx = x - px,
-        dz = z - pz
-      const distance = Math.hypot(dx, dz)
-      const delta = Math.atan2(dx, dz) - angle
-      const turn = Math.atan2(Math.sin(delta), Math.cos(delta)) * mirror
-      const attention =
-        (1 - T.MathUtils.smoothstep(distance, 1.6, 5)) *
-        (1 - T.MathUtils.smoothstep(Math.abs(turn), 1.1, 1.9))
-      const glance = 0.13 * Math.sin(time * 0.89 + phase) + 0.047 * Math.sin(time * 1.72 + phase)
-      const yaw = T.MathUtils.lerp(glance, T.MathUtils.clamp(turn, -0.47, 0.47), attention)
-      neck.rotation.y = T.MathUtils.damp(neck.rotation.y, yaw, 5, dt)
-      neck.rotation.x = T.MathUtils.damp(
-        neck.rotation.x,
-        0.19 * attention + 0.035 * Math.sin(time * 2 + phase),
-        4,
-        dt,
-      )
-      back.rotation.x = 0.017 * Math.sin(time * 2.35 + phase)
+    const jaw = root.getObjectByName('Jaw')
+    const smoker = i % 2 === 0
+    return {
+      x,
+      z,
+      angle,
+      neck,
+      back,
+      jaw,
+      mirror: Math.sign(scale),
+      phase: i * 2.4,
+      puff: smoker ? cigarette(root, jaw, smoke) : null,
+      sip: smoker ? null : drink(root, animations[0]),
+      pitch: 0,
+      yaw: 0,
     }
+  })
+  // В каждой паре первым обращается к игроку курильщик. Остальные сидят по одному.
+  const groups = [[0, 1, conversations[0]], [4, 3, conversations[1]], [2], [5], [6], [7]].map(
+    ([first, second, lines], i) => ({
+      first: locals[first],
+      second: locals[second],
+      lines,
+      cycle: i * 3.2,
+      ready: true,
+      next: 0,
+    }),
+  )
+  let time = 0
+  return (dt, px, pz, sound = false) => {
+    time += dt
+    let line = null
+    const range = (p) => Math.hypot(p.x - px, p.z - pz)
+    for (const group of groups) {
+      const { first, second, lines } = group
+      const distance = Math.min(range(first), second ? range(second) : Infinity)
+      if (distance > 6.5) {
+        group.ready = true
+        group.silent = false
+      }
+      if (distance > 24 && !group.near) continue
+      group.near = distance <= 24
+      group.cycle += dt
+      // Если звук включили уже на месте, даём услышать пропущенное обращение один раз.
+      if (distance < 3.4 && ((time >= group.next && group.ready) || (sound && group.silent))) {
+        group.ready = false
+        group.silent = !sound
+        group.next = time + 16
+        group.cycle = dt
+      }
+      const t = group.cycle % 22
+      const calling = !group.ready && group.cycle < 4.5
+      const chatting = second && t > 6.8 && t < 12.6
+      if (distance <= 6.5) {
+        if (calling) {
+          if (t >= 0.4 && t < 2.57) line = { person: first, text: greeting[0] }
+          if (t >= 2.95 && t < 4.4) line = { person: first, text: greeting[1] }
+        } else if (chatting) {
+          if (t >= 7.35 && t < 9.5) line = { person: first, text: lines[0] }
+          if (t >= 9.95 && t < 12.25) line = { person: second, text: lines[1] }
+        }
+      }
+      animate(first, second, t, chatting, line?.person === first, px, pz, dt)
+      if (second) animate(second, first, t, chatting, line?.person === second, px, pz, dt)
+    }
+    return line
   }
+}
+
+function animate(person, friend, t, chatting, speaking, px, pz, dt) {
+  const { x, z, neck, back, jaw, phase, puff, sip } = person
+  const distance = Math.hypot(x - px, z - pz)
+  const turn = turnTo(person, px, pz)
+  const attention = (1 - smoothstep(distance, 1.6, 5)) * (1 - smoothstep(Math.abs(turn), 1.1, 1.9))
+  const glance = 0.12 * Math.sin(t * 0.84 + phase) + 0.047 * Math.sin(t * 1.68 + phase)
+  const yaw = chatting
+    ? clamp(turnTo(person, friend.x, friend.z), -0.85, 0.85) + glance
+    : lerp(glance, clamp(turn, -0.58, 0.58), attention)
+  const nod = speaking ? Math.sin(t * 8) * 0.062 : 0.033 * Math.sin(t * 2.1 + phase)
+  person.yaw = damp(person.yaw, yaw, 5, dt)
+  person.pitch = damp(person.pitch, (chatting ? 0.04 : 0.32 * attention) + nod, 6, dt)
+  const drinking = sip?.(t - (friend ? 1.2 : 5), dt) ?? 0
+  neck.rotation.y = person.yaw * (1 - drinking)
+  neck.rotation.x = lerp(person.pitch, neck.rotation.x, drinking)
+  jaw.rotation.x = speaking ? -0.065 * (1 + Math.sin(t * 27) * Math.cos(t * 7)) : 0
+  back.rotation.x = damp(
+    back.rotation.x,
+    0.017 * Math.sin(t * 2.51 + phase) + (speaking ? -0.035 : 0),
+    7,
+    dt,
+  )
+  puff?.(t - 4.45, distance < 12)
 }

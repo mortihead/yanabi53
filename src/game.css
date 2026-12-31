@@ -559,3 +559,27 @@ h2 {
 #hud #ride.by-door::after {
   border-top-color: var(--accent);
 }
+#dialogue {
+  position: fixed;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  padding: 10px 16px;
+  max-width: min(260px, 88vw);
+  width: max-content;
+  line-height: 1.3;
+  font-size: clamp(14px, 1.4vw, 17px);
+  font-weight: 600;
+  text-align: center;
+  border-radius: 16px;
+  color: #17201f;
+  background: #fff9e9;
+  filter: drop-shadow(0 3px 6px #0004);
+}
+#dialogue.pointing::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 7px);
+  border: 7px solid transparent;
+  border-top-color: #fff9e9;
+}
