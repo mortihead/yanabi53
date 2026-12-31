@@ -12,6 +12,7 @@ import { districtViews, residences } from './district.js'
 import { schoolElevation, schoolFence } from './school.js'
 import { storeElevation51 } from './boulevard51.js'
 import { fenceRuns } from './officeFence.js'
+import { createGopniks } from './gopnik.js'
 import { createAnimals } from './animals.js'
 import { railwayElevation } from './railwayAnnex.js'
 import { doors201, elevation201 } from './house201.js'
@@ -59,6 +60,7 @@ let playing = false,
   sound = false,
   renderer,
   animals,
+  updateGopniks,
   updateWater,
   bus,
   rider,
@@ -124,6 +126,8 @@ const viewpoints = new Map([
   ['#driver', [-25.88, 32.12, 3.03, 0.155]],
   ['#cool-man', [-26.25, 42.07, -1.36, -0.27]],
   ['#passengers', [-26.05, 32.84, 1.52, -0.32]],
+  ['#gopnik', [-25.16, 32.39, 0.115, -0.55]],
+  ['#gopnik53', [14.95, 5.86, -1.703, -0.34]],
   ['#bus', [-24.86, 27.8, 1.77, -0.018]],
   ['#animals', [16.53, 7.87, -0.25, -0.39]],
   ['#cat', [38.24, 14.68, 0.54, -0.54]],
@@ -215,6 +219,7 @@ async function init() {
   trees()
   landscaping()
   updateWater = puddles()
+  updateGopniks = await createGopniks(scene)
   finish()
   animals = createAnimals(scene)
   bus = await createBus(scene)
@@ -509,6 +514,8 @@ function showMap() {
   })
   for (const [label, hash] of [
     ['ЛиАЗ № 110 у остановки', '#bus'],
+    ['Гопники на остановке', '#gopnik'],
+    ['Гопники у дома 53', '#gopnik53'],
     ...stops.slice(1).map((s) => ['Остановка ' + s.name, s.hash]),
     ['Панорама ДОК', '#dok-view'],
     ['Пассажиры ЛиАЗа', '#passengers'],
@@ -838,6 +845,7 @@ function frame(now) {
       yaw += angle - bus.angle
     } else if (wasAboard) disembark()
     rideControls()
+    updateGopniks(dt, windowView || rider.aboard ? Infinity : x, y)
     animals.update(dt, windowView || rider.aboard ? Infinity : x, y)
     if (sound)
       audioTick(

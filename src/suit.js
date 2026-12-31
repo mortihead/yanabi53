@@ -1,6 +1,7 @@
-import { legPose, strideAt } from './gait.js'
+import { legPose, strideAt, swingBag } from './gait.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import suit from './models/man_in_suit.glb'
 
 // Man In Suit, jetsu, CC BY 4.0. Ссылки и описание изменений в README и на карте игры.
@@ -17,10 +18,69 @@ async function loadSuit() {
 const { sin, cos, PI } = Math
 const { lerp, damp } = T.MathUtils
 
-export async function suitPassenger() {
-  const mesh = await loadSuit()
+let template, pants
+const wardrobe = new Map()
+
+// У пиджака и брюк одинаковый цвет, а полы пиджака перекрывают пояс.
+// Находим брюки по связанным треугольникам, начиная от штанин ниже пиджака.
+function trouserVertices({ attributes: { position }, index }) {
+  const pants = new Set()
+  const adjacent = Array.from({ length: position.count }, () => [])
+  for (let i = 0; i < index.count; i += 3) {
+    const a = index.getX(i),
+      b = index.getX(i + 1),
+      c = index.getX(i + 2)
+    adjacent[a].push(b)
+    adjacent[b].push(c)
+    adjacent[c].push(a)
+  }
+  for (let i = 0; i < position.count; i++) if (position.getY(i) < 0.8) pants.add(i)
+  for (const i of pants) for (const n of adjacent[i]) pants.add(n)
+  return pants
+}
+
+function dress(geometry, outfit, bagSide) {
+  const variants = wardrobe.get(outfit) ?? new Map()
+  if (variants.has(bagSide)) return variants.get(bagSide)
+  const dressed = geometry.clone()
+  const { color, position } = dressed.attributes
+  pants ??= trouserVertices(geometry)
+  const shade = new T.Color()
+  for (let i = 0; i < color.count; i++) {
+    const original = shade.fromBufferAttribute(color, i).getHex(T.LinearSRGBColorSpace)
+    if (original === 0x08090f) {
+      const fly = position.getY(i) < 0.97 && Math.abs(position.getX(i)) < 0.016
+      if (pants.has(i) || fly) {
+        if (!outfit.pants) continue
+        shade.setHex(outfit.pants)
+      } else shade.setHex(outfit.jacket)
+    } else if (original === 0x12091a) shade.setHex(outfit.tie)
+    else if (original === 0x090502) shade.setHex(outfit.hair)
+    else if (original === 0xbc6e4c) {
+      // Сгибаем пальцы вокруг ручки сумки или обода руля.
+      const y = position.getY(i),
+        x = position.getX(i)
+      if (y < 0.825 && (outfit.gripBoth || Math.sign(x) === bagSide)) {
+        const angle = Math.min(2.55, (0.825 - y) / 0.034)
+        const radius = Math.max(0.018, Math.abs(x) - 0.214)
+        position.setY(i, 0.825 - sin(angle) * radius)
+        position.setX(i, x - Math.sign(x) * radius * (1 - cos(angle)))
+      }
+      continue
+    } else continue
+    color.setXYZ(i, shade.r, shade.g, shade.b)
+  }
+  if (outfit.gripBoth || bagSide) dressed.computeVertexNormals()
+  variants.set(bagSide, dressed)
+  wardrobe.set(outfit, variants)
+  return dressed
+}
+
+export async function suitPassenger(outfit, bagSide, makeBag) {
+  const mesh = clone(await (template ??= loadSuit()))
+  if (outfit) mesh.geometry = dress(mesh.geometry, outfit, bagSide)
   const root = new T.Group()
-  root.name = 'Пассажир в костюме'
+  root.name = outfit ? 'Man In Suit' : 'Пассажир в костюме'
   root.add(mesh)
   const bone = (name) => mesh.skeleton.getBoneByName(name)
   const hips = bone('hips'),
@@ -40,6 +100,9 @@ export async function suitPassenger() {
       elbow: bone('elbow' + side),
     }
   })
+  // У этой модели кисть и предплечье привязаны к одной кости.
+  const bag = bagSide ? makeBag(bone(bagSide < 0 ? 'elbowL' : 'elbowR')) : null
+  if (bag) bag.position.set(-bagSide * 0.005, -0.34, -0.034)
   let phase = 0,
     walk = 0,
     climb = 0
@@ -70,6 +133,12 @@ export async function suitPassenger() {
       const forward = halfStep * stride * motion + 0.405 * seated
       const down = hips.position.y - 0.085 - lift * (0.094 + 0.16 * climb)
       legPose(leg, down, forward, -0.18 * lift)
+      if (bag && bagSide === s) {
+        arm.rotation.set(-0.115 * stride * motion, 0, s * 0.22)
+        elbow.rotation.x = 0.11
+        swingBag(bag, root, s, 0.09 * s * cos(phase) * motion)
+        continue
+      }
       arm.rotation.x = -0.32 * stride * motion + 0.07 * seated + 0.014 * breath
       arm.rotation.z = s * (0.02 + 0.04 * motion)
       elbow.rotation.x = 0.065 + 0.17 * motion + 0.88 * seated

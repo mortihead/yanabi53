@@ -17,3 +17,11 @@ export function legPose({ thigh, knee, ankle, upper, lower }, down, forward, toe
   knee.rotation.x = -angle
   ankle.rotation.x = toe - thigh.rotation.x - knee.rotation.x
 }
+
+// Ручки следуют за кистью, а сумка остаётся вертикальной и слегка раскачивается.
+export function swingBag(bag, root, side, swing) {
+  bag.parent.getWorldQuaternion(bag.quaternion).invert().multiply(root.quaternion)
+  bag.rotateX(swing)
+  bag.rotateZ(side * 0.045)
+  bag.updateWorldMatrix(false, true)
+}

@@ -10,6 +10,7 @@
 - [Рынок Юрматы напротив дома 53](https://mortihead.github.io/yanabi53/#yurmaty), [покупательницы у витрин](https://mortihead.github.io/yanabi53/#shoppers), [вход у перехода](https://mortihead.github.io/yanabi53/#market-gate) и [покупатели на зебре к дому 53](https://mortihead.github.io/yanabi53/#crossing53)
 - [Дом 20/1 с Железнодорожного переулка](https://mortihead.github.io/yanabi53/#railway201), [дворовый фасад 20/1](https://mortihead.github.io/yanabi53/#20-1), [двор со стороны стоянки](https://mortihead.github.io/yanabi53/#yard201) и [площадка с котом и голубями](https://mortihead.github.io/yanabi53/#bins201)
 - [ДОК у дома 49](https://mortihead.github.io/yanabi53/#dok) и [панорама с другой стороны бульвара](https://mortihead.github.io/yanabi53/#dok-view)
+- [Гопники на остановке](https://mortihead.github.io/yanabi53/#gopnik) и [у подъезда дома 53](https://mortihead.github.io/yanabi53/#gopnik53)
 - [ЛиАЗ № 110 у остановки](https://mortihead.github.io/yanabi53/#bus) и [пассажиры у передней двери](https://mortihead.github.io/yanabi53/#passengers)
 - [Лицей со стороны садиков](https://mortihead.github.io/yanabi53/#north68)
 - [Торец лицея со стороны Ферина](https://mortihead.github.io/yanabi53/#east68)
@@ -103,6 +104,10 @@
 У передней двери ждёт [Man In Suit](https://sketchfab.com/3d-models/man-in-suit-7668c90721144544b3a929edf9eeac9c) от [jetsu](https://sketchfab.com/jetsu), лицензия [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). У модели удалена подставка, размеры приведены к метрам, материалы объединены, добавлены скелет и веса вершин. Движения при ожидании, ходьбе и посадке рассчитываются в src/suit.js. Для [водителя](https://mortihead.github.io/yanabi53/#driver) используется та же модель с изменённой формой, фуражкой и усами. В src/driver.js рассчитывается положение рук на руле и поворот головы к дверям.
 
 [У задней двери](https://mortihead.github.io/yanabi53/#cool-man) ждёт [Cool Man](https://sketchfab.com/3d-models/cool-man-ad14b71697dd4ea7836c1f06c75e5f72) от [ardhanaputra](https://sketchfab.com/ardhanaputra), лицензия [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Удалены вспомогательные кости и неиспользуемые данные, упрощены ключи анимации. Приветствие, ходьба и поза на сиденье связаны с маршрутом пассажира в src/coolMan.js.
+
+На рынке и остановках у Man In Suit разные пиджаки, брюки и галстуки, у Cool Man меняются пальто, джинсы и очки. Положение сумки рассчитывается от руки каждого покупателя.
+
+У остановок на бульваре и у подъездов домов 49, 51 и 53 сидят персонажи на основе [Gopnik](https://sketchfab.com/3d-models/gopnik-8b463dd9fefb45308f22f1537092a2a4) от [Abrazafarolas](https://sketchfab.com/Abrazafarolas), лицензия [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Упрощены геометрия и текстура, добавлены скелет, повороты головы, дыхание и варианты расцветки.
 
 Для покупательниц и пассажирок использованы [Modern Indian Woman](https://sketchfab.com/3d-models/modern-indian-woman-830d8ed3236a4221862290b81807f408) от Pixel_Monster, [Maxine - Woman model](https://sketchfab.com/3d-models/maxine-woman-model-fbcb44dd96b9431a9debb5ac2dfb13b9) от TrevAllCaps и [Woman](https://sketchfab.com/3d-models/woman-c2995c292aea4cf2b62610bc943f76fb) от qiqi. Все три модели распространяются по лицензии [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Упрощены геометрия, текстуры и скелеты, изменены оттенки одежды, подогнана юбка Woman. Для Maxine адаптированы кеды Modern Indian Woman. Ходьба, хват сумки и посадка рассчитываются в src/women.js и src/gait.js.
 

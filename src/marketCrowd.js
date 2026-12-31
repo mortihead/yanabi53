@@ -88,7 +88,7 @@ export async function marketCrowd(scene) {
       [7, -1],
       [9, 1],
       [1, 0],
-      [6, 1],
+      [10, 1],
       [2, -1],
     ],
     bounds,

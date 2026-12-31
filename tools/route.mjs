@@ -14,6 +14,18 @@ const result = await build({
  window.check=(async()=>{
  houses();street();trees();landscaping()
  const showPuddles=puddles()
+ const updateLocals=await createGopniks(scene)
+ const locals=scene.children.filter(n=>n.getObjectByName('Gopnik'))
+ const byStop=locals.filter(n=>n.position.x< -20&&n.position.z<40)
+ if(byStop.length<2 || !locals.some(n=>n.position.x>10&&n.position.z<5))
+   throw Error('Нет гопников у остановки или подъездов')
+ if(new Set(locals.map(n=>n.getObjectByName('Gopnik').skeleton)).size!==locals.length)
+   throw Error('У гопников общий скелет')
+ const neck=byStop[0].getObjectByName('Neck')
+ updateLocals(1,-25,32)
+ const glance=neck.rotation.x
+ updateLocals(1,20,20)
+ if(!(glance>.14&&Math.abs(neck.rotation.x)<.06))throw Error('Нет реакции на прохожего')
  finish()
  scene.updateMatrixWorld(true)
  // Проверяем реальные поверхности в собранной сцене. Первый луч попадает в
@@ -344,6 +356,23 @@ const result = await build({
  if(pedestrians.count!==20)throw Error('Очередь у павильона не собралась')
  const customers=testScene.getObjectByName('Тени покупателей Юрматы')
  if(customers.count!==13)throw Error('Не все покупатели появились на рынке')
+ const shoppingMen=[]
+ for(const name of ['Man In Suit','Cool Man в пальто']){
+   const men=testScene.children.filter(node=>node.name===name)
+   const shoppers=men.filter(node=>node.getObjectByName('Сумка с покупками'))
+   const waiting=men.find(node=>!node.getObjectByName('Сумка с покупками')&&node.position.y<.1&&node.position.x>0)
+   if(shoppers.length<2||!waiting)throw Error('Нет покупателей или очереди на остановке '+name)
+   const outfit=node=>{
+     let color
+     node.traverse(part=>{
+       if(part.name==='Suit')color=new T.Color().fromBufferAttribute(part.geometry.attributes.color,0).getHex()
+       if(part.material?.name.startsWith('Wolf3D_Outfit_Top'))color=part.material.color.getHex()
+     })
+     return color
+   }
+   if(new Set(shoppers.map(outfit)).size<2)throw Error('Одинаковые костюмы '+name)
+   shoppingMen.push(...shoppers)
+ }
  const women=['Modern Indian Woman','Maxine','Woman'].map(name=>{
    const models=testScene.children.filter(node=>node.name===name)
    const shopper=models.find(node=>node.getObjectByName('Сумка с покупками'))
@@ -379,6 +408,13 @@ const result = await build({
  const positions=customers.instanceMatrix.array
  const startY=positions[6*16+14]
  function checkMarket(){
+   for(const shopper of shoppingMen){
+     const bag=shopper.getObjectByName('Сумка с покупками')
+     const vertical=new T.Vector3(0,1,0).transformDirection(bag.matrixWorld)
+     const grip=shopper.worldToLocal(bag.getWorldPosition(new T.Vector3()))
+     if(!(vertical.y>.98&&grip.y>.6&&grip.y<1&&Math.abs(grip.x)>.26))
+       throw Error('Сумка задевает ноги или поднята слишком высоко '+shopper.name+' '+grip.toArray())
+   }
    for(const woman of women){
      const {bag,shopper}=woman
      const vertical=new T.Vector3(0,1,0).transformDirection(bag.matrixWorld)
@@ -399,9 +435,19 @@ const result = await build({
      }
    }
  }
+ // На прямом участке у витрин опорный кед должен оставаться на месте несколько кадров.
+ const modern=testScene.children.find(n=>n.name==='Modern Indian Woman'&&Math.abs(n.position.x+46.65)<.1)
+ const feet=['LeftFoot','RightFoot'].map(name=>modern.getObjectByName(name))
+ const lastFeet=feet.map(()=>new T.Vector3())
+ const planted=[0,0]
  let visits=0,open=false,opposite=false,alighted=false,boarded=false
  for(let i=0;i<7200&&visits<6;i++){
    testBus.update(.04,20,7)
+   if(i<65)feet.forEach((foot,j)=>{
+     const p=foot.getWorldPosition(new T.Vector3())
+     if(i>10&&p.y<.17&&p.distanceTo(lastFeet[j])<.003)planted[j]++
+     lastFeet[j].copy(p)
+   })
    if(i%4===0)checkMarket()
    if(i===25 && (carMesh.position.distanceTo(startCar)<3 || !frontWheel.rotation.x))throw Error('Машина или колесо неподвижны')
    for(let k=0;k<moving.length;k++){
@@ -459,6 +505,7 @@ const result = await build({
    open=testBus.doors===1
    if(hull[0]>294 && hull[1]>100)opposite=true
  }
+ if(Math.min(...planted)<10)throw Error('Скольжение ног у покупательницы в очках '+planted)
  if(women.some(w=>!w.walked))throw Error('Не отработала ходьба покупательницы')
  if(!walked||atHouse.size!==6)throw Error('Не завершена прогулка вдоль рынка или переход к дому 53 '+atHouse.size)
  if(!alighted||!boarded)throw Error('Не завершён обмен пассажиров')
@@ -614,7 +661,7 @@ try {
   assert.equal(check?.count, 5)
   assert.ok(check.stopped < 84 && check.stopped > 83, 'Игрок прошёл сквозь ограду')
   console.log(
-    'Проверены прогулка вдоль рынка Юрматы и переход шести покупателей к дому 53, подъезд и лоджии 20/2, двор 20/1, мансарда сада № 264, лужи, 16 машин, пять остановок, водитель, анимация Cool Man, будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
+    'Проверены гопники у остановки и подъездов, одежда покупателей, опора стоп при ходьбе, прогулка вдоль рынка Юрматы и переход шести покупателей к дому 53, подъезд и лоджии 20/2, двор 20/1, мансарда сада № 264, лужи, 16 машин, пять остановок, водитель, анимация Cool Man, будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
     check.barriers,
   )
 } finally {

@@ -1,33 +1,10 @@
 import * as T from 'three'
 import { suitPassenger } from './suit.js'
 
-const { sin, cos, PI } = Math
+const { sin, cos } = Math
 const vector = (x, y, z) => new T.Vector3(x, y, z)
 
-// Отдельные цвета и хват пальцев только у водителя. Пассажир использует исходную геометрию.
-function uniform(mesh) {
-  mesh.geometry = mesh.geometry.clone()
-  const { position, color } = mesh.geometry.attributes
-  // Цвета исходных материалов записаны в GLB в линейном пространстве.
-  const source = new T.Color()
-  const jacket = new T.Color(0x325782),
-    hair = new T.Color(0x574e46),
-    tie = new T.Color(0x832a28)
-  for (let i = 0; i < position.count; i++) {
-    const y = position.getY(i),
-      x = position.getX(i)
-    const original = source.fromBufferAttribute(color, i).getHex(T.LinearSRGBColorSpace)
-    if (original === 0x08090f && y > 0.8) color.setXYZ(i, jacket.r, jacket.g, jacket.b)
-    if (original === 0x090502) color.setXYZ(i, hair.r, hair.g, hair.b)
-    if (original === 0x12091a) color.setXYZ(i, tie.r, tie.g, tie.b)
-    if (original === 0xbc6e4c && y < 0.825) {
-      const angle = Math.min(2.55, (0.825 - y) / 0.034)
-      position.setY(i, 0.825 - sin(angle) * 0.034)
-      position.setX(i, x - Math.sign(x) * 0.034 * (1 - cos(angle)))
-    }
-  }
-  mesh.geometry.computeVertexNormals()
-}
+const uniform = { jacket: 0x325782, hair: 0x574e46, tie: 0x832a28, gripBoth: true }
 
 // Обод вращается в наклонной плоскости. Решаем положение локтя по длинам плеча и предплечья.
 function grip(arm, elbow, side) {
@@ -57,13 +34,12 @@ function grip(arm, elbow, side) {
 }
 
 export async function driver(parent, assembly) {
-  const { root, pose } = await suitPassenger()
+  const { root, pose } = await suitPassenger(uniform)
   root.name = 'Водитель ЛиАЗа'
   root.position.set(-0.58, 1.025, -4.1)
   parent.add(root)
   pose(0, 0, 0, 1, 1, 0)
   const mesh = root.getObjectByName('Suit')
-  uniform(mesh)
   const bone = (name) => mesh.skeleton.getBoneByName(name)
   const head = bone('head'),
     chest = bone('chest'),
