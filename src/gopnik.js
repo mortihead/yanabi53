@@ -3,6 +3,12 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { embedded } from './embedded.js'
 import { block, shadow } from './world.js'
 import model from './models/gopnik.glb'
+import hey from './sounds/gopnik-hey.mp3'
+import find from './sounds/gopnik-find.mp3'
+import bus from './sounds/gopnik-bus.mp3'
+import rode from './sounds/gopnik-rode.mp3'
+import seeds from './sounds/gopnik-seeds.mp3'
+import pavement from './sounds/gopnik-pavement.mp3'
 
 // Gopnik, Abrazafarolas, CC BY 4.0. В игровой копии разделены рукав и колено, добавлены скелет и анимация глотка.
 // Координаты на тротуаре или крыльце, высота опоры, разворот, масштаб со знаком и цвет спортивного костюма.
@@ -38,10 +44,19 @@ function tracksuit(map, tint) {
 }
 
 const { smoothstep, damp, clamp, lerp } = T.MathUtils
-const greeting = ['Эй, есть сигаретка?', 'А если найду?']
+const greeting = [
+  { text: 'Эй, есть сигаретка?', recording: hey },
+  { text: 'А если найду?', recording: find },
+]
 const conversations = [
-  ['Слышь, сто десятый ушёл?', 'Да мы ж на нём приехали!'],
-  ['Семки остались?', 'Ага. Вон, на асфальте.'],
+  [
+    { text: 'Слышь, сто десятый ушёл?', recording: bus },
+    { text: 'Да мы ж на нём приехали!', recording: rode },
+  ],
+  [
+    { text: 'Семки остались?', recording: seeds },
+    { text: 'Ага. Вон, на асфальте.', recording: pavement },
+  ],
 ]
 
 function smokeTexture() {
@@ -137,6 +152,7 @@ export async function createGopniks(scene) {
   const { scene: source, animations } = await embedded(model)
   const smoke = smokeTexture()
   const map = source.getObjectByName('Gopnik').material.map
+  const labelMaterial = new T.MeshLambertMaterial({ map })
   const suits = [
     [1, 1, 1],
     [1.35, 3.4, 6.8],
@@ -146,6 +162,11 @@ export async function createGopniks(scene) {
     const root = clone(source)
     const body = root.getObjectByName('Gopnik')
     body.material = suits[suit]
+    // Этикетка вращается вместе с бутылкой, но текст читается и у зеркальных персонажей.
+    const label = root.getObjectByName('Medovoe')
+    label.scale.x = Math.sign(scale)
+    label.material = labelMaterial
+    label.receiveShadow = true
     body.castShadow = body.receiveShadow = true
     root.position.set(x, y, z)
     const size = Math.abs(scale)
@@ -207,15 +228,15 @@ export async function createGopniks(scene) {
         group.cycle = dt
       }
       const t = group.cycle % 22
-      const calling = !group.ready && group.cycle < 4.5
+      const calling = !group.ready && group.cycle < 4.65
       const chatting = second && t > 6.8 && t < 12.6
       if (distance <= 6.5) {
         if (calling) {
-          if (t >= 0.4 && t < 2.57) line = { person: first, text: greeting[0] }
-          if (t >= 2.95 && t < 4.4) line = { person: first, text: greeting[1] }
+          if (t >= 0.4 && t < 2.57) line = { person: first, ...greeting[0] }
+          if (t >= 2.95 && t < 4.55) line = { person: first, ...greeting[1] }
         } else if (chatting) {
-          if (t >= 7.35 && t < 9.5) line = { person: first, text: lines[0] }
-          if (t >= 9.95 && t < 12.25) line = { person: second, text: lines[1] }
+          if (t >= 7.35 && t < 9.5) line = { person: first, ...lines[0] }
+          if (t >= 9.95 && t < 12.4) line = { person: second, ...lines[1] }
         }
       }
       animate(first, second, t, chatting, line?.person === first, px, pz, dt)

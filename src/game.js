@@ -823,7 +823,7 @@ function update(dt) {
 function showDialogue(line) {
   const subtitle = $('#dialogue')
   subtitle.hidden = !line
-  if (sound && !document.hidden) speak(line, windowView || rider.aboard ? Infinity : x, y)
+  if (sound && !document.hidden) speak(line, windowView || rider.aboard ? Infinity : x, y, yaw)
   if (!line) return
   const { person, text } = line
   if (subtitle.textContent !== text) subtitle.textContent = text

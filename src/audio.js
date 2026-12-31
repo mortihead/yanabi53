@@ -119,36 +119,57 @@ function busEngine(slow, fast) {
   }
 }
 
-let lastLine
+const recordings = new Map()
+let speech
 function stopSpeech() {
-  if (!lastLine) return
-  window.speechSynthesis.cancel()
-  lastLine = null
+  speech?.source.stop()
+  speech = null
 }
 
-export function speak(line, x, z) {
-  const synth = window.speechSynthesis
-  if (!synth || !window.SpeechSynthesisUtterance) return
-  // Длительность синтеза зависит от устройства. Даём закончить фразу после исчезновения субтитра.
-  if (lastLine && Math.hypot(lastLine.person.x - x, lastLine.person.z - z) > 6.5) stopSpeech()
-  if (!line) return
-  const { person, text } = line
-  if (lastLine?.person === person && lastLine.text === text) return
-  const distance = Math.hypot(person.x - x, person.z - z)
-  if (distance >= 6.5) return
-  lastLine = line
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'ru-RU'
-  const russian = synth.getVoices().filter((v) => /^ru[-_]/i.test(v.lang))
-  const men = russian.filter((v) =>
-    /Yuri|Mikhail|Pavel|Dmitr|Maxim|Aleks|Юрий|Павел|Дмитрий|Максим|Александр/i.test(v.name),
-  )
-  const voice = men[person.sip ? 1 : 0] || men[0] || russian[0]
-  if (voice) utterance.voice = voice
-  utterance.pitch = person.sip ? 0.84 : 0.67
-  utterance.rate = person.sip ? 1.1 : 1
-  utterance.volume = Math.min(1, (6.5 - distance) / 3.5)
-  synth.speak(utterance)
+export function speak(line, x, z, yaw) {
+  if (!ctx) return
+  if (line && (speech?.person !== line.person || speech.recording !== line.recording)) {
+    stopSpeech()
+    const { person, recording } = line
+    if (Math.hypot(person.x - x, person.z - z) >= 6.5) return
+    // Декодируем каждую запись один раз. Пока она загружается, игрок может уйти или открыть карту.
+    if (!recordings.has(recording)) {
+      recordings.set(recording, null)
+      ctx
+        .decodeAudioData(recording.buffer)
+        .then((buffer) => recordings.set(recording, buffer))
+        .catch((error) => console.warn('Не удалось загрузить реплику', error))
+    }
+    const buffer = recordings.get(recording)
+    if (!buffer) return
+    const source = ctx.createBufferSource(),
+      gain = ctx.createGain(),
+      pan = ctx.createStereoPanner()
+    source.buffer = buffer
+    source.connect(gain).connect(pan).connect(master)
+    speech = { person, recording, source, gain, pan }
+    source.onended = () => {
+      if (speech?.source === source) speech.ended = true
+    }
+    source.start()
+  }
+  if (!speech) return
+  // Субтитр может закончиться чуть раньше записи или оставаться на экране после неё.
+  if (speech.ended) {
+    if (!line) speech = null
+    return
+  }
+  const { person, gain, pan } = speech
+  const dx = person.x - x,
+    dz = person.z - z
+  const distance = Math.hypot(dx, dz)
+  if (distance >= 6.5) {
+    stopSpeech()
+    return
+  }
+  const right = (dz * Math.cos(yaw) - dx * Math.sin(yaw)) / Math.max(1, distance)
+  gain.gain.setTargetAtTime(Math.min(1, (6.5 - distance) / 3.5), ctx.currentTime, 0.045)
+  pan.pan.setTargetAtTime(0.8 * right, ctx.currentTime, 0.045)
 }
 
 export function muteScene() {

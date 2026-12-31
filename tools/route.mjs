@@ -21,6 +21,11 @@ const result = await build({
    throw Error('Нет гопников у остановки или подъездов')
  if(new Set(locals.map(n=>n.getObjectByName('Gopnik').skeleton)).size!==locals.length)
    throw Error('У гопников общий скелет')
+ for(const local of locals){
+   const label=local.getObjectByName('Wrist').getObjectByName('Medovoe')
+   if(!label?.isMesh||label.getWorldScale(new T.Vector3()).x<=0)
+     throw Error('Этикетка Медовое отсутствует или отражена зеркально')
+ }
  const neck=byStop[0].getObjectByName('Neck')
  updateLocals(1,-25,32)
  const glance=neck.rotation.x
@@ -41,7 +46,8 @@ const result = await build({
  const phrases=talk(3.1,14.95,5.86)
  if(phrases.map(l=>l.text).join(' ')!=='Эй, есть сигаретка? А если найду?'||
     phrases[0].person!==phrases[1].person)throw Error('Обращение у дома 53')
- if(talk(8.7,14.95,5.86).at(-1)?.text!=='Ага. Вон, на асфальте.')throw Error('Нет ответа у подъезда')
+ const courtyardLines=talk(8.7,14.95,5.86)
+ if(courtyardLines.at(-1)?.text!=='Ага. Вон, на асфальте.')throw Error('Нет ответа у подъезда')
  talk(4,20,20)
  const callout=talk(.95,-25,32)
  const initial=wrist.getWorldPosition(new T.Vector3())
@@ -55,6 +61,14 @@ const result = await build({
  const replies=talk(19,-25,32)
  if(replies.length!==2||replies[0].person===replies[1].person||replies[0].text!=='Слышь, сто десятый ушёл?')
    throw Error('Разговор у остановки или повторное обращение без ухода')
+ const clips=new Set([...phrases,...courtyardLines,...replies].map(l=>l.recording))
+ if(clips.size!==6)throw Error('Для каждой реплики нужна отдельная запись')
+ const decoder=new OfflineAudioContext(1,1,24000)
+ for(const clip of clips){
+   const buffer=await decoder.decodeAudioData(clip.slice().buffer)
+   if(buffer.duration<.8||buffer.duration>2.5||!buffer.getChannelData(0).some(v=>Math.abs(v)>.04))
+     throw Error('Пустая или обрезанная реплика')
+ }
  if(talk(1,Infinity,0).length||talk(1,-25,32)[0]?.text!=='Эй, есть сигаретка?')
    throw Error('Реакция на уход и возвращение')
  finish()
