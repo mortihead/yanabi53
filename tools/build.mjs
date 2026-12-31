@@ -17,6 +17,7 @@ const packages = {
     'vaz2110.glb',
     'vaz2107.glb',
     'granta.glb',
+    'niva.glb',
     'volga.glb',
     'etalon.glb',
     'defender.glb',

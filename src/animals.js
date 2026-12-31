@@ -9,11 +9,11 @@ const paths = [
   [
     true,
     [
-      [18.28, asphalt, 6.51],
-      [19.9, asphalt, 7.68],
-      [27, asphalt, 6.39],
-      [34.6, asphalt, 7.36],
-      [25.2, asphalt, 8.52],
+      [18.28, asphalt, 6.04],
+      [19.9, asphalt, 5.86],
+      [27, asphalt, 5.69],
+      [34.6, asphalt, 5.58],
+      [25.2, asphalt, 5.97],
     ],
   ],
   [
@@ -48,9 +48,9 @@ const paths = [
     false,
     [
       [28.95, 0.058, 110.36],
-      [26.97, 0.058, 108.94],
-      [21.45, 0.058, 109.02],
-      [27.61, 0.058, 107.85],
+      [30.18, 0.058, 108.94],
+      [30.1, 0.058, 107.12],
+      [33.44, 0.058, 107.85],
       [31.28, 0.058, 108.53],
     ],
   ],
@@ -114,9 +114,9 @@ export async function createAnimals(scene, regions) {
     get active() {
       return residents.some(({ parent }) => parent.visible)
     },
-    update(dt, x, y) {
+    update(dt, x, y, nearCar) {
       for (const { parent, animals } of residents) {
-        if (parent.visible) animals.update(dt, x, y)
+        if (parent.visible) animals.update(dt, x, y, nearCar)
       }
     },
     listen(now, x, y) {
@@ -130,10 +130,10 @@ export async function createAnimals(scene, regions) {
 
 function flock(cats, birds) {
   let time = 0
-  function update(dt, px, py) {
+  function update(dt, px, py, nearCar) {
     time += dt
     cats.forEach((animal, i) => animal.update(dt, time + i))
-    birds.forEach((animal, i) => animal.update(dt, time + i, px, py, cats))
+    birds.forEach((animal, i) => animal.update(dt, time + i, px, py, cats, nearCar))
   }
   const greeted = new Set()
   let nextCoo = 0

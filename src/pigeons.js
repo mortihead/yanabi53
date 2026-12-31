@@ -54,11 +54,12 @@ export async function pigeonFactory() {
       flight = null,
       elapsed = 0,
       offset = index * 0.55
-    function update(dt, time, px, py, cats) {
+    function update(dt, time, px, py, cats, nearCar) {
       elapsed += dt
       const range = Number.isFinite(px) ? Math.hypot(pos.x - px, pos.z - py) : Infinity
       const startled =
-        pos.y < 2.5 && (range < 2.05 || cats.some(({ body }) => body.position.distanceTo(pos) < 1.17))
+        pos.y < 2.5 &&
+        (range < 2.05 || nearCar?.(pos) || cats.some(({ body }) => body.position.distanceTo(pos) < 1.17))
       const cycle = (elapsed + offset) % 4.4
       if (!flight && (elapsed >= delay || startled)) {
         base = base === home ? away : home

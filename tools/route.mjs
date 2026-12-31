@@ -99,9 +99,9 @@ const result = await build({
    parked.push({x,z,paint:color.getHex(),geometry:m.geometry})
  }
  const wheelCount=parts.filter(m=>m.material===rubber).reduce((n,m)=>n+m.count,0)
- if(parked.length!==122 || wheelCount!==4*parked.length)
+ if(parked.length!==118 || wheelCount!==4*parked.length)
    throw Error('Неверное количество припаркованных машин или колёс '+parked.length+'/'+wheelCount)
- if(new Set(parked.map(p=>p.geometry)).size!==7 || new Set(parked.map(p=>p.paint)).size<30)
+ if(new Set(parked.map(p=>p.geometry)).size!==8 || new Set(parked.map(p=>p.paint)).size<30)
    throw Error('Недостаточно моделей или расцветок на стоянках')
  for(let i=0;i<parked.length;i++){
    const a=parked[i]
@@ -482,8 +482,10 @@ const result = await build({
  })
  if(women.filter(w=>w.passenger).length<2)throw Error('Пассажирки не появились у обеих дверей')
  const hull=barriers.at(-1)
- const fleet=testScene.children.filter(node=>node.userData.paint)
- if(fleet.length!==16 || new Set(fleet.map(c=>c.name)).size!==8)throw Error('Неполный набор автомобилей')
+ const allCars=testScene.children.filter(node=>node.userData.paint)
+ const fleet=allCars.slice(0,18)
+ if(allCars.length!==fleet.length+4)throw Error('Недостаточно машин для движения во дворах')
+ if(fleet.length!==18 || new Set(fleet.map(c=>c.name)).size!==9)throw Error('Неполный набор автомобилей')
  for(const car of fleet){
    const same=fleet.filter(c=>c.name===car.name)
    if(same.length!==2||same[0].userData.paint===same[1].userData.paint)throw Error('Нет двух расцветок '+car.name)
@@ -492,14 +494,19 @@ const result = await build({
    if(!surfaces.has(1)||!surfaces.has(2)||!surfaces.has(3))throw Error('Нет краски, стёкол или фар '+car.name)
    if(car.children.filter(n=>n.name.startsWith('wheel-')).length!==4)throw Error('Нет четырёх колёс '+car.name)
  }
- const trafficGeometry=new Set(fleet.flatMap(car=>car.children.map(part=>part.geometry)))
+ const niva=fleet.find(car=>car.name==='Lada Niva')
+ const nivaBody=niva.getObjectByName('body').geometry
+ const nivaWheel=niva.getObjectByName('wheel-front-left').geometry
+ if(nivaBody.index.count+4*nivaWheel.index.count>30000 || !parkedGeometry.has(nivaBody))
+   throw Error('Нива слишком детализирована или её нет на стоянках')
+ const trafficGeometry=new Set(allCars.flatMap(car=>car.children.map(part=>part.geometry)))
  for(const g of parkedGeometry)if(!trafficGeometry.has(g))throw Error('Стоянка дублирует геометрию транспорта')
  const carMesh=testScene.getObjectByName('ВАЗ-2110')
  const frontWheel=carMesh.getObjectByName('wheel-front-left')
  const startCar=carMesh.position.clone()
  const moving=barriers.slice(startVehicles)
  const nearby=barriers.slice(0,startVehicles).filter(([x,y])=>x<-19 || x>285 || y< -22 || y>230)
- if(moving.length!==17)throw Error('Не загружены автомобили')
+ if(moving.length!==allCars.length+1)throw Error('Не загружены автомобили')
  function overlaps(a,b) {
    const dx=a[0]-b[0],dy=a[1]-b[1]
    function separated(u,v){
@@ -508,6 +515,29 @@ const result = await build({
        Math.abs(dy*u[4]-dx*u[5])>=u[3]+s*v[2]+c*v[3]
    }
    return !separated(a,b)&&!separated(b,a)
+ }
+ // На старте четыре места заняты. Отслеживаем именно те же кузова до включения в поток.
+ const drivewayCars=moving.slice(fleet.length,allCars.length)
+ const spaces=drivewayCars.map(([u,v])=>[u,v])
+ const merged=new Set(),replacement=new Set(),backedIn=new Set()
+ const yardWalls=barriers.slice(0,startVehicles).filter(([u,v,w,d])=>
+    u+w+d> -27 && u-w-d<46 && v+w+d>1 && v-w-d<119)
+ const lastCarPos=moving.map(m=>m.slice())
+ function checkYards(i){
+   moving.forEach((v,j)=>{
+     if(v===hull)return
+     const prev=lastCarPos[j],dx=v[0]-prev[0],dy=v[1]-prev[1]
+     if(!(Math.hypot(dx,dy)<.6))throw Error('Скачок машины у '+v)
+     if(j>=fleet.length && v[0]< -27.8 && v[1]<(j<fleet.length+2?21:102))merged.add(j)
+     if(v[0]>-27 && v[0]<45 && v[1]>2 && v[1]<118){
+       if(i%3===0)for(const obj of yardWalls)if(overlaps(v,obj))throw Error('Касание во дворе '+v+' с '+obj)
+       if(dy*v[4]-dx*v[5]<-.01)backedIn.add(j)
+       spaces.forEach(([u,w],k)=>{
+         if(j!==fleet.length+k && Math.hypot(v[0]-u,v[1]-w)<.001 && backedIn.has(j))replacement.add(k)
+       })
+     }
+     prev[0]=v[0];prev[1]=v[1]
+   })
  }
  const marketStreet=barriers.slice(0,startVehicles).filter(([x,y])=>x<0 && y<55 && y> -60).concat(moving)
  const fromMarket=new Set(),atHouse=new Set()
@@ -555,7 +585,7 @@ const result = await build({
  const planted=[0,0]
  let visits=0,open=false,opposite=false,alighted=false,boarded=false
  for(let i=0;i<7200&&visits<6;i++){
-   testBus.update(.04,20,7)
+   testBus.update(.04,18.4,5.32)
    if(i<65)wristRange.expandByPoint(modern.worldToLocal(freeWrist.getWorldPosition(new T.Vector3())))
    if(i<65)feet.forEach((foot,j)=>{
      const p=foot.getWorldPosition(new T.Vector3())
@@ -563,6 +593,7 @@ const result = await build({
      lastFeet[j].copy(p)
    })
    if(i%4===0)checkMarket()
+   checkYards(i)
    if(i===25 && (carMesh.position.distanceTo(startCar)<3 || !frontWheel.rotation.x))throw Error('Машина или колесо неподвижны')
    for(let k=0;k<moving.length;k++){
      const v=moving[k]
@@ -619,6 +650,8 @@ const result = await build({
    open=testBus.doors===1
    if(hull[0]>294 && hull[1]>100)opposite=true
  }
+ if(merged.size!==4 || !replacement.has(0) || !replacement.has(2))
+   throw Error('Машины не выехали на бульвар или не сменились на стоянках '+[...merged]+' / '+[...replacement])
  if(!(wristRange.min.z<-.06&&wristRange.max.z>.09))
    throw Error('Кисть не проходит вдоль бедра при ходьбе')
  if(Math.min(...planted)<10)throw Error('Скольжение ног у покупательницы в очках '+planted)
@@ -629,12 +662,21 @@ const result = await build({
  if(!saluted || !coolSeated)throw Error('Cool Man не поприветствовал автобус или не занял место')
  if(!steered || !checkedDoors)throw Error('Водитель не повернул руль или не проверил посадку')
  if(!stepped || !seated || head.rotation.y===gaze)throw Error('Не отработала анимация пассажира в костюме')
- for(let i=0;i<110;i++)testBus.update(.04,20,7)
+ for(let i=0;i<110;i++)testBus.update(.04,18.4,5.32)
  if(cool.position.y>.1 || coolHips.position.y<.9)throw Error('Cool Man не вышел из ЛиАЗа после круга')
  if(man.position.y>.1 || hip.position.y<.8)throw Error('Пассажир не вышел из ЛиАЗа после круга')
+ // Игрок занимает проезд перед капотом, затем отходит и проходит через освободившееся место.
+ testBus.arrive(25)
+ const lead=drivewayCars[0]
+ for(let i=0;i<150;i++)testBus.update(.04,27.16,8.35)
+ if(lead[1]<10.95 || lead[1]>11.63)throw Error('Машина не остановилась перед игроком во дворе '+lead)
+ for(let i=0;i<180;i++)testBus.update(.04,18.4,5.32)
+ if(lead[0]>18)throw Error('Машина не продолжила выезд')
+ x=27.16;y=11.64;move(0,0)
+ if(x!==27.16||y!==11.64)throw Error('На пустом месте осталось препятствие')
  // Пешеход на встречной полосе перед первой машиной.
  testBus.arrive(25)
- const oncoming=moving[6]
+ const oncoming=moving[fleet.length/2]
  const crossingY=oncoming[1]+14
  for(let i=0;i<130;i++)testBus.update(.04,-34.5,crossingY)
  if(crossingY-oncoming[1]<3.4 || crossingY-oncoming[1]>4)throw Error('Машина не остановилась перед игроком')
@@ -752,7 +794,7 @@ const result = await build({
  if(highWing-lowWing<.16||!folded)throw Error('Не видны взмахи крыльев в полёте или складывание при посадке')
  if(!raised)throw Error('При ходьбе кошка не поднимает лапу')
  if(cats.length!==5 || cats.some((cat,i)=>cat.body.position.distanceTo(starts[i])<1))throw Error('Кошки не гуляют по двору')
- x=-22.2;y=28.7
+ x=-22.2;y=driveY-2.8
  // Проверяем ступени, дорожку вдоль парковки и подход к карусели.
  const porches=[19,29.78,41.4,57.8].flatMap(u=>[[u,8.35],[u,2.08],[u,8.35]])
  const route=[[-21,33],[-21.9,28.7],[-21.9,19.65],[-21.9,28.7],[12,28.7],[12,23],[21.3,29],[21.3,34.87],[33,33],[36,33],[39.5,35],[44,35],[39.5,35],[36,33],[33,33],[21.3,34.87],[21.3,29],[12,23],...[44.8125,62.4375,80.0625,97.6875].flatMap(v=>[[12,v],[7.46,v],[12,v]]),[12,8.35],[8.46,8.35],[8.46,.57],[8.46,8.35],[14.65,8.35],...porches,[44,8.35],
@@ -800,7 +842,7 @@ try {
   assert.equal(check?.count, 5)
   assert.ok(check.stopped < 84 && check.stopped > 83, 'Игрок прошёл сквозь ограду')
   console.log(
-    'Проверены гопники у остановки и подъездов, одежда покупателей, опора стоп при ходьбе, прогулка вдоль рынка Юрматы и переход шести покупателей к дому 53, подъезд и лоджии 20/2, двор 20/1, мансарда сада № 264, лужи, 122 машины на стоянках, 16 в потоке, пять остановок, водитель, анимация Cool Man, будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
+    'Проверены гопники у остановки и подъездов, одежда покупателей, опора стоп при ходьбе, прогулка вдоль рынка Юрматы и переход шести покупателей к дому 53, подъезд и лоджии 20/2, двор 20/1, мансарда сада № 264, лужи, 118 машин на стоянках, 4 на выездах из дворов, 18 в потоке, пять остановок, водитель, анимация Cool Man, будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
     check.barriers,
   )
 } finally {

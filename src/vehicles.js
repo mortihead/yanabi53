@@ -9,6 +9,7 @@ import volga from './models/volga.glb'
 import etalon from './models/etalon.glb'
 import gazelle from './models/gazelle.glb'
 import lanos from './models/lanos.glb'
+import niva from './models/niva.glb'
 import defender from './models/defender.glb'
 
 // Полуширина по кузову без зеркал и два варианта окраски для каждой модели.
@@ -21,13 +22,14 @@ const fleet = {
   gazelle: [gazelle, 'ГАЗель', 1.07, 0xe0ded4, 0x2f61a2],
   lanos: [lanos, 'Daewoo Lanos', 0.86, 0x304568, 0xa2ada9],
   defender: [defender, 'Land Rover Defender 90', 0.94, 0x58613d, 0x8b8e94],
+  niva: [niva, 'Lada Niva', 0.82, 0x586844, 0xe7dfc9],
 }
 const shade = new T.PlaneGeometry().rotateX(-Math.PI / 2)
 export const rubber = new T.MeshPhongMaterial({ vertexColors: true, shininess: 21 })
 
 // В игровых копиях GLB атрибут _SURFACE различает краску, стёкла, фары и задние фонари.
 // Все поверхности кузова рисуются за один вызов, цвет отделки берётся из вершин.
-function finish(color) {
+function finish(color, lights) {
   const material = new T.MeshPhongMaterial({
     side: T.DoubleSide,
     vertexColors: true,
@@ -39,20 +41,21 @@ function finish(color) {
     if (parked) illuminate(shader)
     else {
       shader.uniforms.night = night
+      shader.uniforms.lights = { value: lights }
       shader.uniforms.paint = { value: new T.Color(color) }
     }
     // Для стоянок берём краску из атрибута экземпляра. У стёкол, фар и отделки сохраняем цвет вершин.
     shader.vertexShader =
-      'attribute float _surface; varying float surface;\n' +
+      'attribute float _surface; varying float surface; varying float sideX;\n' +
       (parked ? '' : 'uniform vec3 paint;\n') +
       shader.vertexShader.replace(
         '#include <color_vertex>',
-        `surface = _surface;
+        `surface = _surface; sideX = position.x;
         vColor = abs(surface - 1.) < .5 ? ${parked ? 'instanceColor' : 'paint'} : color;`,
       )
     shader.fragmentShader =
-      'varying float surface;\n' +
-      (parked ? '' : 'uniform bool night;\n') +
+      'varying float surface; varying float sideX;\n' +
+      (parked ? '' : 'uniform bool night; uniform vec3 lights;\n') +
       shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
@@ -63,7 +66,16 @@ function finish(color) {
         outgoingLight += (night ? .07 : 1.) * (sky + rim) *
           (surface > 1.5 ? vec3(.105,.156,.21) : vec3(.047,.064,.078));
       }
-      ${parked ? '' : 'if (night && surface > 2.5) outgoingLight += surface > 3.5 ? vec3(.6,.015,.004) : vec3(1.,.88,.59);'}
+      ${
+        parked
+          ? ''
+          : `
+      if (surface > 2.5) {
+        if (night && lights.x > .5) outgoingLight += surface > 3.5 ? vec3(.6,.015,.004) : vec3(1.,.88,.59);
+        if (surface > 3.5) outgoingLight += lights.y * vec3(.92,.035,.01);
+        if (sideX * lights.z > .125) outgoingLight = vec3(1.,.37,.01);
+      }`
+      }
       #include <opaque_fragment>`,
       )
   }
@@ -90,16 +102,18 @@ export function loadFleet() {
 
 export async function loadTraffic() {
   const models = await loadFleet()
-  return (index) => {
-    const type = types[index % types.length]
+  return (index, paint) => {
+    const type = paint === undefined ? types[index % types.length] : index
     const { name, width, first, second, body: sourceBody, wheel: front, rear } = models[type]
     const root = new T.Group()
     root.name = name
     const body = sourceBody.clone()
     const { length, axles } = body.userData
     body.receiveShadow = true
-    root.userData.paint = index < types.length ? first : second
-    body.material = finish(root.userData.paint)
+    root.userData.paint = paint ?? (index < types.length ? first : second)
+    // Двигатель, стоп-сигналы, сторона включённого поворотника.
+    const lights = new T.Vector3(1, 0, 0)
+    body.material = finish(root.userData.paint, lights)
     root.add(body)
     const wheels = []
     axles.forEach(([x, radius, z], axle) => {
@@ -119,6 +133,6 @@ export async function loadTraffic() {
     shadow.position.y = 0.014
     shadow.scale.set(width * 3.85, 1, length * 1.5)
     root.add(shadow)
-    return { root, wheels, width, half: length / 2, radius: axles[0][1] }
+    return { root, wheels, lights, width, half: length / 2, radius: axles[0][1] }
   }
 }

@@ -262,7 +262,7 @@ export function yurmaty(path, lamp, cable) {
   for (const [y, color, style, a] of [
     [-43, 0xa7a59a, 'vaz2107', 0.22],
     [-30, 0x35608a, 'gazelle', -0.04],
-    [-23, 0x713938, 'vaz2110', 0.26],
+    [-23, 0xca8a33, 'niva', 0.26],
     [6.7, 0xefefe7, 'volga', -0.23],
     [12, 0x415061, 'granta', 0.15],
     [24, 0x426149, 'defender', -0.19],

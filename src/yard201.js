@@ -141,7 +141,7 @@ export function springYard({ path, lamp, cable, yardSlide, bench }) {
     [236.52, 13.94, 0x8e3537, 'vaz2107', -1.54],
     [239.18, 14.04, 0xa9aba8, 'vaz2110', 1.6],
     [242.01, 14.18, 0x47638a, 'granta', -1.53],
-    [244.44, 14.26, 0xe9e9df, 'defender', -1.56],
+    [244.44, 14.26, 0xe9e9df, 'niva', -1.56],
   ])
     parkedCar(x, y, color, model, a)
 }

@@ -461,6 +461,7 @@ export async function createBus(scene, regions) {
     update,
     position: root.position,
     doorOffsets,
+    nearCar: cars.nearCar,
     get station() {
       return stops[current]
     },

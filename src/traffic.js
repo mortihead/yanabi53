@@ -1,21 +1,25 @@
 import { MathUtils } from 'three'
+import { yardTraffic } from './yardTraffic.js'
 import { loadTraffic } from './vehicles.js'
 import { marketCrowd } from './marketCrowd.js'
 import { ring, oppositeLane } from './ring.js'
 import { barriers } from './world.js'
 
 const { PI, sin, cos, sqrt } = Math
+// Интервалы в метрах относительно ЛиАЗа. На внутренней полосе оставляем
+// промежутки для выезда, легковые машины распределяем по всему кольцу.
+const offsets = [45, -355, -537, 190, 410, -96, -700, -848, -223]
 function car(scene, model, index, direction) {
-  const { root, width, half, wheels, radius } = model
+  const { root, width, half, wheels, radius, lights } = model
   scene.add(root)
   const hull = [0, 0, width, half, 1, 0]
   barriers.push(hull)
   const lane = direction > 0 ? ring : oppositeLane
-  const vehicle = { hull, half, lane, direction, s: 0, speed: 0, limit: 10 + (index % 4), place }
+  const vehicle = { hull, lights, half, lane, direction, s: 0, speed: 0, limit: 10 + (index % 4), place }
   let spin = 0
-  function place(delta) {
-    const [x, y, a] = lane.pose(vehicle.s)
-    const angle = a + (direction > 0 ? PI : 0)
+  function place(delta, pose, steering) {
+    const [x, y, a] = pose || lane.pose(vehicle.s)
+    const angle = pose ? a : a + (direction > 0 ? PI : 0)
     root.position.set(x, 0.056, y)
     root.rotation.y = angle
     hull[0] = x
@@ -23,24 +27,34 @@ function car(scene, model, index, direction) {
     hull[4] = cos(angle)
     hull[5] = -sin(angle)
     spin += delta / radius
-    const turn = lane.pose(vehicle.s + direction * 2)[2] - a
-    for (const wheel of wheels)
-      wheel.rotation.set(spin, wheel.name.includes('front') ? sin(turn) * 1.25 : 0, 0, 'YXZ')
+    const turn = steering ?? (pose ? 0 : sin(lane.pose(vehicle.s + direction * 2)[2] - a) * 1.25)
+    for (const wheel of wheels) wheel.rotation.set(spin, wheel.name.includes('front') ? turn : 0, 0, 'YXZ')
   }
   return vehicle
 }
 
 export async function traffic(scene, regions) {
   const vehicle = await loadTraffic()
-  const cars = Array.from({ length: 16 }, (_, i) => car(scene, vehicle(i), i, i < 6 ? 1 : -1))
+  const initial = Array.from({ length: offsets.length * 2 }, (_, i) => car(scene, vehicle(i), i, i < offsets.length ? 1 : -1))
+  const cars = [...initial]
+  const yards = yardTraffic((type, paint) => {
+    const v = car(scene, vehicle(type, paint), cars.length, 1)
+    cars.push(v)
+    return v
+  })
   const market = await marketCrowd(scene, regions)
   const bus = { s: 0, speed: 0, direction: 1, half: 5.345 }
   const vehicles = [...cars, bus]
   function reset(s) {
-    cars.forEach((v, i) => {
+    yards.reset()
+    initial.forEach((v, i) => {
+      v.lane = v.direction > 0 ? ring : oppositeLane
       v.s = v.lane.wrap(
-        v.direction > 0 ? s + 45 + (i * ring.length) / 6 : s + 29 + ((i - 6) * v.lane.length) / 10,
+        v.direction > 0
+          ? s + offsets[i]
+          : s + 29 + ((i - offsets.length) * v.lane.length) / (initial.length - offsets.length),
       )
+      v.lights.set(1, 0, 0)
       v.speed = 8
       v.place(0)
     })
@@ -58,6 +72,7 @@ export async function traffic(scene, regions) {
   }
   function update(dt, px, py, busS) {
     for (const v of cars) {
+      if (!v.lane || yards.driving(v)) continue
       const { lane, direction, s, half, hull } = v
       const dx = px - hull[0],
         dy = py - hull[1]
@@ -69,13 +84,22 @@ export async function traffic(scene, regions) {
         space = Math.min(space, ahead - half - 1.4)
       space = Math.max(0, space)
       const curve = lane.pose(s + direction * 12)[2] - lane.pose(s)[2]
-      const target = Math.min(v.limit, sqrt(6 * space), 13 - 7 * Math.abs(sin(curve)))
+      const entry = yards.approach(v)
+      const target = Math.min(
+        sqrt(2.9 ** 2 + 6 * entry),
+        v.limit,
+        sqrt(6 * space),
+        13 - 7 * Math.abs(sin(curve)),
+      )
+      v.lights.y = target < v.speed - 0.2 || space < 0.1 ? 1 : 0
       v.speed = MathUtils.clamp(target, v.speed - 4 * dt, v.speed + 2.6 * dt)
-      const delta = Math.min(space, v.speed * dt)
+      const delta = Math.min(space, entry, v.speed * dt)
       if (delta === space) v.speed = 0
       v.s = lane.wrap(s + direction * delta)
       v.place(delta)
     }
+    bus.s = busS
+    yards.update(dt, px, py, cars, vehicles)
   }
   function beginStep(s, speed, dt) {
     bus.s = s
@@ -83,5 +107,5 @@ export async function traffic(scene, regions) {
     market.update(dt, vehicles)
     return Math.min(gap(ring, s, bus.half, 1), market.clearance(bus))
   }
-  return { reset, update, beginStep }
+  return { reset, update, beginStep, nearCar: yards.nearCar }
 }

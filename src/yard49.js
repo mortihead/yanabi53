@@ -61,9 +61,7 @@ export function yard49(path, lamp, cable) {
   containers()
   for (const p of [
     [24.71, 112.71, 0x748f9a, 'lanos', -1.6],
-    [22.23, 112.56, 0x202534, 'vaz2110', -1.59],
     [17.12, 113.72, 0xf2f1e9, 'volga', -1.62],
-    [14.78, 113.69, 0x823234, 'granta', -1.59],
     [12.49, 113.93, 0x264439, 'vaz2107', -1.55],
   ])
     parkedCar(...p)

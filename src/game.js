@@ -72,7 +72,7 @@ let playing = false,
   setTime,
   dirty = true
 let x = -22.2,
-  y = driveY,
+  y = driveY - 2.8,
   yaw = -0.53,
   pitch = 0.175,
   elapsed = 0,
@@ -107,7 +107,7 @@ const viewpoints = new Map([
   ['#stores51', [-19, 64.5, 0.52, 0.163]],
   ['#51', [45.16, 14.19, 2.29, 0.32]],
   ['#garages', [22, 30, 0.38, 0.04]],
-  ['#cars', [18.65, 7.28, 0.84, -0.175]],
+  ['#cars', [18.4, 5.32, 0.88, -0.175]],
   ['#yard531', [78.8, 25, -1.57, 0.51]],
   ['#entry531', [68.3, 8.54, -0.46, 0.08]],
   ['#garden51', [11.62, north51 + 0.17, 2.29, -0.107]],
@@ -880,7 +880,7 @@ function frame(now) {
     rideControls()
     regions.update(x, y)
     dialogue = updateGopniks(dt, windowView || rider.aboard ? Infinity : x, y, sound)
-    animals.update(dt, windowView || rider.aboard ? Infinity : x, y)
+    animals.update(dt, windowView || rider.aboard ? Infinity : x, y, bus.nearCar)
     if (sound)
       audioTick(
         step,
