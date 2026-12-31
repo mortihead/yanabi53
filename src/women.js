@@ -52,6 +52,20 @@ function sneakerStep(leg, step, down, halfStep, motion, climb, seated, sway) {
   legPose(leg, height / cos(tilt), halfStep * stride * motion + leg.upper * seated, pitch)
 }
 
+// В положении привязки большой палец отведён, а остальные пальцы растопырены.
+// Для пустой ладони сводим пальцы, для сумки обхватываем ручки каждой фалангой.
+function poseFingers(joint, side, holding) {
+  const spread = [-0.205, -0.02, 0.145, 0.4]
+  for (const [i, name] of ['Index', 'Middle', 'Ring', 'Pinky'].entries()) {
+    const finger = 'Hand' + name
+    joint(finger + '1').rotation.set(0, side * spread[i], -side * (holding ? 1.15 : 0.06 + i * 0.022))
+    joint(finger + '2').rotation.z = -side * (holding ? 1.06 : 0.14 + i * 0.034)
+    joint(finger + '3').rotation.z = -side * (holding ? 0.56 : 0.07)
+  }
+  joint('HandThumb1').rotation.set(0, -side * (holding ? 0.68 : 0.59), side * (holding ? -0.13 : 0.26))
+  joint('HandThumb2').rotation.y = -side * 0.14
+}
+
 export function createWoman(templates, type, tint, bagSide, makeBag) {
   const root = clone(templates[type])
   // Все части модели привязаны к одной и той же иерархии костей.
@@ -85,8 +99,11 @@ export function createWoman(templates, type, tint, bagSide, makeBag) {
       bag.position.copy(fingers.position)
       bag.position.y -= 0.018
     }
-    fingers.rotation.z = -s * (bag ? 1.2 : 0.23)
-    joint('HandMiddle2').rotation.z = -s * (bag ? 1.15 : 0.2)
+    if (modern) poseFingers(joint, s, !!bag)
+    else {
+      fingers.rotation.z = -s * (bag ? 1.2 : 0.23)
+      joint('HandMiddle2').rotation.z = -s * (bag ? 1.15 : 0.2)
+    }
     return {
       s,
       thigh,
@@ -98,6 +115,7 @@ export function createWoman(templates, type, tint, bagSide, makeBag) {
       shinAngle: Math.atan2(ankle.position.z, -ankle.position.y),
       arm: joint('Arm'),
       elbow: joint('ForeArm'),
+      hand,
       bag,
     }
   })
@@ -129,7 +147,7 @@ export function createWoman(templates, type, tint, bagSide, makeBag) {
       0,
     )
     for (const leg of legs) {
-      const { s, arm, elbow, bag } = leg
+      const { s, arm, elbow, hand, bag } = leg
       const step = (phase + (s === 1 ? 0 : PI)) % (2 * PI)
       const stride = (modern ? -cos(step) : strideAt(step)) * motion
       const down = leg.upper + leg.lower + hips.position.y - height
@@ -148,12 +166,28 @@ export function createWoman(templates, type, tint, bagSide, makeBag) {
       leg.knee.rotation.x += leg.shinAngle - leg.thighAngle
       leg.ankle.rotation.x -= leg.shinAngle
       // В привязке руки вытянуты вдоль X. Ладонь с сумкой держим чуть дальше от бедра.
-      arm.rotation.set(
-        -(bag ? 0.14 : modern ? 0.25 : 0.31) * stride + 0.1 * seated,
-        0,
-        -s * (PI / 2 - (bag ? 0.33 : 0.16) + seated * 0.12),
-      )
-      elbow.rotation.set(0, s * (0.14 + (bag ? 0 : 0.14 * motion) + 0.93 * seated), -s * 0.24 * seated)
+      if (modern && !bag) {
+        // У этой модели в исходной позе уже есть сгиб предплечья около 17 градусов.
+        // Кисть отстаёт от взмаха, а при посадке рука ложится на колени.
+        arm.rotation.set(
+          -0.25 * stride + lerp(-0.04, 0.1, seated),
+          0,
+          -s * (PI / 2 - lerp(0.125, 0.04, seated)),
+        )
+        elbow.rotation.set(0, s * lerp(-0.1 - 0.085 * stride, 1.07, seated), -s * 0.24 * seated)
+        hand.rotation.set(
+          -s * 0.18 * (1 - seated),
+          s * (0.046 * (1 - seated) + 0.081 * sin(step) * motion),
+          -s * 0.12 * (1 - seated),
+        )
+      } else {
+        arm.rotation.set(
+          -(bag ? 0.14 : 0.31) * stride + 0.1 * seated,
+          0,
+          -s * (PI / 2 - (bag ? 0.33 : 0.16) + seated * 0.12),
+        )
+        elbow.rotation.set(0, s * (0.14 + (bag ? 0 : 0.14 * motion) + 0.93 * seated), -s * 0.24 * seated)
+      }
       if (bag) swingBag(bag, root, s, s * 0.1 * cos(phase) * motion)
     }
   }

@@ -438,11 +438,18 @@ const result = await build({
  // На прямом участке у витрин опорный кед должен оставаться на месте несколько кадров.
  const modern=testScene.children.find(n=>n.name==='Modern Indian Woman'&&Math.abs(n.position.x+46.65)<.1)
  const feet=['LeftFoot','RightFoot'].map(name=>modern.getObjectByName(name))
+ const freeWrist=modern.getObjectByName('LeftHand')
+ const freeFinger=modern.getObjectByName('LeftHandIndex1')
+ const gripFinger=modern.getObjectByName('RightHandIndex1')
+ if(!(Math.abs(freeFinger.rotation.z)<.2&&Math.abs(gripFinger.rotation.z)>1))
+   throw Error('Свободная кисть и хват сумки не различаются')
+ const wristRange=new T.Box3()
  const lastFeet=feet.map(()=>new T.Vector3())
  const planted=[0,0]
  let visits=0,open=false,opposite=false,alighted=false,boarded=false
  for(let i=0;i<7200&&visits<6;i++){
    testBus.update(.04,20,7)
+   if(i<65)wristRange.expandByPoint(modern.worldToLocal(freeWrist.getWorldPosition(new T.Vector3())))
    if(i<65)feet.forEach((foot,j)=>{
      const p=foot.getWorldPosition(new T.Vector3())
      if(i>10&&p.y<.17&&p.distanceTo(lastFeet[j])<.003)planted[j]++
@@ -505,6 +512,8 @@ const result = await build({
    open=testBus.doors===1
    if(hull[0]>294 && hull[1]>100)opposite=true
  }
+ if(!(wristRange.min.z<-.06&&wristRange.max.z>.09))
+   throw Error('Кисть не проходит вдоль бедра при ходьбе')
  if(Math.min(...planted)<10)throw Error('Скольжение ног у покупательницы в очках '+planted)
  if(women.some(w=>!w.walked))throw Error('Не отработала ходьба покупательницы')
  if(!walked||atHouse.size!==6)throw Error('Не завершена прогулка вдоль рынка или переход к дому 53 '+atHouse.size)
