@@ -1,3 +1,4 @@
+import { createWoman, loadWomen } from './women.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { suitPassenger } from './suit.js'
@@ -10,17 +11,18 @@ const soft = new RoundedBoxGeometry(1, 1, 1, 1, 0.21)
 const taper = new T.CylinderGeometry(0.5, 0.41, 1, 10)
 const cloth = new T.MeshLambertMaterial({ flatShading: true })
 const profiles = [
-  // Куртка, брюки, волосы, кожа, отделка, рост и аксессуары.
-  [0xc65542, 0x354763, 0x613720, 0xf1bc98, 0xf6d391, 0.97, 'bun'],
-  [0x714b78, 0x313344, 0x382727, 0xdea57e, 0xdb8d93, 0.95, 'bob'],
-  [0xe29b37, 0x35465b, 0x4c3021, 0xefbc94, 0x814231, 0.98, 'bob'],
+  // У моделей из GLB указаны номер и оттенок одежды.
+  // У остальных заданы куртка, брюки, волосы, кожа, отделка, рост и аксессуары.
+  { model: 0 },
+  { model: 1 },
+  { model: 2 },
   [0x278281, 0x383d50, 0x201c20, 0xc38b69, 0xeee7d6, 1.04, 'pack'],
-  [0x8c3941, 0x343945, 0xdda364, 0xedb599, 0xf0d4c0, 1, 'bun'],
+  { model: 0, tint: 0xffaaa4 },
   [0x4777a6, 0x4a3834, 0x362b24, 0xd69d76, 0xefd387, 1.025, 'cap'],
   [0x467c7e, 0x435266, 0x433832, 0xe3a980, 0xe4ded3, 0.99, 'glasses'],
-  [0xa44b38, 0x394751, 0x35201e, 0xb87c58, 0xdfb287, 1.01, 'bob'],
+  { model: 2, tint: 0x92cab6 },
   [0x395781, 0x453533, 0x958980, 0xebbb95, 0xb4bbd3, 1, 'cap'],
-  [0xa47c51, 0x56514e, 0x513935, 0xe0a47c, 0x402c29, 0.98, 'bun'],
+  { model: 1, tint: 0xc3b3ff },
 ]
 
 function joint(parent, x = 0, y = 0, z = 0) {
@@ -31,8 +33,9 @@ function joint(parent, x = 0, y = 0, z = 0) {
 }
 
 // Ручки сходятся в ладони. Сумка висит под кистью независимо от сгиба локтя.
-function shoppingBag(forearm, part, index) {
-  const bag = joint(forearm, 0, -0.28, 0)
+function shoppingBag(parent, part, index) {
+  const bag = joint(parent)
+  bag.name = 'Сумка с покупками'
   const color = [0xe8c98c, 0x468f74, 0xad4951, 0x4c79ab, 0xe5e2ce][index % 5]
   const trim = index % 5 === 4 ? 0x38558a : 0xf6eac9
   for (const s of [-1, 1]) {
@@ -50,15 +53,21 @@ function shoppingBag(forearm, part, index) {
     for (const s of [-1, 1]) {
       part(bag, round, s > 0 ? 0xc95830 : 0x91a34c, 0, -0.15, 0.095 * s, 0.122, 0.119, 0.135)
     }
-    const loaf = joint(bag, 0, -0.117, 0.01)
-    loaf.rotation.x = 0.22
-    part(loaf, round, 0xd3984b, 0, 0, 0, 0.106, 0.301, 0.104)
+    const loaf = joint(bag, 0.032, -0.14, 0.038)
+    loaf.rotation.x = 0.43
+    part(loaf, round, 0xd3984b, 0, 0, 0, 0.081, 0.217, 0.082)
   }
   return bag
 }
 
 // Локальный ноль у подошв, направление взгляда вдоль -Z.
-function person(parent, part, index, bagSide = 0) {
+function person(scene, women, parent, part, index, bagSide = 0) {
+  if (profiles[index].model !== undefined) {
+    const { model, tint } = profiles[index]
+    const actor = createWoman(women, model, tint, bagSide, (hand) => shoppingBag(hand, part, index))
+    scene.add(actor.root)
+    return actor
+  }
   const [coat, pants, hair, skin, trim, height, style] = profiles[index]
   const root = joint(parent),
     hips = joint(root),
@@ -81,14 +90,12 @@ function person(parent, part, index, bagSide = 0) {
     part(head, round, dark, s * 0.045, 0.059, -0.112, 0.019, 0.02, 0.012)
     part(head, soft, hair, s * 0.046, 0.084, -0.108, 0.047, 0.01, 0.009)
     if (style === 'glasses') part(head, soft, 0x393d43, s * 0.049, 0.055, -0.119, 0.09, 0.054, 0.021)
-    if (style === 'bob') part(head, round, hair, 0.103 * s, 0.01, 0.024, 0.073, 0.3, 0.19)
     if (style === 'pack') part(body, soft, 0x463534, 0.135 * s, 0.396, -0.085, 0.04, 0.392, 0.052)
   }
   if (style === 'cap') {
     part(head, round, coat, 0, 0.142, 0.004, 0.282, 0.164, 0.295)
     part(head, round, coat, 0, 0.114, -0.115, 0.242, 0.029, 0.197)
   }
-  if (style === 'bun') part(head, round, hair, 0, 0.163, 0.137, 0.165, 0.163, 0.152)
   if (style === 'pack') part(body, soft, 0x6a483d, 0, 0.342, 0.166, 0.33, 0.406, 0.182)
   const limbs = [-1, 1].map((s) => {
     const arm = joint(body, s * 0.205, 0.503, 0),
@@ -104,6 +111,7 @@ function person(parent, part, index, bagSide = 0) {
     part(ankle, soft, dark, 0, -0.027, -0.045, 0.133, 0.109, 0.254)
     part(ankle, soft, 0x645954, 0, -0.07, -0.046, 0.134, 0.027, 0.257)
     const bag = bagSide === s ? shoppingBag(forearm, part, index) : null
+    if (bag) bag.position.y = -0.28
     return { s, arm, forearm, thigh, knee, ankle, bag }
   })
   let stride = index
@@ -146,19 +154,21 @@ function person(parent, part, index, bagSide = 0) {
 
 export async function people(scene, extra) {
   const { group, part, batch } = crowd(scene)
-  const [man, cool] = await Promise.all([suitPassenger(), coolPassenger()])
+  const [man, cool, women] = await Promise.all([suitPassenger(), coolPassenger(), loadWomen()])
   scene.add(man.root, cool.root)
   // У каждой двери первым стоит пассажир со скелетной анимацией.
-  const actors = profiles.map((_, i) => person(group, part, i))
+  const actors = profiles.map((_, i) => person(scene, women, group, part, i))
   actors.unshift(man)
   actors.splice(2, 0, cool)
-  for (let i = 0; i < extra; i++) actors.push(person(group, part, (i * 3 + 1) % profiles.length))
+  for (let i = 0; i < extra; i++)
+    actors.push(person(scene, women, group, part, (i * 3 + 1) % profiles.length))
   return batch(actors, 'Тени пассажиров на тротуаре')
 }
 
-export function shoppers(scene, styles, bounds) {
+export async function shoppers(scene, styles, bounds) {
+  const women = await loadWomen()
   const { group, part, batch } = crowd(scene)
-  const actors = styles.map(([profile, side]) => person(group, part, profile, side))
+  const actors = styles.map(([profile, side]) => person(scene, women, group, part, profile, side))
   return batch(actors, 'Тени покупателей Юрматы', bounds)
 }
 

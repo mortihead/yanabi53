@@ -171,7 +171,7 @@ const result = await build({
  if(Math.abs(facadeX(7.5,39.77,2.11)[0]-7)>.01 || facadeX(7.5,42.1325,2.11)[0]<7.05)
    throw Error('У угла дома 51 должно быть одно окно с решёткой')
  if(facadeX(9,42.41,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#yard201','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yurmaty','#crossing53','#market-gate','#yanabi-north','#north68','#east68','#20-2','#entry202','#22А','#262','#school','#yard49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus','#passengers','#cool-man','#driver','#dok-view','#dok','#stop-rail','#stop-school','#stop-ferina']){
+ for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#yard201','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yurmaty','#shoppers','#crossing53','#market-gate','#yanabi-north','#north68','#east68','#20-2','#entry202','#22А','#262','#school','#yard49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus','#passengers','#cool-man','#driver','#dok-view','#dok','#stop-rail','#stop-school','#stop-ferina']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
@@ -344,6 +344,18 @@ const result = await build({
  if(pedestrians.count!==20)throw Error('Очередь у павильона не собралась')
  const customers=testScene.getObjectByName('Тени покупателей Юрматы')
  if(customers.count!==13)throw Error('Не все покупатели появились на рынке')
+ const women=['Modern Indian Woman','Maxine','Woman'].map(name=>{
+   const models=testScene.children.filter(node=>node.name===name)
+   const shopper=models.find(node=>node.getObjectByName('Сумка с покупками'))
+   const passenger=models.find(node=>node.position.x> -27&&node.position.x< -23&&node.position.z>25&&node.position.z<46)
+   const body=node=>node.children.find(child=>child.isSkinnedMesh)
+   if(!shopper||!body(shopper)?.material.map.image.width)throw Error('Не загружена покупательница '+name)
+   const other=models.find(node=>node!==shopper)
+   if(!other||body(other).skeleton===body(shopper).skeleton||body(other).geometry!==body(shopper).geometry)
+     throw Error('Неверное копирование скелета или геометрии '+name)
+   return {shopper,passenger,bag:shopper.getObjectByName('Сумка с покупками'),walked:false}
+ })
+ if(women.filter(w=>w.passenger).length<2)throw Error('Пассажирки не появились у обеих дверей')
  const hull=barriers.at(-1)
  const carMesh=testScene.getObjectByName('Седан')
  const frontWheel=carMesh.getObjectByName('wheel-front-left')
@@ -367,6 +379,13 @@ const result = await build({
  const positions=customers.instanceMatrix.array
  const startY=positions[6*16+14]
  function checkMarket(){
+   for(const woman of women){
+     const {bag,shopper}=woman
+     const vertical=new T.Vector3(0,1,0).transformDirection(bag.matrixWorld)
+     if(!(vertical.y>.98&&bag.position.length()<.13))throw Error('Неверная поза сумки '+shopper.name)
+     const leg=side=>shopper.getObjectByName(side+'UpLeg')
+     if(Math.abs(leg('Left').rotation.x-leg('Right').rotation.x)>.25)woman.walked=true
+   }
    for(let k=0;k<customers.count;k++){
      const u=positions[k*16+12],v=positions[k*16+14]
      if(u< -44.4)fromMarket.add(k)
@@ -392,6 +411,10 @@ const result = await build({
    }
 
    if(visits===0 && hand.getWorldPosition(new T.Vector3()).y>1.5)saluted=true
+   if(visits===1&&testBus.speed>0)for(const {passenger} of women){
+     if(passenger&&(passenger.position.y!==1||passenger.getObjectByName('Hips').position.y>.6))
+       throw Error('Пассажирка не села в автобус '+passenger.name)
+   }
    if(testBus.speed>0 && visits===1 && cool.position.y===1 && coolHips.position.y<.65)coolSeated=true
    if(testBus.doors===1 && driverHead.rotation.y<-.4)checkedDoors=true
    if(wheel.rotation.z<-.3)steered=true
@@ -436,6 +459,7 @@ const result = await build({
    open=testBus.doors===1
    if(hull[0]>294 && hull[1]>100)opposite=true
  }
+ if(women.some(w=>!w.walked))throw Error('Не отработала ходьба покупательницы')
  if(!walked||atHouse.size!==6)throw Error('Не завершена прогулка вдоль рынка или переход к дому 53 '+atHouse.size)
  if(!alighted||!boarded)throw Error('Не завершён обмен пассажиров')
  if(visits!==6||!opposite)throw Error('ЛиАЗ не прошёл полный круг '+visits)

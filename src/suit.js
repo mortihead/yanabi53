@@ -1,3 +1,4 @@
+import { legPose, strideAt } from './gait.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import suit from './models/man_in_suit.glb'
@@ -13,17 +14,8 @@ async function loadSuit() {
   return mesh
 }
 
-const { sin, cos, PI, hypot, atan2, acos } = Math
-const { lerp, damp, clamp } = T.MathUtils
-
-// Длины берём из привязки модели. Колено сгибается, пока опорная стопа остаётся на земле.
-function legPose({ thigh, knee, ankle, upper, lower }, down, forward, toe) {
-  const reach = clamp(hypot(down, forward), Math.abs(upper - lower) + 0.001, upper + lower)
-  const angle = acos(clamp((reach * reach - upper * upper - lower * lower) / (2 * upper * lower), -1, 1))
-  thigh.rotation.x = atan2(forward, down) + atan2(lower * sin(angle), upper + lower * cos(angle))
-  knee.rotation.x = -angle
-  ankle.rotation.x = toe - thigh.rotation.x - knee.rotation.x
-}
+const { sin, cos, PI } = Math
+const { lerp, damp } = T.MathUtils
 
 export async function suitPassenger() {
   const mesh = await loadSuit()
@@ -74,9 +66,7 @@ export async function suitPassenger() {
       const { s, arm, elbow } = leg
       const step = (phase + (s === 1 ? 0 : PI)) % (2 * PI)
       const lift = Math.max(0, sin(step)) ** 2 * motion
-      // Во время опоры стопа идёт назад с той же скоростью, что и корпус вперёд.
-      const k = (step % PI) / PI
-      const stride = step < PI ? 2 * T.MathUtils.smoothstep(k, 0, 1) - 1 : 1 - 2 * k
+      const stride = strideAt(step)
       const forward = halfStep * stride * motion + 0.405 * seated
       const down = hips.position.y - 0.085 - lift * (0.094 + 0.16 * climb)
       legPose(leg, down, forward, -0.18 * lift)

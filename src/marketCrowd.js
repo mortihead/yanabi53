@@ -71,10 +71,10 @@ function walk(actor, path, time, clock, dt, paused) {
   actor.pose(clock, dt, speed, 0, 0, 0)
 }
 
-export function marketCrowd(scene) {
+export async function marketCrowd(scene) {
   // Общая граница для отсечения группы за пределами кадра на всём маршруте.
   const bounds = new Sphere(new Vector3(-39, 1, -2), 50)
-  const { actors, draw } = shoppers(
+  const { actors, draw } = await shoppers(
     scene,
     [
       [1, 1],

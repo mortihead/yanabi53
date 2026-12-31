@@ -104,7 +104,7 @@ export async function traffic(scene) {
     const type = [0, 1, 0, 2, 0, 1, 0, 0][i % 8]
     return car(scene, templates[type].scene, type, i, i < 6 ? 1 : -1)
   })
-  const market = marketCrowd(scene)
+  const market = await marketCrowd(scene)
   const bus = { s: 0, speed: 0, direction: 1, half: 5.345 }
   const vehicles = [...cars, bus]
   function reset(s) {
