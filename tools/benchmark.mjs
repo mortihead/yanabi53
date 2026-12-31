@@ -10,9 +10,10 @@ const result = await build({
     contents:
       script +
       `
-    window.sampleView = (hash) => {
+    window.sampleView = async (hash) => {
       if (!viewpoints.has(hash)) throw Error('Неизвестный ракурс ' + hash)
       openView(hash)
+      await regions.update(x, y, true)
       const gl = renderer.getContext()
       const pixel = new Uint8Array(4)
       renderer.info.autoReset = false

@@ -61,23 +61,71 @@ function shoppingBag(parent, part, index) {
 // Локальный ноль у подошв, направление взгляда вдоль -Z.
 function person(women, part, { model, tint, suit, coat }, bagSide = 0, index = 0) {
   const makeBag = (hand) => shoppingBag(hand, part, index)
-  if (suit) return suitPassenger(suit, bagSide, makeBag)
-  if (coat) return coolPassenger(coat, bagSide, makeBag)
+  if (suit !== undefined) return suitPassenger(suit, bagSide, makeBag)
+  if (coat !== undefined) return coolPassenger(coat, bagSide, makeBag)
   return createWoman(women, model, tint, bagSide, makeBag)
 }
 
-export async function people(scene, extra) {
-  const { part, batch } = crowd(scene)
-  const [man, cool, women] = await Promise.all([suitPassenger(), coolPassenger(), loadWomen()])
-  const queue = profiles.map((profile) => person(women, part, profile))
-  // Первые пассажиры у дверей сохраняют исходные образы и приветствие.
-  queue.unshift(man)
-  queue.splice(2, 0, cool)
-  for (let i = 0; i < extra; i++) queue.push(person(women, part, profiles[(i * 3 + 1) % profiles.length]))
-  return batch(await Promise.all(queue), 'Тени пассажиров на тротуаре')
+// Очереди переходят с остановки в автобус и обратно. Пока группа далеко,
+// достаточно хранить положение и последнюю позу для её первого кадра.
+function localCrowd(regions, count, load) {
+  const actors = Array.from({ length: count }, () => ({
+    root: new T.Group(),
+    pose(...args) {
+      this.last = args
+    },
+  }))
+  const near = (x, y, r) => actors.some(({ root: { position: p } }) => Math.hypot(p.x - x, p.z - y) < r)
+  let batch
+  const group = regions.add(near, 52, async (parent) => {
+    batch = await load(parent)
+    batch.actors.forEach(({ root, pose }, i) => {
+      const actor = actors[i]
+      root.position.copy(actor.root.position)
+      root.rotation.copy(actor.root.rotation)
+      if (actor.last) pose(...actor.last)
+      actor.root = root
+      actor.pose = (...args) => {
+        if (group.visible) pose(...args)
+      }
+    })
+    batch.draw()
+  })
+  return {
+    actors,
+    draw() {
+      if (group.visible) batch.draw()
+    },
+  }
 }
 
-export async function shoppers(scene, styles, bounds) {
+export async function people(scene, extra, regions) {
+  // У дверей остаются знакомые пассажиры в костюме и в очках.
+  const queue = [{ suit: null }, profiles[0], { coat: null }, ...profiles.slice(1)]
+  for (let i = 0; i < extra; i++) queue.push(profiles[(i * 3 + 1) % profiles.length])
+  async function passengers(parent, group) {
+    const { part, batch } = crowd(parent)
+    const women = await loadWomen()
+    const actors = await Promise.all(group.map((profile) => person(women, part, profile)))
+    return batch(actors, 'Тени пассажиров на тротуаре')
+  }
+  if (!regions) return passengers(scene, queue)
+  // Четвёрки перемещаются вместе по маршруту, их состав при посадке не меняется.
+  const groups = []
+  for (let i = 0; i < queue.length; i += 4) {
+    const group = queue.slice(i, i + 4)
+    groups.push(localCrowd(regions, group.length, (parent) => passengers(parent, group)))
+  }
+  return {
+    actors: groups.flatMap((group) => group.actors),
+    draw() {
+      for (const group of groups) group.draw()
+    },
+  }
+}
+
+export async function shoppers(scene, styles, bounds, regions) {
+  if (regions) return localCrowd(regions, styles.length, (group) => shoppers(group, styles, bounds))
   const women = await loadWomen()
   const { part, batch } = crowd(scene)
   const actors = await Promise.all(

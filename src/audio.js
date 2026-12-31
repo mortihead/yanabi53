@@ -1,3 +1,4 @@
+import { resourceBytes } from './resources.js'
 import showers from './sounds/rain.mp3'
 import thunder from './sounds/thunder.mp3'
 import meow from './sounds/meow.mp3'
@@ -10,21 +11,21 @@ let ctx,
   noise,
   nextBird = 0,
   voices,
+  loadingVoices,
   engine,
   weatherSound
 const active = new Set()
+
+async function decode(resource) {
+  const bytes = await resourceBytes(resource)
+  return ctx.decodeAudioData(bytes.buffer)
+}
 
 export function toggle(enabled) {
   if (!enabled) stopSpeech()
   if (!ctx) {
     ctx = new AudioContext()
-    // Декодируем встроенные записи только при первом включении звука.
-    Promise.all([meow, coo].map((bytes) => ctx.decodeAudioData(bytes.buffer)))
-      .then(([cat, pigeon]) => {
-        voices = { cat, pigeon }
-      })
-      .catch((error) => console.warn('Не удалось загрузить голоса животных', error))
-    Promise.all([showers, thunder].map((bytes) => ctx.decodeAudioData(bytes.buffer)))
+    Promise.all([showers, thunder].map(decode))
       .then(([loop, roll]) => {
         weatherSound = makeWeatherSound(loop, roll)
       })
@@ -45,7 +46,7 @@ export function toggle(enabled) {
     breeze.buffer = noise
     breeze.connect(filter).connect(gain).connect(master)
     breeze.start()
-    Promise.all([idle, drive].map((bytes) => ctx.decodeAudioData(bytes.buffer)))
+    Promise.all([idle, drive].map(decode))
       .then(([slow, fast]) => {
         engine = busEngine(slow, fast)
       })
@@ -135,8 +136,7 @@ export function speak(line, x, z, yaw) {
     // Декодируем каждую запись один раз. Пока она загружается, игрок может уйти или открыть карту.
     if (!recordings.has(recording)) {
       recordings.set(recording, null)
-      ctx
-        .decodeAudioData(recording.buffer)
+      decode(recording)
         .then((buffer) => recordings.set(recording, buffer))
         .catch((error) => console.warn('Не удалось загрузить реплику', error))
     }
@@ -228,8 +228,18 @@ function call(animal, buffer, rate, level) {
 }
 
 function animalSounds(now, animals, x, y, yaw) {
+  if (!voices && !loadingVoices && animals) {
+    loadingVoices = Promise.all([meow, coo].map(decode))
+      .then(([cat, pigeon]) => {
+        voices = { cat, pigeon }
+      })
+      .catch((error) => console.warn('Не удалось загрузить голоса животных', error))
+      .finally(() => {
+        loadingVoices = null
+      })
+  }
   if (!voices) return
-  const speaker = animals.listen(now, x, y)
+  const speaker = animals?.listen(now, x, y)
   if (speaker) {
     const rate = speaker.pitch + Math.random() * 0.06
     if (speaker.kind === 'cat') call(speaker, voices.cat, rate, 0.72)

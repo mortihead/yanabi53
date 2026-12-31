@@ -80,8 +80,8 @@ function follow(actor, path, time, dt, facing) {
   return [lerp(x, x1, k), lerp(z, z1, k), lerp(h, h1, k), seated, speed, actor.heading]
 }
 
-export async function busCrowd(scene, root, doors) {
-  const { actors, draw } = await people(scene, (stops.length - 1) * 4)
+export async function busCrowd(scene, root, doors, regions) {
+  const { actors, draw } = await people(scene, (stops.length - 1) * 4, regions)
   const paths = [
     route(doors[0], 2, false, false),
     route(doors[0], 3, true, false),

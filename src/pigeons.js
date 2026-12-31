@@ -6,13 +6,13 @@ import model from './models/pigeon.glb'
 const { sin, cos, PI } = Math
 const { clamp, smoothstep } = T.MathUtils
 
-export async function pigeonFactory(scene, shadow) {
+export async function pigeonFactory() {
   const { scene: source, animations } = await embedded(model)
   const map = source.getObjectByName('Pigeon').material.map
   const coats = [0xffffff, 0xbec9da, 0xe9e2dd].map(
     (color) => new T.MeshLambertMaterial({ map, color, side: T.DoubleSide }),
   )
-  return (index, home, away, delay) => {
+  return (scene, shadow, index, home, away, delay) => {
     const body = new T.Group()
     const rig = clone(source)
     const mesh = rig.getObjectByName('Pigeon')

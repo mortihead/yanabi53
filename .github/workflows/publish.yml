@@ -35,6 +35,13 @@ jobs:
           name: Yanabi53
           path: Yanabi53.html
           retention-days: 14
+      - name: Сборка для второго сервера
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v6
+        with:
+          name: server
+          path: server-dist/
+          retention-days: 14
       - name: Сборка для публикации
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
@@ -73,12 +80,10 @@ jobs:
           cache: npm
       - uses: actions/download-artifact@v8
         with:
-          name: github-pages
+          name: server
+          path: dist
       - name: Подготовка проверенной сборки
-        run: |
-          mkdir dist
-          tar -xf artifact.tar -C dist
-          npm ci --ignore-scripts
+        run: npm ci --ignore-scripts
       - name: Публикация на сервере
         shell: bash
         env:

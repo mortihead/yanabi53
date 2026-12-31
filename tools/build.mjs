@@ -1,39 +1,94 @@
 import { build } from 'esbuild'
 import { gzipSync } from 'node:zlib'
-import { mkdir, readFile, writeFile, copyFile, stat } from 'node:fs/promises'
-await mkdir('dist', { recursive: true })
+import { createHash } from 'node:crypto'
+import { basename } from 'node:path'
+import { mkdir, readFile, readdir, writeFile, copyFile, stat, rm } from 'node:fs/promises'
+
 const html = await readFile('src/index.html', 'utf8'),
   css = await readFile('src/game.css', 'utf8')
-const result = await build({
-  entryPoints: ['src/game.js'],
-  minify: true,
-  bundle: true,
-  loader: { '.mp3': 'binary' },
-  // Сжимаем каждую модель до включения в JS, чтобы сохранить автономный HTML и уложиться в 8 МиБ.
-  plugins: [
-    {
-      name: 'gzip-glb',
-      setup(build) {
-        build.onLoad({ filter: /\.glb$/ }, async ({ path }) => ({
-          contents: gzipSync(await readFile(path)),
-          loader: 'binary',
-        }))
-      },
-    },
+const server = 'server-dist'
+await rm('dist/assets', { recursive: true, force: true })
+await mkdir('dist/assets', { recursive: true })
+await mkdir(server, { recursive: true })
+
+// Одна копия общих моделей на несколько остановок, дворов или подъездов.
+const packages = {
+  transport: [
+    'vaz2110.glb',
+    'vaz2107.glb',
+    'granta.glb',
+    'volga.glb',
+    'etalon.glb',
+    'defender.glb',
+    'gazelle.glb',
+    'lanos.glb',
+    'man_in_suit.glb',
   ],
-  write: false,
-  format: 'iife',
-  target: 'es2020',
-  legalComments: 'inline',
-})
-const js = result.outputFiles[0].text
-await writeFile('dist/game.js', js)
-await writeFile('dist/game.css', css)
-await writeFile('dist/index.html', html)
-await copyFile('node_modules/three/LICENSE', 'dist/three-license.txt')
+  crowds: ['cool_man.glb', 'maxine.glb', 'modern_indian_woman.glb', 'woman.glb'],
+  yards: ['cat_walk.glb', 'pigeon.glb', 'meow.mp3', 'coo.mp3'],
+  neighbours: [
+    'gopnik.glb',
+    ...(await readdir('src/sounds'))
+      .filter((name) => name.startsWith('gopnik-') && name.endsWith('.mp3'))
+      .sort(),
+  ],
+  ambience: ['rain.mp3', 'thunder.mp3', 'liaz-idle.mp3', 'liaz-drive.mp3'],
+}
+const resources = new Map()
+for (const [area, names] of Object.entries(packages)) {
+  const buffers = await Promise.all(
+    names.map(async (name) =>
+      name.endsWith('.glb') ? gzipSync(await readFile('src/models/' + name)) : readFile('src/sounds/' + name),
+    ),
+  )
+  const data = Buffer.concat(buffers)
+  const hash = createHash('sha256').update(data).digest('hex').slice(0, 12)
+  const url = 'assets/' + area + '-' + hash + '.bin'
+  await writeFile('dist/' + url, data)
+  let offset = 0
+  names.forEach((name, i) => {
+    const bytes = buffers[i]
+    resources.set(name, { web: [url, offset, bytes.length, data.length], inline: bytes.toString('base64') })
+    offset += bytes.length
+  })
+}
+
+async function bundle(mode) {
+  const result = await build({
+    entryPoints: ['src/game.js'],
+    minify: true,
+    bundle: true,
+    plugins: [
+      {
+        name: 'district-resources',
+        setup(build) {
+          build.onLoad({ filter: /\.(glb|mp3)$/ }, ({ path }) => {
+            const resource = resources.get(basename(path))
+            if (!resource) throw Error('Укажите пакет для ' + path)
+            return { contents: 'export default ' + JSON.stringify(resource[mode]), loader: 'js' }
+          })
+        },
+      },
+    ],
+    write: false,
+    format: 'iife',
+    target: 'es2020',
+    legalComments: 'inline',
+  })
+  return result.outputFiles[0].text
+}
+
+const [web, js] = await Promise.all([bundle('web'), bundle('inline')])
+for (const dir of ['dist', server]) {
+  await writeFile(dir + '/game.js', dir === server ? js : web)
+  await writeFile(dir + '/game.css', css)
+  await writeFile(dir + '/index.html', html)
+  await copyFile('node_modules/three/LICENSE', dir + '/three-license.txt')
+}
 await writeFile(
   'Yanabi53.html',
-  html.replace('</body>', '<!--\n' + (await readFile('node_modules/three/LICENSE','utf8')) + '-->\n</body>')
+  html
+    .replace('</body>', '<!--\n' + (await readFile('node_modules/three/LICENSE', 'utf8')) + '-->\n</body>')
     .replace('<link rel="stylesheet" href="game.css">', () => '<style>' + css + '</style>')
     .replace(
       '<script src="game.js"></script>',
@@ -44,7 +99,7 @@ await writeFile(
 // На сервере проверяется размер всего tar. GNU tar добавляет заголовки,
 // два завершающих блока и выравнивает архив до 20 блоков по 512 байт.
 const files = ['game.css', 'game.js', 'three-license.txt', 'index.html']
-const sizes = await Promise.all(files.map((file) => stat('dist/' + file)))
+const sizes = await Promise.all(files.map((file) => stat(server + '/' + file)))
 const blocks = sizes.reduce((n, file) => n + 1 + Math.ceil(file.size / 512), 2)
 const archive = Math.ceil(blocks / 20) * 10240
 const limit = 8 * 1024 * 1024

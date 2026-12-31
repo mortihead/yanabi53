@@ -372,14 +372,14 @@ function model(root) {
 
 const smooth = T.MathUtils.smoothstep
 
-export async function createBus(scene) {
+export async function createBus(scene, regions) {
   const root = new T.Group()
   scene.add(root)
   const { wheels, doors, wipers } = model(root)
   const [crowd, drive, cars] = await Promise.all([
-    busCrowd(scene, root, doorOffsets),
+    busCrowd(scene, root, doorOffsets, regions),
     driver(root, assembly),
-    traffic(scene),
+    traffic(scene, regions),
   ])
   const body = [0, 0, 1.26, 5.345, 1, 0]
   barriers.push(body)

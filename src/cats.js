@@ -80,7 +80,7 @@ function standingPose(walk) {
   return new T.AnimationClip('Stand', 1, tracks)
 }
 
-export async function catFactory(scene, shadow) {
+export async function catFactory() {
   const {
     scene: source,
     animations: [walk],
@@ -95,7 +95,7 @@ export async function catFactory(scene, shadow) {
     depthWrite: false,
   })
 
-  return (ginger, route) => {
+  return (scene, shadow, ginger, route) => {
     const body = new T.Group()
     const cat = clone(source)
     const scale = ginger ? 0.0105 : 0.0099

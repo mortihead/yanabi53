@@ -1,3 +1,4 @@
+import { createRegions } from './regions.js'
 import { updateDetail } from './staticBatches.js'
 import { stops, ring } from './ring.js'
 import { puddles } from './puddles.js'
@@ -113,6 +114,7 @@ const viewpoints = new Map([
   ['#yanabi-south', [-26, 28.8, -0.77, 0.35]],
   ['#yurmaty', [-36.5, 0.7, -2.695, -0.095]],
   ['#shoppers', [-44.56, 5.26, -2.14, -0.225]],
+  ['#traffic', [-28.65, -11.15, 2.025, -0.175]],
   ['#crossing53', [-43.67, -9.27, -0.626, -0.086]],
   ['#market-gate', [-42, -12.6, -3.085, 0.09]],
   ['#yanabi-north', [-32, 5.6, 0.73, 0.23]],
@@ -189,7 +191,9 @@ function openView(hash = location.hash) {
   if (windowView)
     toast(touch ? 'Сдвиньте джойстик, чтобы выйти во двор' : 'Вид из окна · WASD для выхода во двор')
 }
-addEventListener('hashchange', () => openView())
+const regions = createRegions(scene, () => {
+  dirty = true
+})
 const keys = new Set(),
   visited = new Set()
 function updateFov() {
@@ -220,9 +224,10 @@ async function init() {
   trees()
   landscaping()
   updateWater = puddles()
-  ;[updateGopniks, animals] = await Promise.all([createGopniks(scene), createAnimals(scene)])
+  updateGopniks = await createGopniks(scene, regions)
+  animals = await createAnimals(scene, regions)
   finish()
-  bus = await createBus(scene)
+  bus = await createBus(scene, regions)
   rider = passenger(bus)
   weather = createWeather(scene, bus, () => {
     if (sound && playing) playThunder()
@@ -241,7 +246,9 @@ async function init() {
   resize()
   addEventListener('resize', resize)
   if (!document.fullscreenEnabled) $('#full').remove()
+  addEventListener('hashchange', () => openView())
   openView()
+  await regions.update(x, y, true)
   frame(performance.now())
   $('#loading').remove()
 }
@@ -548,6 +555,7 @@ function showMap() {
     ['Детский сад № 264', '#264'],
     ['Дом 53 с бульвара Янаби', '#yanabi-south'],
     ['Киоск и рекламный щит', '#yanabi-north'],
+    ['Машины на бульваре', '#traffic'],
     ['Рынок Юрматы', '#yurmaty'],
     ['У витрин Юрматы', '#shoppers'],
     ['Покупатели на зебре к дому 53', '#crossing53'],
@@ -868,12 +876,13 @@ function frame(now) {
       yaw += angle - bus.angle
     } else if (wasAboard) disembark()
     rideControls()
+    regions.update(x, y)
     dialogue = updateGopniks(dt, windowView || rider.aboard ? Infinity : x, y, sound)
     animals.update(dt, windowView || rider.aboard ? Infinity : x, y)
     if (sound)
       audioTick(
         step,
-        animals,
+        animals.active ? animals : null,
         windowView ? Infinity : x,
         y,
         yaw,

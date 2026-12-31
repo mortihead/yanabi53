@@ -249,7 +249,7 @@ const result = await build({
  if(Math.abs(facadeX(7.5,39.77,2.11)[0]-7)>.01 || facadeX(7.5,42.1325,2.11)[0]<7.05)
    throw Error('У угла дома 51 должно быть одно окно с решёткой')
  if(facadeX(9,42.41,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#yard201','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yurmaty','#shoppers','#crossing53','#market-gate','#yanabi-north','#north68','#east68','#20-2','#entry202','#22А','#262','#school','#yard49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus','#passengers','#cool-man','#driver','#dok-view','#dok','#stop-rail','#stop-school','#stop-ferina']){
+ for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#yard201','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yurmaty','#shoppers','#traffic','#crossing53','#market-gate','#yanabi-north','#north68','#east68','#20-2','#entry202','#22А','#262','#school','#yard49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus','#passengers','#cool-man','#driver','#dok-view','#dok','#stop-rail','#stop-school','#stop-ferina']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
@@ -452,10 +452,19 @@ const result = await build({
  })
  if(women.filter(w=>w.passenger).length<2)throw Error('Пассажирки не появились у обеих дверей')
  const hull=barriers.at(-1)
- const carMesh=testScene.getObjectByName('Седан')
+ const fleet=testScene.children.filter(node=>node.userData.paint)
+ if(fleet.length!==16 || new Set(fleet.map(c=>c.name)).size!==8)throw Error('Неполный набор автомобилей')
+ for(const car of fleet){
+   const same=fleet.filter(c=>c.name===car.name)
+   if(same.length!==2||same[0].userData.paint===same[1].userData.paint)throw Error('Нет двух расцветок '+car.name)
+   const body=car.getObjectByName('body')
+   const surfaces=new Set(body.geometry.attributes._surface.array)
+   if(!surfaces.has(1)||!surfaces.has(2)||!surfaces.has(3))throw Error('Нет краски, стёкол или фар '+car.name)
+   if(car.children.filter(n=>n.name.startsWith('wheel-')).length!==4)throw Error('Нет четырёх колёс '+car.name)
+ }
+ const carMesh=testScene.getObjectByName('ВАЗ-2110')
  const frontWheel=carMesh.getObjectByName('wheel-front-left')
  const startCar=carMesh.position.clone()
- if(!carMesh.getObjectByName('body').material.map.image.width)throw Error('Не загружена текстура машины')
  const moving=barriers.slice(startVehicles)
  const nearby=barriers.slice(0,startVehicles).filter(([x,y])=>x<-19 || x>285 || y< -22 || y>230)
  if(moving.length!==17)throw Error('Не загружены автомобили')

@@ -30,7 +30,10 @@ export function loadWomen() {
       })
       return scene
     }),
-  ))
+  ).catch((error) => {
+    templates = undefined
+    throw error
+  }))
 }
 
 // Перекат кеда с пятки на носок. Координаты крайних точек подошвы относительно щиколотки

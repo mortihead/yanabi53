@@ -198,7 +198,23 @@ function turnTo(person, x, z) {
   return Math.atan2(Math.sin(delta), Math.cos(delta)) * person.mirror
 }
 
-export async function createGopniks(scene) {
+export async function createGopniks(scene, regions) {
+  // Препятствия и контактные тени входят в статическую часть сцены.
+  for (const [x, z, y, angle, scale] of spots) {
+    const size = Math.abs(scale)
+    block(x, z, 0.69 * size, 0.64 * size, -angle)
+    shadow(x, z, 1.43 * size, 1.25 * size, -angle, y + 0.009)
+  }
+  if (!regions) return neighbours(scene)
+  let update
+  const near = (x, y, r) => spots.some(([u, v]) => Math.hypot(x - u, y - v) < r)
+  regions.add(near, 48, async (group) => {
+    update = await neighbours(group)
+  })
+  return (...args) => update?.(...args)
+}
+
+async function neighbours(scene) {
   const { scene: source, animations } = await embedded(model)
   const smoke = smokeTexture()
   const map = source.getObjectByName('Gopnik').material.map
@@ -223,8 +239,6 @@ export async function createGopniks(scene) {
     root.scale.set(scale, size, size)
     root.rotation.y = angle
     scene.add(root)
-    block(x, z, 0.69 * size, 0.64 * size, -angle)
-    shadow(x, z, 1.43 * size, 1.25 * size, -angle, y + 0.009)
     const neck = root.getObjectByName('Neck')
     const back = root.getObjectByName('Back')
     const jaw = root.getObjectByName('Jaw')
@@ -297,7 +311,11 @@ export async function createGopniks(scene) {
         const phrase = pair[index]
         // Оставляем короткую реплику на экране чуть дольше движения губ.
         if (elapsed >= 0 && elapsed < Math.max(1.7, phrase.duration + 0.08)) {
-          line = { person: chatting && index ? second : first, ...phrase, speaking: elapsed < phrase.duration }
+          line = {
+            person: chatting && index ? second : first,
+            ...phrase,
+            speaking: elapsed < phrase.duration,
+          }
         }
       }
       animate(first, second, t, chatting, line?.person === first && line.speaking, px, pz, dt)
@@ -323,11 +341,6 @@ function animate(person, friend, t, chatting, speaking, px, pz, dt) {
   neck.rotation.y = person.yaw * (1 - drinking)
   neck.rotation.x = lerp(person.pitch, neck.rotation.x, drinking)
   jaw.rotation.x = speaking ? -0.065 * (1 + Math.sin(t * 27) * Math.cos(t * 7)) : 0
-  back.rotation.x = damp(
-    back.rotation.x,
-    0.017 * Math.sin(t * 2.51 + phase) + (speaking ? -0.035 : 0),
-    7,
-    dt,
-  )
+  back.rotation.x = damp(back.rotation.x, 0.017 * Math.sin(t * 2.51 + phase) + (speaking ? -0.035 : 0), 7, dt)
   puff?.(t - 4.45, distance < 12)
 }

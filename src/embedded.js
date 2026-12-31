@@ -1,8 +1,10 @@
+import { resourceBytes } from './resources.js'
 import { Texture, RepeatWrapping } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 // Изображения уже в GLB. Декодируем их в памяти, чтобы не делать запросы к blob: при строгой политике сервера.
-export async function embedded(model) {
+export async function embedded(resource) {
+  const model = await resourceBytes(resource)
   const loader = new GLTFLoader()
   loader.register((parser) => ({
     name: 'EmbeddedImages',

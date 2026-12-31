@@ -64,7 +64,10 @@ function carry(root, side, joint, makeBag) {
 }
 
 export async function coolPassenger(outfit, bagSide, makeBag) {
-  const source = await (template ??= loadCoolMan())
+  const source = await (template ??= loadCoolMan().catch((error) => {
+    template = undefined
+    throw error
+  }))
   const scene = clone(source.scene)
   const { animations } = source
   dress(scene, outfit)
