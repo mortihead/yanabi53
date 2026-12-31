@@ -27,7 +27,7 @@ const result = await build({
      throw Error('Этикетка Медовое отсутствует или отражена зеркально')
  }
  const neck=byStop[0].getObjectByName('Neck')
- updateLocals(1,-25,32)
+ const firstGreeting=updateLocals(1,-25,32)
  const glance=neck.rotation.x
  updateLocals(1,20,20)
  if(!(glance>.14&&Math.abs(neck.rotation.x)<.06))throw Error('Нет реакции на прохожего')
@@ -44,7 +44,7 @@ const result = await build({
    return lines
  }
  const phrases=talk(3.1,14.95,5.86)
- if(phrases.map(l=>l.text).join(' ')!=='Эй, есть сигаретка? А если найду?'||
+ if(phrases.length!==2||phrases[0].text===firstGreeting.text||
     phrases[0].person!==phrases[1].person)throw Error('Обращение у дома 53')
  const courtyardLines=talk(8.7,14.95,5.86)
  if(courtyardLines.at(-1)?.text!=='Ага. Вон, на асфальте.')throw Error('Нет ответа у подъезда')
@@ -61,16 +61,28 @@ const result = await build({
  const replies=talk(19,-25,32)
  if(replies.length!==2||replies[0].person===replies[1].person||replies[0].text!=='Слышь, сто десятый ушёл?')
    throw Error('Разговор у остановки или повторное обращение без ухода')
- const clips=new Set([...phrases,...courtyardLines,...replies].map(l=>l.recording))
- if(clips.size!==6)throw Error('Для каждой реплики нужна отдельная запись')
- const decoder=new OfflineAudioContext(1,1,24000)
- for(const clip of clips){
-   const buffer=await decoder.decodeAudioData(clip.slice().buffer)
-   if(buffer.duration<.8||buffer.duration>2.5||!buffer.getChannelData(0).some(v=>Math.abs(v)>.04))
-     throw Error('Пустая или обрезанная реплика')
+ // Быстро возвращаемся, не дожидаясь окончания разговора. Проверяем два полных круга.
+ const startsOfGreetings=[firstGreeting.text,phrases[0].text,callout[0].text]
+ const clips=new Map([...phrases,...courtyardLines,...replies,...callout].map(l=>[l.recording,l.duration]))
+ for(let i=3;i<18;i++){
+   if(talk(.08,Infinity,0).length)throw Error('Обращение слышно издали')
+   const silent=talk(.8,-25,32,false)
+   const lines=talk(3.2,-25,32)
+   if(lines.length!==2||silent[0]?.text!==lines[0].text||lines[0].text===startsOfGreetings.at(-1))
+     throw Error('Повтор при возвращении или смена реплики при включении звука')
+   startsOfGreetings.push(lines[0].text)
+   for(const line of lines)clips.set(line.recording,line.duration)
  }
- if(talk(1,Infinity,0).length||talk(1,-25,32)[0]?.text!=='Эй, есть сигаретка?')
-   throw Error('Реакция на уход и возвращение')
+ for(const round of [startsOfGreetings.slice(0,9),startsOfGreetings.slice(9)]){
+   if(new Set(round).size!==9||!round.includes('Эй, есть сигаретка?'))throw Error('Неполный набор обращений')
+ }
+ if(clips.size!==22)throw Error('Для каждой реплики нужна отдельная запись')
+ const decoder=new OfflineAudioContext(1,1,24000)
+ for(const [clip,duration] of clips){
+   const buffer=await decoder.decodeAudioData(clip.slice().buffer)
+   if(!(Math.abs(duration-buffer.duration)<.05)||buffer.duration<.8||buffer.duration>2.5||!buffer.getChannelData(0).some(v=>Math.abs(v)>.04))
+     throw Error('Пустая реплика или время анимации не соответствует записи')
+ }
  finish()
  scene.updateMatrixWorld(true)
  // Проверяем реальные поверхности в собранной сцене. Первый луч попадает в
@@ -635,9 +647,18 @@ const result = await build({
  if(strikes!==1)throw Error('Гром при обычном дожде')
  storm.set(0)
  barriers.length=startVehicles
- animals=createAnimals(new T.Scene())
+ animals=await createAnimals(new T.Scene())
  const {birds,cats}=animals
  const starts=cats.map(cat=>cat.body.position.clone())
+ const catParts=cats.map(({body})=>body.getObjectByName('Object_7'))
+ if(catParts.some(p=>!p?.isSkinnedMesh)||new Set(catParts.map(p=>p.skeleton)).size!==5||
+    new Set(catParts.map(p=>p.material)).size!==2)throw Error('Не загружены скелеты или окрасы кошек')
+ const pawHeight=(body,name)=>body.worldToLocal(body.getObjectByName(name).getWorldPosition(new T.Vector3())).y
+ const paws=['cat_bip-L-Toe0_48','cat_bip-R-Toe0_53','cat_bip-L-Finger0_33','cat_bip-R-Finger0_41']
+ for(const {body} of cats)for(const paw of paws){
+   if(!(Math.abs(pawHeight(body,paw))<.018))throw Error('В стойке лапа не на земле')
+ }
+ let raised=false
  const homes=birds.map(bird=>bird.body.position.clone())
  if(homes.filter(p=>p.x>26 && p.x<32 && p.z>112 && p.z<114 && p.y>2).length!==4)
    throw Error('Нет голубей на навесе над контейнерами дома 49')
@@ -660,12 +681,14 @@ const result = await build({
  const landed=new Set()
  for(let i=0;i<500;i++){
    animals.update(.04,-20,21)
+   if(i<100 && pawHeight(cats[0].body,paws[0])>.035)raised=true
    birds.forEach(({body},j)=>{
      const p=body.position
      if(p.y<.1 && p.distanceTo(homes[j])>5)landed.add(j)
    })
  }
  if(landed.size!==birds.length)throw Error('Не все голуби долетели до проезда')
+ if(!raised)throw Error('При ходьбе кошка не поднимает лапу')
  if(cats.length!==5 || cats.some((cat,i)=>cat.body.position.distanceTo(starts[i])<1))throw Error('Кошки не гуляют по двору')
  x=-22.2;y=28.7
  // Проверяем ступени, дорожку вдоль парковки и подход к карусели.

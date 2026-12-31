@@ -221,7 +221,7 @@ async function init() {
   updateWater = puddles()
   updateGopniks = await createGopniks(scene)
   finish()
-  animals = createAnimals(scene)
+  animals = await createAnimals(scene)
   bus = await createBus(scene)
   rider = passenger(bus)
   weather = createWeather(scene, bus, () => {

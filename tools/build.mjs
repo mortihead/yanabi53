@@ -1,4 +1,5 @@
 import { build } from 'esbuild'
+import { gzipSync } from 'node:zlib'
 import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises'
 await mkdir('dist', { recursive: true })
 const html = await readFile('src/index.html', 'utf8'),
@@ -7,7 +8,19 @@ const result = await build({
   entryPoints: ['src/game.js'],
   minify: true,
   bundle: true,
-  loader: { '.mp3': 'binary', '.glb': 'binary' },
+  loader: { '.mp3': 'binary' },
+  // Сжимаем каждую модель до включения в JS, чтобы сохранить автономный HTML и уложиться в 8 МиБ.
+  plugins: [
+    {
+      name: 'gzip-glb',
+      setup(build) {
+        build.onLoad({ filter: /\.glb$/ }, async ({ path }) => ({
+          contents: gzipSync(await readFile(path)),
+          loader: 'binary',
+        }))
+      },
+    },
+  ],
   write: false,
   format: 'iife',
   target: 'es2020',

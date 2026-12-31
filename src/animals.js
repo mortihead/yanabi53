@@ -1,9 +1,9 @@
 import * as T from 'three'
+import { catFactory } from './cats.js'
 import { ao, PI } from './world.js'
 
 const { sin, cos } = Math
 const sides = [-1, 1]
-const white = 0xf5ebd6
 const asphalt = 0.04
 
 // В локальных координатах зверь смотрит вдоль X, вертикаль Three.js направлена по Y.
@@ -51,85 +51,6 @@ function models(scene) {
     }
   }
   return { root, part, shadow, finish }
-}
-
-function cat({ root, part, shadow }, ginger, route) {
-  const fur = ginger ? 0xd58139 : 0x292935,
-    stripe = ginger ? 0x924724 : 0x191922
-  const body = joint(root),
-    head = joint(body, 0.227, 0.332),
-    shade = shadow(0.94, 0.44)
-  part(body, fur, 0, 0.244, 0, 0.55, 0.211, 0.185)
-  part(body, white, 0.174, 0.241, 0, 0.164, 0.186, 0.173)
-  part(head, fur, 0, 0, 0, 0.195, 0.181, 0.19)
-  part(head, white, 0.07, -0.024, 0, 0.104, 0.085, 0.134)
-  part(head, 0x985e57, 0.12, -0.011, 0, 0.026, 0.018, 0.033)
-  const legs = []
-  for (const s of sides) {
-    const ear = joint(head, -0.015, 0.072, s * 0.059)
-    ear.rotation.x = s * 0.28
-    for (let i = 0; i < 4; i++) part(ear, fur, 0, i * 0.018, 0, 0.066 - i * 0.015, 0.056, 0.075 - i * 0.018)
-    part(ear, 0xd78e81, 0.022, 0.021, 0, 0.022, 0.061, 0.041)
-    part(head, 0xe5ca6c, 0.081, 0.013, s * 0.047, 0.029, 0.033, 0.031)
-    part(head, 0x141418, 0.093, 0.014, s * 0.048, 0.013, 0.028, 0.012)
-    for (const front of sides) {
-      const leg = joint(body, front * 0.16, 0.226, s * 0.054)
-      part(leg, fur, -0.008, -0.064, 0, front === 1 ? 0.069 : 0.097, 0.187, 0.072)
-      part(leg, fur, 0, -0.149, 0, 0.05, 0.135, 0.05)
-      part(leg, white, 0.015, -0.205, 0, 0.082, 0.046, 0.054)
-      legs.push({ leg, phase: (s === 1 ? PI : 0) + (front === 1 ? 0 : 1.75) })
-    }
-  }
-  if (ginger) for (let i = -2; i <= 2; i++) part(body, stripe, i * 0.063, 0.304, 0, 0.028, 0.093, 0.167)
-  const tail = []
-  let link = joint(body, -0.208, 0.26)
-  for (let i = 0; i < 8; i++) {
-    part(link, i === 7 ? white : i % 2 ? stripe : fur, -0.026, 0, 0, 0.083, 0.05, 0.05)
-    tail.push(link)
-    link = joint(link, -0.049)
-  }
-  body.position.set(...route[0])
-  let target = 1,
-    pause = ginger ? 0.75 : 1.4,
-    stride = 0
-  body.rotation.y = ginger ? -1.98 : 2.55
-  function update(dt, time) {
-    const [x, , y] = route[target],
-      pos = body.position
-    const dx = x - pos.x,
-      dy = y - pos.z,
-      distance = Math.hypot(dx, dy)
-    const turn = -Math.atan2(dy, dx) - body.rotation.y
-    const angle = Math.atan2(sin(turn), cos(turn))
-    pause -= dt
-    if (pause < 0.45) body.rotation.y += T.MathUtils.clamp(angle, -dt * 3.6, dt * 3.6)
-    const step = pause <= 0 && Math.abs(angle) < 0.45 ? Math.min(distance, dt * (ginger ? 0.61 : 0.48)) : 0
-    if (step > 0) {
-      pos.x += (step * dx) / distance
-      pos.z += (step * dy) / distance
-      stride += step * 14
-    }
-    if (distance < 0.025) {
-      target = (target + 1) % route.length
-      pause = 1.6 + target * 0.55
-    }
-    shade.position.copy(pos)
-    shade.position.y += 0.009
-    shade.rotation.y = body.rotation.y
-    shade.rotation.order = 'YXZ'
-    for (const { leg, phase } of legs) {
-      const swing = step ? 0.34 * sin(stride + phase) : 0
-      leg.rotation.z = T.MathUtils.damp(leg.rotation.z, swing, 32, dt)
-      leg.position.y = 0.226 + (step ? 0.029 * Math.max(0, cos(stride + phase)) : 0)
-    }
-    head.rotation.y = (step ? 0.09 : 0.47) * sin(time * 1.6)
-    head.rotation.z = step ? 0.05 * cos(stride * 2) : 0.085 * sin(time * 2.35)
-    tail.forEach((node, i) => {
-      node.rotation.z = i === 0 ? -0.63 : i < 5 ? -0.18 : 0.32
-      node.rotation.y = 0.17 * sin(time * 2 - i * 0.47)
-    })
-  }
-  return { body, update, kind: 'cat', pitch: ginger ? 1.01 : 0.88 }
 }
 
 function pigeon({ root, part, shadow }, index, home, away, delay) {
@@ -236,36 +157,37 @@ function pigeon({ root, part, shadow }, index, home, away, delay) {
   }
 }
 
-export function createAnimals(scene) {
+export async function createAnimals(scene) {
   const shapes = models(scene)
+  const cat = await catFactory(scene, shapes.shadow)
   const cats = [
-    cat(shapes, true, [
+    cat(true, [
       [18.28, asphalt, 6.51],
       [19.9, asphalt, 7.68],
       [27, asphalt, 6.39],
       [34.6, asphalt, 7.36],
       [25.2, asphalt, 8.52],
     ]),
-    cat(shapes, false, [
+    cat(false, [
       [39.87, 0.08, 15.64],
       [35, 0.08, 15.82],
       [32, 0.08, 15.48],
       [38, 0.08, 15.91],
       [42.75, 0.08, 15.52],
     ]),
-    cat(shapes, true, [
+    cat(true, [
       [206.9, 0.05, 12.28],
       [203.4, 0.05, 11.68],
       [200.5, 0.05, 10.54],
       [207.9, 0.05, 10.74],
     ]),
-    cat(shapes, true, [
+    cat(true, [
       [27.05, 0.058, 111.58],
       [31.35, 0.058, 111.53],
       [30.68, 0.058, 110.26],
       [26.42, 0.058, 110.32],
     ]),
-    cat(shapes, false, [
+    cat(false, [
       [28.95, 0.058, 110.36],
       [26.97, 0.058, 108.94],
       [21.45, 0.058, 109.02],

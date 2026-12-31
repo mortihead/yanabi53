@@ -1,12 +1,12 @@
 import { legPose, strideAt, swingBag } from './gait.js'
 import * as T from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { embedded } from './embedded.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import suit from './models/man_in_suit.glb'
 
 // Man In Suit, jetsu, CC BY 4.0. Ссылки и описание изменений в README и на карте игры.
 async function loadSuit() {
-  const { scene } = await new GLTFLoader().parseAsync(suit.buffer, '')
+  const { scene } = await embedded(suit)
   const mesh = scene.getObjectByName('Suit')
   mesh.material = new T.MeshLambertMaterial({ vertexColors: true })
   mesh.receiveShadow = true

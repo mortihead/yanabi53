@@ -5,6 +5,22 @@ import { block, shadow } from './world.js'
 import model from './models/gopnik.glb'
 import hey from './sounds/gopnik-hey.mp3'
 import find from './sounds/gopnik-find.mp3'
+import yard from './sounds/gopnik-yard.mp3'
+import remember from './sounds/gopnik-remember.mp3'
+import change from './sounds/gopnik-change.mp3'
+import walk from './sounds/gopnik-walk.mp3'
+import clock from './sounds/gopnik-time.mp3'
+import noon from './sounds/gopnik-noon.mp3'
+import phone from './sounds/gopnik-phone.mp3'
+import mom from './sounds/gopnik-mom.mp3'
+import cat from './sounds/gopnik-cat.mp3'
+import sausage from './sounds/gopnik-sausage.mp3'
+import people from './sounds/gopnik-people.mp3'
+import kidding from './sounds/gopnik-kidding.mp3'
+import hurry from './sounds/gopnik-hurry.mp3'
+import shift from './sounds/gopnik-shift.mp3'
+import local from './sounds/gopnik-local.mp3'
+import market from './sounds/gopnik-market.mp3'
 import bus from './sounds/gopnik-bus.mp3'
 import rode from './sounds/gopnik-rode.mp3'
 import seeds from './sounds/gopnik-seeds.mp3'
@@ -44,18 +60,52 @@ function tracksuit(map, tint) {
 }
 
 const { smoothstep, damp, clamp, lerp } = T.MathUtils
-const greeting = [
-  { text: 'Эй, есть сигаретка?', recording: hey },
-  { text: 'А если найду?', recording: find },
+const greetings = [
+  [
+    { text: 'Эй, есть сигаретка?', recording: hey, duration: 1.96 },
+    { text: 'А если найду?', recording: find, duration: 1.6 },
+  ],
+  [
+    { text: 'Братан, ты с какого двора?', recording: yard, duration: 1.97 },
+    { text: 'А чё я тебя не помню?', recording: remember, duration: 1.3 },
+  ],
+  [
+    { text: 'Слышь, мелочь есть на проезд?', recording: change, duration: 2.28 },
+    { text: 'Хотя я пешком.', recording: walk, duration: 1.21 },
+  ],
+  [
+    { text: 'Земляк, который час?', recording: clock, duration: 1.66 },
+    { text: 'А то мы тут с обеда сидим.', recording: noon, duration: 2.27 },
+  ],
+  [
+    { text: 'Брат, дай позвонить!', recording: phone, duration: 1.74 },
+    { text: 'Я только маме наберу.', recording: mom, duration: 1.78 },
+  ],
+  [
+    { text: 'Ты кота рыжего не видел?', recording: cat, duration: 2.02 },
+    { text: 'Он у меня сосиску спёр!', recording: sausage, duration: 2.01 },
+  ],
+  [
+    { text: 'О, какие люди!', recording: people, duration: 1.37 },
+    { text: 'Здорово, если не шутишь!', recording: kidding, duration: 2.14 },
+  ],
+  [
+    { text: 'Ты чё так быстро ходишь?', recording: hurry, duration: 1.72 },
+    { text: 'У тебя шифт зажат, что ли?', recording: shift, duration: 1.92 },
+  ],
+  [
+    { text: 'Слышь, а ты местный?', recording: local, duration: 2.33 },
+    { text: 'Как до Юрматы дойти?', recording: market, duration: 1.6 },
+  ],
 ]
 const conversations = [
   [
-    { text: 'Слышь, сто десятый ушёл?', recording: bus },
-    { text: 'Да мы ж на нём приехали!', recording: rode },
+    { text: 'Слышь, сто десятый ушёл?', recording: bus, duration: 2 },
+    { text: 'Да мы ж на нём приехали!', recording: rode, duration: 1.57 },
   ],
   [
-    { text: 'Семки остались?', recording: seeds },
-    { text: 'Ага. Вон, на асфальте.', recording: pavement },
+    { text: 'Семки остались?', recording: seeds, duration: 1.16 },
+    { text: 'Ага. Вон, на асфальте.', recording: pavement, duration: 2.4 },
   ],
 ]
 
@@ -202,12 +252,20 @@ export async function createGopniks(scene) {
       lines,
       cycle: i * 3.2,
       ready: true,
-      next: 0,
+      greeting: null,
     }),
   )
-  let time = 0
+  // Общая очередь для всего квартала. На границе двух кругов не повторяем последнюю пару.
+  const remaining = []
+  let previous
+  function nextGreeting() {
+    if (!remaining.length) remaining.push(...greetings)
+    const choices = remaining.filter((pair) => pair !== previous)
+    previous = choices[Math.floor(Math.random() * choices.length)]
+    remaining.splice(remaining.indexOf(previous), 1)
+    return previous
+  }
   return (dt, px, pz, sound = false) => {
-    time += dt
     let line = null
     const range = (p) => Math.hypot(p.x - px, p.z - pz)
     for (const group of groups) {
@@ -221,26 +279,29 @@ export async function createGopniks(scene) {
       group.near = distance <= 24
       group.cycle += dt
       // Если звук включили уже на месте, даём услышать пропущенное обращение один раз.
-      if (distance < 3.4 && ((time >= group.next && group.ready) || (sound && group.silent))) {
+      if (distance < 3.4 && (group.ready || (sound && group.silent))) {
+        if (group.ready) group.greeting = nextGreeting()
         group.ready = false
         group.silent = !sound
-        group.next = time + 16
         group.cycle = dt
       }
       const t = group.cycle % 22
-      const calling = !group.ready && group.cycle < 4.65
+      const calling = !group.ready && group.cycle < 5.3
       const chatting = second && t > 6.8 && t < 12.6
-      if (distance <= 6.5) {
-        if (calling) {
-          if (t >= 0.4 && t < 2.57) line = { person: first, ...greeting[0] }
-          if (t >= 2.95 && t < 4.55) line = { person: first, ...greeting[1] }
-        } else if (chatting) {
-          if (t >= 7.35 && t < 9.5) line = { person: first, ...lines[0] }
-          if (t >= 9.95 && t < 12.4) line = { person: second, ...lines[1] }
+      if (distance <= 6.5 && (calling || chatting)) {
+        const pair = calling ? group.greeting : lines
+        const start = calling ? 0.4 : 7.35
+        const answer = calling ? 2.95 : 9.95
+        const index = t >= answer ? 1 : 0
+        const elapsed = t - (index ? answer : start)
+        const phrase = pair[index]
+        // Оставляем короткую реплику на экране чуть дольше движения губ.
+        if (elapsed >= 0 && elapsed < Math.max(1.7, phrase.duration + 0.08)) {
+          line = { person: chatting && index ? second : first, ...phrase, speaking: elapsed < phrase.duration }
         }
       }
-      animate(first, second, t, chatting, line?.person === first, px, pz, dt)
-      if (second) animate(second, first, t, chatting, line?.person === second, px, pz, dt)
+      animate(first, second, t, chatting, line?.person === first && line.speaking, px, pz, dt)
+      if (second) animate(second, first, t, chatting, line?.person === second && line.speaking, px, pz, dt)
     }
     return line
   }
