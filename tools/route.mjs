@@ -659,6 +659,11 @@ const result = await build({
    if(!(Math.abs(pawHeight(body,paw))<.018))throw Error('В стойке лапа не на земле')
  }
  let raised=false
+ const pigeonParts=birds.map(({body})=>body.getObjectByName('Pigeon'))
+ if(pigeonParts.some(p=>!p?.isSkinnedMesh)||new Set(pigeonParts.map(p=>p.skeleton)).size!==14)
+   throw Error('У каждого из 14 голубей должен быть свой скелет')
+ const wingHeight=()=>pawHeight(birds[0].body,'L_w_main_j6_028_22')
+ if(wingHeight()>.14)throw Error('На земле голубь должен сложить крылья')
  const homes=birds.map(bird=>bird.body.position.clone())
  if(homes.filter(p=>p.x>26 && p.x<32 && p.z>112 && p.z<114 && p.y>2).length!==4)
    throw Error('Нет голубей на навесе над контейнерами дома 49')
@@ -678,9 +683,15 @@ const result = await build({
  for(let i=0;i<15;i++)animals.update(.04,first.x,first.z)
  if(!birds[0].flying || birds[0].body.position.y<1)throw Error('Голубь не взлетел при приближении')
  if(listen(10,first.x,first.z)?.flying)throw Error('Голубь воркует в полёте')
+ let lowWing=Infinity,highWing=0,folded=false
  const landed=new Set()
  for(let i=0;i<500;i++){
    animals.update(.04,-20,21)
+   if(i<40){
+     lowWing=Math.min(lowWing,wingHeight())
+     highWing=Math.max(highWing,wingHeight())
+   }
+   if(!birds[0].flying && wingHeight()<.14)folded=true
    if(i<100 && pawHeight(cats[0].body,paws[0])>.035)raised=true
    birds.forEach(({body},j)=>{
      const p=body.position
@@ -688,6 +699,7 @@ const result = await build({
    })
  }
  if(landed.size!==birds.length)throw Error('Не все голуби долетели до проезда')
+ if(highWing-lowWing<.16||!folded)throw Error('Не видны взмахи крыльев в полёте или складывание при посадке')
  if(!raised)throw Error('При ходьбе кошка не поднимает лапу')
  if(cats.length!==5 || cats.some((cat,i)=>cat.body.position.distanceTo(starts[i])<1))throw Error('Кошки не гуляют по двору')
  x=-22.2;y=28.7

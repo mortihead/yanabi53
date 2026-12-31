@@ -1,165 +1,167 @@
 import * as T from 'three'
+import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { catFactory } from './cats.js'
+import { embedded } from './embedded.js'
+import model from './models/pigeon.glb'
 import { ao, PI } from './world.js'
 
 const { sin, cos } = Math
-const sides = [-1, 1]
+const { clamp, smoothstep } = T.MathUtils
 const asphalt = 0.04
 
-// В локальных координатах зверь смотрит вдоль X, вертикаль Three.js направлена по Y.
-function joint(parent, x = 0, y = 0, z = 0) {
-  const node = new T.Object3D()
-  node.position.set(x, y, z)
-  parent.add(node)
-  return node
+async function pigeonFactory(scene, shadow) {
+  const { scene: source, animations } = await embedded(model)
+  const map = source.getObjectByName('Pigeon').material.map
+  const coats = [0xffffff, 0xbec9da, 0xe9e2dd].map(
+    (color) => new T.MeshLambertMaterial({ map, color, side: T.DoubleSide }),
+  )
+  return (index, home, away, delay) => {
+    const body = new T.Group()
+    const rig = clone(source)
+    const mesh = rig.getObjectByName('Pigeon')
+    mesh.material = coats[index % coats.length]
+    mesh.receiveShadow = true
+    const scale = 1.32 + (index % 4) * 0.035
+    rig.scale.setScalar(scale)
+    rig.position.y = 0.002
+    body.add(rig)
+    scene.add(body)
+    const mixer = new T.AnimationMixer(rig)
+    const actions = {}
+    for (const clip of animations) {
+      const action = mixer.clipAction(clip).play()
+      action.paused = true
+      action.weight = 0
+      actions[clip.name] = action
+    }
+    const allActions = Object.values(actions)
+    function pose(action, phase, weight = 1) {
+      action.time = clamp(phase, 0, 1) * action.getClip().duration
+      action.weight = weight
+    }
+    // Фазы привязаны к пути лап и моменту касания, а не к частоте кадров.
+    let stride = index * 0.17
+    function ground(cycle, weight) {
+      const walk = smoothstep(cycle, 0, 0.13) * (1 - smoothstep(cycle, 2.47, 2.6))
+      pose(actions.Walk, stride % 1, walk * weight)
+      pose(actions.Peck, (cycle - 2.6) / 1.8, (1 - walk) * weight)
+    }
+    const shade = shadow(0.44, 0.255)
+    const feet = ['L_foot_079_90', 'R_foot_099_110'].map((name) => ({
+      bone: rig.getObjectByName(name),
+      contact: shadow(0.09, 0.055),
+    }))
+    const pos = body.position.set(...home)
+    body.rotation.y = index * 2.35 + 1.6
+    let base = home,
+      flight = null,
+      elapsed = 0,
+      offset = index * 0.55
+    function update(dt, time, px, py, cats) {
+      elapsed += dt
+      const range = Number.isFinite(px) ? Math.hypot(pos.x - px, pos.z - py) : Infinity
+      const startled =
+        pos.y < 2.5 && (range < 2.05 || cats.some(({ body }) => body.position.distanceTo(pos) < 1.17))
+      const cycle = (elapsed + offset) % 4.4
+      if (!flight && (elapsed >= delay || startled)) {
+        base = base === home ? away : home
+        const end = new T.Vector3(...base)
+        const turn = -Math.atan2(end.z - pos.z, end.x - pos.x) - body.rotation.y
+        flight = {
+          start: pos.clone(),
+          end,
+          duration: 1.15 + pos.distanceTo(end) / 6.7,
+          yaw: body.rotation.y,
+          turn: Math.atan2(sin(turn), cos(turn)),
+          cycle,
+        }
+        elapsed = 0
+      }
+      for (const action of allActions) action.weight = 0
+      if (flight) {
+        const { start, end, duration, yaw, turn } = flight
+        // После приседа отрываемся от опоры. Последние 34 кадра посадки складываем крылья на месте.
+        const t = clamp((elapsed - 0.15) / (duration - 0.15), 0, 1)
+        const lift = sin(PI * t) * (1 - 0.85 * smoothstep(t, 0.9, 1))
+        pos.lerpVectors(start, end, smoothstep(t, 0, 1))
+        pos.y += lift * (3.25 + index * 0.24)
+        body.rotation.y = yaw + turn * smoothstep(elapsed, 0, 0.3)
+        body.rotation.z = 0.26 * cos(PI * t) * Math.min(1, lift * 6)
+        const cruise = duration - 0.6 - 0.59
+        if (elapsed < 0.6) {
+          const weight = smoothstep(elapsed, 0, 0.11)
+          ground(flight.cycle, 1 - weight)
+          pose(actions.Takeoff, elapsed / 0.6, weight)
+        } else if (elapsed < duration - 0.59) {
+          // Целое число взмахов, чтобы посадка всегда начиналась с поднятых крыльев.
+          const beats = Math.round(cruise * (4.6 + (index % 3) * 0.13))
+          pose(actions.Fly, (((elapsed - 0.6) / cruise) * beats) % 1)
+        } else {
+          pose(actions.Land, (elapsed - duration + 0.59) / 0.96)
+        }
+        if (elapsed >= duration + 0.37) {
+          flight = null
+          elapsed = offset = 0
+          delay = 6.7 + index * 1.13
+        }
+      } else {
+        if (cycle < 2.6) {
+          const angle = -body.rotation.y
+          const dx = pos.x - base[0],
+            dy = pos.z - base[2]
+          // На парапете птицы держатся на узкой кромке.
+          const roof = pos.y > 1
+          const direction = roof ? (cos(elapsed * 1.5) > 0 ? PI / 2 : -PI / 2) : Math.atan2(-dy, -dx)
+          if (roof || Math.hypot(dx, dy) > 0.55) {
+            const diff = direction - angle
+            body.rotation.y -= Math.atan2(sin(diff), cos(diff)) * dt * 4
+          } else body.rotation.y += dt * 0.68 * sin(time * 1.94)
+          const distance = dt * (roof ? 0.155 : 0.32)
+          if (!roof) {
+            pos.x += cos(angle) * distance
+            pos.z += sin(angle) * distance
+          } else pos.z = clamp(pos.z + sin(angle) * distance, base[2] - 0.16, base[2] + 0.16)
+          stride += distance / (0.175 * scale)
+        }
+        ground(cycle, 1)
+      }
+      body.visible = range < 75 || range === Infinity
+      if (body.visible) mixer.update(0)
+      shade.visible = body.visible && (!flight || elapsed < 0.15 || elapsed >= flight.duration)
+      shade.position.copy(pos)
+      shade.position.y += 0.009
+      shade.rotation.z = body.rotation.y
+      for (const { bone, contact } of feet) {
+        contact.visible = shade.visible && (range < 12 || range === Infinity)
+        if (!contact.visible) continue
+        bone.getWorldPosition(contact.position)
+        contact.visible = contact.position.y - pos.y < 0.018
+        contact.position.y = pos.y + 0.01
+        contact.rotation.z = body.rotation.y
+      }
+    }
+    return {
+      body,
+      update,
+      kind: 'pigeon',
+      pitch: 0.91 + 0.035 * (index % 4),
+      get flying() {
+        return flight !== null
+      },
+    }
+  }
 }
 
-// Подвижные детали собираем отдельно от статичных теней квартала.
-function models(scene) {
-  const root = new T.Group()
-  const parts = []
-  function part(parent, color, x, y, z, w, h, d) {
-    const node = joint(parent, x, y, z)
-    node.scale.set(w, h, d)
-    parts.push({ node, color })
-    return node
-  }
-  const shade = new T.PlaneGeometry()
+export async function createAnimals(scene) {
+  const plane = new T.PlaneGeometry()
   function shadow(w, d) {
-    const mesh = new T.Mesh(shade, ao)
+    const mesh = new T.Mesh(plane, ao)
     mesh.scale.set(w, d, 1)
     mesh.rotation.x = -PI / 2
     scene.add(mesh)
     return mesh
   }
-  function finish() {
-    const mesh = new T.InstancedMesh(
-      new T.IcosahedronGeometry(0.5, 1),
-      new T.MeshLambertMaterial({ flatShading: true }),
-      parts.length,
-    )
-    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
-    mesh.receiveShadow = true
-    // Общая сфера меняется при перелёте между проездом и крышей.
-    mesh.frustumCulled = false
-    parts.forEach(({ color }, i) => mesh.setColorAt(i, new T.Color(color)))
-    scene.add(mesh)
-    return () => {
-      root.updateMatrixWorld()
-      parts.forEach(({ node }, i) => mesh.setMatrixAt(i, node.matrixWorld))
-      mesh.instanceMatrix.needsUpdate = true
-    }
-  }
-  return { root, part, shadow, finish }
-}
-
-function pigeon({ root, part, shadow }, index, home, away, delay) {
-  const body = joint(root),
-    neck = joint(body, 0.057, 0.146),
-    shade = shadow(0.53, 0.295)
-  const dark = 0x343b4e,
-    feather = index % 2 ? 0x85909c : 0x626e80
-  part(body, feather, 0, 0.126, 0, 0.26, 0.148, 0.149).rotation.z = 0.22
-  part(body, dark, -0.147, 0.128, 0, 0.19, 0.04, 0.098).rotation.z = -0.2
-  part(neck, 0x305854, 0.026, 0.039, 0, 0.109, 0.148, 0.102).rotation.z = -0.37
-  part(neck, dark, 0.061, 0.115, 0, 0.111, 0.101, 0.099)
-  part(neck, 0x473b32, 0.125, 0.11, 0, 0.074, 0.028, 0.026).rotation.z = -0.22
-  const wings = []
-  for (const s of sides) {
-    part(neck, 0xe39c4d, 0.078, 0.124, s * 0.046, 0.018, 0.018, 0.01)
-    part(neck, 0x11151c, 0.079, 0.124, s * 0.051, 0.01, 0.01, 0.006)
-    const wing = joint(body, 0.015, 0.15, s * 0.053)
-    part(wing, feather, 0, 0, s * 0.081, 0.186, 0.05, 0.19)
-    part(wing, dark, -0.018, 0, s * 0.218, 0.135, 0.027, 0.175)
-    for (const d of [0.086, 0.115]) part(wing, dark, 0, 0.018, s * d, 0.156, 0.016, 0.018)
-    const foot = joint(body, 0, 0.095, s * 0.03)
-    part(foot, 0xbb6154, 0, -0.041, 0, 0.015, 0.104, 0.015)
-    part(foot, 0xbb6154, 0.015, -0.089, 0, 0.059, 0.013, 0.018)
-    wings.push({ s, wing, foot })
-  }
-  body.position.set(...home)
-  body.rotation.y = index * 2.35 + 1.6
-  let base = home,
-    flight = null,
-    elapsed = 0
-  function update(dt, time, px, py, cats) {
-    const pos = body.position
-    elapsed += dt
-    const startled =
-      pos.y < 2.5 &&
-      (Math.hypot(pos.x - px, pos.z - py) < 2.05 ||
-        cats.some(({ body }) => body.position.distanceTo(pos) < 1.17))
-    if (!flight && (elapsed >= delay || startled)) {
-      base = base === home ? away : home
-      const end = new T.Vector3(...base)
-      flight = { start: pos.clone(), end, duration: 1.15 + pos.distanceTo(end) / 6.7 }
-      elapsed = 0
-    }
-    let spread = 0,
-      walking = false
-    if (flight) {
-      const { start, end, duration } = flight
-      const t = Math.min(1, elapsed / duration)
-      const lift = sin(PI * t)
-      pos.lerpVectors(start, end, t * t * (3 - 2 * t))
-      pos.y += lift * (3.25 + index * 0.24)
-      body.rotation.y = -Math.atan2(end.z - start.z, end.x - start.x)
-      body.rotation.z = 0.32 * cos(PI * t) * Math.min(1, lift * 6)
-      neck.rotation.z = -0.67 * lift
-      spread = Math.min(1, lift * 9)
-      if (t === 1) {
-        flight = null
-        elapsed = 0
-        delay = 6.7 + index * 1.13
-      }
-    } else {
-      const cycle = (elapsed + index * 0.55) % 4.4
-      walking = cycle < 2.6
-      if (walking) {
-        const angle = -body.rotation.y
-        const dx = pos.x - base[0],
-          dy = pos.z - base[2]
-        // На парапете птицы держатся на узкой кромке.
-        const roof = pos.y > 1
-        const direction = roof ? (cos(elapsed * 1.5) > 0 ? PI / 2 : -PI / 2) : Math.atan2(-dy, -dx)
-        if (roof || Math.hypot(dx, dy) > 0.55) {
-          const diff = direction - angle
-          body.rotation.y -= Math.atan2(sin(diff), cos(diff)) * dt * 4
-        } else body.rotation.y += dt * 0.68 * sin(time * 1.94)
-        if (!roof) {
-          pos.x += cos(angle) * dt * 0.32
-          pos.z += sin(angle) * dt * 0.32
-        } else pos.z = T.MathUtils.clamp(pos.z + sin(angle) * dt * 0.155, base[2] - 0.16, base[2] + 0.16)
-      }
-      neck.rotation.z = walking
-        ? 0.155 * sin(time * 16)
-        : -1.62 * Math.pow(sin(((cycle - 2.6) * PI) / 0.9), 6)
-      body.rotation.z = walking ? 0.04 * sin(time * 16) : neck.rotation.z * 0.065
-    }
-    for (const { s, wing, foot } of wings) {
-      wing.rotation.y = -s * 1.53 * (1 - spread)
-      wing.rotation.x = -s * (1.23 * (1 - spread) + spread * 1.07 * sin(37 * time))
-      wing.scale.set(1, 1, 0.62 + 0.38 * spread)
-      foot.rotation.z = flight ? -1.32 * spread : walking ? s * 0.51 * sin(16 * time) : 0
-    }
-    shade.visible = !flight && pos.y < 1
-    shade.position.copy(pos)
-    shade.position.y += 0.009
-  }
-  return {
-    body,
-    update,
-    kind: 'pigeon',
-    pitch: 0.91 + 0.035 * (index % 4),
-    get flying() {
-      return flight !== null
-    },
-  }
-}
-
-export async function createAnimals(scene) {
-  const shapes = models(scene)
-  const cat = await catFactory(scene, shapes.shadow)
+  const [cat, pigeon] = await Promise.all([catFactory(scene, shadow), pigeonFactory(scene, shadow)])
   const cats = [
     cat(true, [
       [18.28, asphalt, 6.51],
@@ -210,14 +212,12 @@ export async function createAnimals(scene) {
     [[27.73, 2.24, 112.81], [29.51, 0.006, 119.35], 10],
     [[29.29, 2.24, 113.02], [31.2, 0.006, 118.9], 12],
     [[30.98, 2.24, 112.81], [30.15, 0.006, 118.46], 14],
-  ].map(([home, away, delay], i) => pigeon(shapes, i, home, away, delay))
-  const draw = shapes.finish()
+  ].map(([home, away, delay], i) => pigeon(i, home, away, delay))
   let time = 0
   function update(dt, px, py) {
     time += dt
     cats.forEach((animal, i) => animal.update(dt, time + i))
     birds.forEach((animal, i) => animal.update(dt, time + i, px, py, cats))
-    draw()
   }
   const greeted = new Set()
   let nextCoo = 0
