@@ -434,10 +434,12 @@ const result = await build({
  const testScene=new T.Scene()
  const startVehicles=barriers.length
  const testBus=bus=await createBus(testScene)
- const man=testScene.getObjectByName('Пассажир в костюме')
- const suit=man.getObjectByName('Suit')
- const joint=name=>suit.skeleton.getBoneByName(name)
+ const man=testScene.getObjectByName('Пассажир в футболке')
+ const scanned=man.getObjectByName('Nathan')
+ const joint=name=>scanned.skeleton.getBoneByName(name)
  const hip=joint('hips'), head=joint('head')
+ if(!scanned.material.map?.image.width || scanned.geometry.index.count>27000)
+   throw Error('Нет текстуры пассажира или загружен исходный скан')
  const cool=testScene.getObjectByName('Cool Man')
  const wheel=testScene.getObjectByName('Руль')
  const driver=testScene.getObjectByName('Водитель ЛиАЗа')
@@ -446,14 +448,14 @@ const result = await build({
  const coolHips=cool.getObjectByName('Hips')
  let saluted=false,coolSeated=false,steered=false,checkedDoors=false
  const gaze=head.rotation.y
- if(!suit.isSkinnedMesh || man.position.y>.1 || hip.position.y<.85)throw Error('Пассажир не ждёт у остановки')
+ if(!scanned.isSkinnedMesh || man.position.y>.1 || hip.position.y<.85)throw Error('Пассажир не ждёт у остановки')
  let stepped=false, seated=false
  const pedestrians=testScene.getObjectByName('Тени пассажиров на тротуаре')
  if(pedestrians.count!==20)throw Error('Очередь у павильона не собралась')
  const customers=testScene.getObjectByName('Тени покупателей Юрматы')
  if(customers.count!==13)throw Error('Не все покупатели появились на рынке')
  const shoppingMen=[]
- for(const name of ['Man In Suit','Cool Man в пальто']){
+ for(const name of ['Покупатель в футболке','Cool Man в пальто']){
    const men=testScene.children.filter(node=>node.name===name)
    const shoppers=men.filter(node=>node.getObjectByName('Сумка с покупками'))
    const waiting=men.find(node=>!node.getObjectByName('Сумка с покупками')&&node.position.y<.1&&node.position.x>0)
@@ -461,7 +463,7 @@ const result = await build({
    const outfit=node=>{
      let color
      node.traverse(part=>{
-       if(part.name==='Suit')color=new T.Color().fromBufferAttribute(part.geometry.attributes.color,0).getHex()
+       if(part.name==='Nathan')color=part.material.userData.shirt
        if(part.material?.name.startsWith('Wolf3D_Outfit_Top'))color=part.material.color.getHex()
      })
      return color
@@ -499,6 +501,19 @@ const result = await build({
  const nivaWheel=niva.getObjectByName('wheel-front-left').geometry
  if(nivaBody.index.count+4*nivaWheel.index.count>30000 || !parkedGeometry.has(nivaBody))
    throw Error('Нива слишком детализирована или её нет на стоянках')
+ // При прокатывании шины высота оси должна меняться меньше чем на миллиметр.
+ const tire=niva.getObjectByName('wheel-front-left')
+ const point=new T.Vector3(),rimPoints=[]
+ const vertices=tire.geometry.attributes.position
+ for(let i=0;i<vertices.count;i++){
+   point.fromBufferAttribute(vertices,i).multiply(tire.scale)
+   if(Math.hypot(point.y,point.z)>tire.position.y-.001)rimPoints.push(point.clone())
+ }
+ for(let i=0;i<360;i++){
+   const angle=i*Math.PI/180
+   const radius=Math.max(...rimPoints.map(p=>p.y*Math.cos(angle)+p.z*Math.sin(angle)))
+   if(Math.abs(radius-tire.position.y)>.001)throw Error('Биение колеса Нивы '+radius)
+ }
  const trafficGeometry=new Set(allCars.flatMap(car=>car.children.map(part=>part.geometry)))
  for(const g of parkedGeometry)if(!trafficGeometry.has(g))throw Error('Стоянка дублирует геометрию транспорта')
  const carMesh=testScene.getObjectByName('ВАЗ-2110')
@@ -547,6 +562,10 @@ const result = await build({
  function checkMarket(){
    for(const shopper of shoppingMen){
      const bag=shopper.getObjectByName('Сумка с покупками')
+     const body=shopper.getObjectByName('Nathan')
+     if(body && (body.geometry!==scanned.geometry || body.skeleton===scanned.skeleton ||
+       Math.abs(body.getObjectByName('grip'+bag.parent.name.at(-1)).rotation.z)<.4))
+       throw Error('Не разделены позы пассажира и покупателя или пальцы не держат сумку')
      const vertical=new T.Vector3(0,1,0).transformDirection(bag.matrixWorld)
      const grip=shopper.worldToLocal(bag.getWorldPosition(new T.Vector3()))
      if(!(vertical.y>.98&&grip.y>.6&&grip.y<1&&Math.abs(grip.x)>.26))
@@ -661,7 +680,7 @@ const result = await build({
  if(visits!==6||!opposite)throw Error('ЛиАЗ не прошёл полный круг '+visits)
  if(!saluted || !coolSeated)throw Error('Cool Man не поприветствовал автобус или не занял место')
  if(!steered || !checkedDoors)throw Error('Водитель не повернул руль или не проверил посадку')
- if(!stepped || !seated || head.rotation.y===gaze)throw Error('Не отработала анимация пассажира в костюме')
+ if(!stepped || !seated || head.rotation.y===gaze)throw Error('Не отработала анимация пассажира в футболке')
  for(let i=0;i<110;i++)testBus.update(.04,18.4,5.32)
  if(cool.position.y>.1 || coolHips.position.y<.9)throw Error('Cool Man не вышел из ЛиАЗа после круга')
  if(man.position.y>.1 || hip.position.y<.8)throw Error('Пассажир не вышел из ЛиАЗа после круга')
@@ -842,7 +861,7 @@ try {
   assert.equal(check?.count, 5)
   assert.ok(check.stopped < 84 && check.stopped > 83, 'Игрок прошёл сквозь ограду')
   console.log(
-    'Проверены гопники у остановки и подъездов, одежда покупателей, опора стоп при ходьбе, прогулка вдоль рынка Юрматы и переход шести покупателей к дому 53, подъезд и лоджии 20/2, двор 20/1, мансарда сада № 264, лужи, 118 машин на стоянках, 4 на выездах из дворов, 18 в потоке, пять остановок, водитель, анимация Cool Man, будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
+    'Проверены гопники у остановки и подъездов, одежда покупателей, опора стоп при ходьбе, прогулка вдоль рынка Юрматы и переход шести покупателей к дому 53, подъезд и лоджии 20/2, двор 20/1, мансарда сада № 264, лужи, 118 машин на стоянках, 4 на выездах из дворов, 18 в потоке, вращение колёс Нивы, пассажир в футболке, пять остановок, водитель, анимация Cool Man, будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
     check.barriers,
   )
 } finally {

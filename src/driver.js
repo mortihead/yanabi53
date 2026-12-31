@@ -1,10 +1,10 @@
 import * as T from 'three'
-import { suitPassenger } from './suit.js'
+import { seatedDriver } from './suit.js'
 
 const { sin, cos } = Math
 const vector = (x, y, z) => new T.Vector3(x, y, z)
 
-const uniform = { jacket: 0x325782, hair: 0x574e46, tie: 0x832a28, gripBoth: true }
+const uniform = { jacket: 0x325782, hair: 0x574e46, tie: 0x832a28 }
 
 // Обод вращается в наклонной плоскости. Решаем положение локтя по длинам плеча и предплечья.
 function grip(arm, elbow, side) {
@@ -34,11 +34,10 @@ function grip(arm, elbow, side) {
 }
 
 export async function driver(parent, assembly) {
-  const { root, pose } = await suitPassenger(uniform)
+  const root = await seatedDriver(uniform)
   root.name = 'Водитель ЛиАЗа'
   root.position.set(-0.58, 1.025, -4.1)
   parent.add(root)
-  pose(0, 0, 0, 1, 1, 0)
   const mesh = root.getObjectByName('Suit')
   const bone = (name) => mesh.skeleton.getBoneByName(name)
   const head = bone('head'),

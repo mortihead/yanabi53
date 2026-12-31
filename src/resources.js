@@ -1,16 +1,12 @@
-// В автономной сборке хранятся строки base64, в сетевой только ссылки на части пакетов.
+import { decode85 } from './base85.js'
+
+// В автономной сборке хранятся строки Base85, в сетевой только ссылки на части пакетов.
 // Прямая сборка из исходников передаёт несжатые файлы как Uint8Array.
 const downloads = new Map()
 
 export async function resourceBytes(resource) {
   if (resource instanceof Uint8Array) return resource
-  if (typeof resource === 'string') {
-    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(resource)
-    const raw = atob(resource)
-    const bytes = new Uint8Array(raw.length)
-    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
-    return bytes
-  }
+  if (typeof resource === 'string') return decode85(resource)
   const [url, offset, length, total] = resource
   if (!downloads.has(url)) {
     const pending = fetch(url)

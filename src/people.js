@@ -1,7 +1,7 @@
 import { createWoman, loadWomen } from './women.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { suitPassenger } from './suit.js'
+import { scannedPassenger } from './scannedMan.js'
 import { coolPassenger } from './coolMan.js'
 import { ao } from './world.js'
 
@@ -13,12 +13,12 @@ const profiles = [
   { model: 0 },
   { model: 1 },
   { model: 2 },
-  { suit: { jacket: 0x356762, pants: 0x303443, tie: 0xd0a367, hair: 0x482c23 } },
+  { scan: { shirt: 0x49978b, jeans: [0.8, 0.7, 0.5] } },
   { model: 0, tint: 0xffaaa4 },
   { coat: { top: 0x6896cc, jeans: [2, 1.5, 1.2], glasses: true } },
   { coat: { top: 0x629e91, jeans: [1.4, 2.5, 4.8] } },
   { model: 2, tint: 0x92cab6 },
-  { suit: { jacket: 0x966847, pants: 0x443938, tie: 0x753237, hair: 0x786f65 } },
+  { scan: { shirt: 0xcc674b, jeans: [1.6, 1.5, 1.35] } },
   { model: 1, tint: 0xc3b3ff },
 ]
 const marketProfiles = [...profiles, { coat: { top: 0xc05364, jeans: [3.8, 3.2, 2.65], glasses: true } }]
@@ -59,9 +59,9 @@ function shoppingBag(parent, part, index) {
 }
 
 // Локальный ноль у подошв, направление взгляда вдоль -Z.
-function person(women, part, { model, tint, suit, coat }, bagSide = 0, index = 0) {
+function person(women, part, { model, tint, scan, coat }, bagSide = 0, index = 0) {
   const makeBag = (hand) => shoppingBag(hand, part, index)
-  if (suit !== undefined) return suitPassenger(suit, bagSide, makeBag)
+  if (scan !== undefined) return scannedPassenger(scan, bagSide, makeBag)
   if (coat !== undefined) return coolPassenger(coat, bagSide, makeBag)
   return createWoman(women, model, tint, bagSide, makeBag)
 }
@@ -100,8 +100,7 @@ function localCrowd(regions, count, load) {
 }
 
 export async function people(scene, extra, regions) {
-  // У дверей остаются знакомые пассажиры в костюме и в очках.
-  const queue = [{ suit: null }, profiles[0], { coat: null }, ...profiles.slice(1)]
+  const queue = [{ scan: null }, profiles[0], { coat: null }, ...profiles.slice(1)]
   for (let i = 0; i < extra; i++) queue.push(profiles[(i * 3 + 1) % profiles.length])
   async function passengers(parent, group) {
     const { part, batch } = crowd(parent)

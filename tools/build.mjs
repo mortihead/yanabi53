@@ -1,3 +1,4 @@
+import { encode85, decode85 } from '../src/base85.js'
 import { build } from 'esbuild'
 import { gzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
@@ -25,7 +26,7 @@ const packages = {
     'lanos.glb',
     'man_in_suit.glb',
   ],
-  crowds: ['cool_man.glb', 'maxine.glb', 'modern_indian_woman.glb', 'woman.glb'],
+  crowds: ['nathan.glb', 'cool_man.glb', 'maxine.glb', 'modern_indian_woman.glb', 'woman.glb'],
   yards: ['cat_walk.glb', 'pigeon.glb', 'meow.mp3', 'coo.mp3'],
   neighbours: [
     'gopnik.glb',
@@ -49,7 +50,9 @@ for (const [area, names] of Object.entries(packages)) {
   let offset = 0
   names.forEach((name, i) => {
     const bytes = buffers[i]
-    resources.set(name, { web: [url, offset, bytes.length, data.length], inline: bytes.toString('base64') })
+    const inline = encode85(bytes)
+    if (!bytes.equals(decode85(inline))) throw Error('Ошибка упаковки ' + name)
+    resources.set(name, { web: [url, offset, bytes.length, data.length], inline })
     offset += bytes.length
   })
 }
@@ -106,5 +109,5 @@ const archive = Math.ceil(blocks / 20) * 10240
 const limit = 8 * 1024 * 1024
 console.log('Архив для публикации около ' + archive + ' байт из ' + limit)
 if (archive > limit) {
-  console.warn('Архив превышает лимит второго сервера. Автономный файл собран.')
+  throw Error('Архив превышает лимит второго сервера. Автономный файл собран.')
 }
