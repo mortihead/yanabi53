@@ -1,7 +1,19 @@
 import { yurmaty } from './yurmaty.js'
 import { stations } from './stations.js'
 import { railwayStreet, railwayPlantings } from './railwayStreet.js'
-import { annexFront, north51, south51, driveY, driveWidth, railwayCenterY } from './layout53.js'
+import {
+  annexFront,
+  north51,
+  south51,
+  north49,
+  driveY,
+  driveWidth,
+  railwayCenterY,
+  drive49Y,
+  drive49Width,
+  drive49Near,
+  drive49Far,
+} from './layout53.js'
 import { billboard } from './billboard.js'
 import { gardenFences, trails } from './landscape.js'
 import { district } from './district.js'
@@ -58,6 +70,53 @@ function path(x, y, u, v, w, paved = false, curbs = false, material = paved ? st
     for (const s of [-1, 1])
       frame((x + u) / 2, (y + v) / 2, a).b(0, w * 0.5 * s, 0.056, l, 0.17, 0.148, 0xcac1ae)
 }
+function entrance49() {
+  path(-26.5, drive49Y, 15, drive49Y, drive49Width)
+  // За развилкой у парковки дорога постепенно уходит к северному торцу 49/3.
+  path(14, drive49Y, 47, 102, drive49Width)
+  path(-14.8, south51 + 1.15, 8.43, south51 + 1.15, 1.85, true)
+  path(-16, north49 - 1, 2.42, north49 - 1, 2, true)
+  path(-14.8, 103, -8.7, drive49Near - 0.55, 1.46, true)
+  path(-21.9, drive49Far, -21.9, drive49Far + 1.6, 1.65, true)
+  path(-21.9, drive49Far + 1.2, -19.98, drive49Far + 3.1, 1.65, true)
+  // Скругления у бульвара. Асфальт доходит до бордюра по всей дуге.
+  const radius = 2.5
+  for (const side of [-1, 1]) {
+    const edge = drive49Y + (side * drive49Width) / 2
+    const curve = new T.Shape()
+    curve.moveTo(-26.5, -edge)
+    curve.lineTo(-26.5, -edge - side * radius)
+    let x = -26.5,
+      y = edge + side * radius
+    for (let j = 1; j <= 8; j++) {
+      const t = (j * PI) / 16
+      const u = -24 - radius * Math.cos(t),
+        v = edge + side * radius * (1 - Math.sin(t))
+      curve.lineTo(u, -v)
+      box(
+        (u + x) / 2,
+        (v + y) / 2,
+        0.056,
+        Math.hypot(u - x, v - y) + 0.018,
+        0.17,
+        0.148,
+        0xcac1ae,
+        Math.atan2(v - y, u - x),
+      )
+      x = u
+      y = v
+    }
+    instance(new T.ShapeGeometry(curve), asphalt, 0xffffff, 0, 0, 0.024, 1, 1, 1, 0, -PI / 2, 0, false)
+    // На пересечениях с тротуарами оставляем пониженные участки.
+    for (const [a, b] of [
+      [-24, -23.45],
+      [-19, -17.5],
+      [-8, 5.8],
+    ]) {
+      box((a + b) / 2, edge, 0.056, b - a, 0.17, 0.148, 0xcac1ae)
+    }
+  }
+}
 function streets() {
   box(100, 50, -0.17, 800, 700, 0.34, 0xffffff, 0, false, grass)
   path(-33, -140, -33, 185, 13)
@@ -71,8 +130,8 @@ function streets() {
   for (const [a, b] of [
     [-140, railwayCenterY - 4],
     [railwayCenterY + 4, near],
-    [far, 106.65],
-    [109.95, 185],
+    [far, drive49Near - 2.5],
+    [drive49Far + 2.5, 185],
   ])
     box(-26.5, (a + b) / 2, 0.056, 0.17, b - a, 0.148, 0xcac1ae)
   railwayStreet(path)
@@ -86,7 +145,7 @@ function streets() {
     path(x, 231.5, x + side * 4, 235.5, 6)
   }
   path(-28, driveY, 14, driveY, driveWidth)
-  path(12, 21, 12, 107, 5, false, false, surface('#92877a', 0.119, 5))
+  path(12, 21, 12, drive49Y, 5, false, false, surface('#92877a', 0.119, 5))
   box(14.5, 66, 0.056, 0.17, 69, 0.148, 0xcac1ae)
   path(8.3, north51, 8.3, south51, 2.61, false, false, surface('#9f9080', 0.126, 4.7))
   path(67, 9, 80.5, 9, 5)
@@ -100,19 +159,17 @@ function streets() {
     const x = linkX + s * passageOffset
     path(x, railwayCenterY, x, 9, 3.26)
   }
-  // У второго торца дома 51 проезд огибает угол и выходит на дорогу к школе.
-  path(-33, 108.3, 10, 108.3, 3.3)
-  path(9, 108.3, 21, 102, 3.3)
-  path(20, 102, 192, 102, 5)
+  entrance49()
+  path(46, 102, 192, 102, 5)
   path(12, 23, 21.76, 29.12, 4.4)
   path(21.3, 27.86, 21.3, 35.05, 4.4)
   path(19.1, 34.87, 68, 34.87, 4.4)
   path(39.66, 34, 39.66, 66, 2.45)
-  path(35.66, 66, 35.66, 102, 1.98)
+  path(35.66, 66, 35.66, 106, 1.98)
   path(-21, railwayCenterY - 9, -21, railwayCenterY - 4, 3.22, true)
   path(-21, railwayCenterY + 4, -21, -20.82, 3.22, true)
   path(-15, railwayCenterY - 9, -15, railwayCenterY - 4, 3.5, true)
-  path(-21.9, far, -21.9, 122, 3.1, true)
+  path(-21.9, far, -21.9, drive49Near, 3.1, true)
   path(-26.5, -20.82, -16, -20.82, 2.4, true)
   path(-18, -21.76, 33.6, -21.76, 3.3, true)
   path(32.1, -21.76, 49, -21.76, 3.3, true)
@@ -122,12 +179,12 @@ function streets() {
   path(-21.9, 1, annexFront, 1, 2.6, true)
   path(-21.9, 19.24, -16, 19.24, 7.52, true)
   path(-21.9, 23.45, 8.43, 23.45, 1.15, true)
-  path(-14.8, far, -14.8, 97, 3.4, true)
+  path(-14.8, far, -14.8, drive49Near, 3.4, true)
   path(-21.9, 34.8, 8.43, 34.8, 1.8, true)
   path(-24.13, 30.82, -24.13, 42.64, 4.65, true)
   path(8.43, 4, 8.43, near, 1.9, true)
   path(8.43, far, 8.43, north51, 1.9, true)
-  path(8.43, south51, 8.43, 108.3, 1.9, true)
+  path(8.43, south51, 8.43, drive49Near, 1.9, true)
   path(73, 25, 73, 80, 1.8, true)
   path(73, 80, 73, 102, 1.8, true)
   path(82, 5, 82, 103, 2, true)

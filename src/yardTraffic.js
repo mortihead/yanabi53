@@ -1,6 +1,6 @@
 import { MathUtils } from 'three'
 import { ring } from './ring.js'
-import { driveY } from './layout53.js'
+import { driveY, drive49Y, drive49Width } from './layout53.js'
 
 const { PI, sin, cos, atan2, hypot, min, max, sqrt } = Math
 const north = -PI / 2
@@ -17,12 +17,12 @@ const yards = [
     ],
   },
   {
-    gate: 108.3,
-    row: 108.3,
+    gate: drive49Y,
+    row: drive49Y,
     delay: 6,
     spaces: [
-      [22.23, 112.56, 'niva', 0x3f6282],
-      [14.78, 113.69, 'granta', 0x823234],
+      [22.23, drive49Y + 4.26, 'niva', 0x3f6282],
+      [14.78, drive49Y + 5.39, 'granta', 0x823234],
     ],
   },
 ]
@@ -72,7 +72,9 @@ function route(yard, space, entering) {
     }
   }
   const corner = gate === driveY
-  const roadS = 231 - gate + (entering ? (corner ? -3.9 : -4.8) : corner ? 6.7 : 4.8)
+  // У дома 49 держимся правой стороны, перед парковкой возвращаемся на ось манёвра.
+  const laneY = corner ? gate : gate + (entering ? 1 : -1) * drive49Width / 4
+  const roadS = 231 - laneY + (entering ? (corner ? -3.9 : -4.8) : corner ? 6.7 : 4.8)
   const [rx, ry, angle] = ring.pose(roadS)
   const roadAngle = north - angle
   // Поворот у места строим по задней оси. При заезде проезжаем место,
@@ -94,13 +96,16 @@ function route(yard, space, entering) {
   }
   if (entering) {
     add(rx, ry, roadAngle, 2.9)
-    bend(-24.6, gate, 0, corner ? 2.05 : 2.8)
+    bend(-24.6, laneY, 0, corner ? 2.05 : 2.8)
     junction = length
     if (corner) {
       line(7.5, gate)
       bend(12, gate - 4.5, north, 2.48)
       line(12, row + 4.5)
       bend(16.5, row, 0, 2.48)
+    } else {
+      line(-4, laneY)
+      bend(7, row, 0, 3.6)
     }
     line(x + radius + rear, row, 3.55)
     stop = length
@@ -115,8 +120,11 @@ function route(yard, space, entering) {
       bend(12, row + 4.5, PI / 2, 2.48)
       line(12, gate - 4.5)
       bend(7.5, gate, PI, 2.48)
+    } else {
+      line(7, row, 3.55)
+      bend(-4, laneY, PI, 3.6)
     }
-    line(-22.8, gate)
+    line(-22.8, laneY)
     junction = length
     bend(rx, ry, roadAngle, corner ? 4.7 : 3.1)
   }

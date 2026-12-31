@@ -1,3 +1,4 @@
+import { drive49Y } from './layout53.js'
 import { yardTree } from './wind.js'
 import {
   PI,
@@ -30,8 +31,8 @@ export function trails(path) {
   const soil = surface('#ac936e', 0.19, 3.8)
   const routes = [
     [
-      [20.3, 116.42],
-      [20.4, 122],
+      [20.3, drive49Y + 8.12],
+      [20.4, 126.2],
       [25, 130],
       [39, 147],
       [47, 158],
@@ -127,7 +128,7 @@ export function trails(path) {
 }
 // Отбрасываем места на тротуарах, у дверей и на уже занятых участках.
 function clear(x, y) {
-  if (x < 33 && x > 11 && y >= 104 && y <= 130) return false
+  if (x < 33 && x > 11 && y >= 104 && y <= 131) return false
   if (y >= 105 && y <= 110 && x > 154 && x < 171) return false
   if (footprints.some(([u, v, w, d]) => x > u - 1.6 && x < u + w + 1.6 && y > v - 1.6 && y < v + d + 1.6))
     return false
@@ -204,6 +205,8 @@ export function landscaping() {
     [187, 233, 49, 3],
   ])
   for (let x = 114; x < 174; x += 4.7) if (clear(x, 108.62)) sapling(x, 108.62)
+  // Группа деревьев отделяет двор 51 от развилки к школе.
+  plant([[16, 95, 16, 11]])
 }
 function plant(plots) {
   for (const [x, y, w, d] of plots) {

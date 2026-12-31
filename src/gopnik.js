@@ -1,3 +1,4 @@
+import { north49 } from './layout53.js'
 import * as T from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { embedded } from './embedded.js'
@@ -36,7 +37,7 @@ const spots = [
   [15.18, 2.91, 0.084, 2.59, 1.03, 0],
   [42.18, 2.22, 0.602, 2.86, 0.96, 1],
   [8.02, 44.1, 0.13, -1.78, -0.94, 0],
-  [3.97, 118.22, 0.13, -2.04, 0.98, 1],
+  [1.97, north49 + 8.095, 0.13, -2.04, 0.98, 1],
 ]
 
 // На одном атласе находятся и лицо, и ткань. Меняем только тёмные нейтральные участки,

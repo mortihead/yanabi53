@@ -8,7 +8,7 @@ import { createWeather, forecast, rain } from './weather.js'
 import { createBus } from './bus.js'
 import { windTime } from './wind.js'
 import { infillElevation } from './infill202.js'
-import { center51, driveY, north51, railwayCenterY } from './layout53.js'
+import { center51, driveY, drive49Y, north51, railwayCenterY } from './layout53.js'
 import { landscaping, grove, gardenFences } from './landscape.js'
 import { track, obstacleStrip } from './sports.js'
 import { districtViews, residences } from './district.js'
@@ -99,9 +99,10 @@ const viewpoints = new Map([
   ['#school', [96, 188, 0, 0.18]],
   ['#field', [116, 134, -0.29, -0.065]],
   ['#court', [157, 164, -1.34, 0.04]],
-  ['#yard49', [27.4, 104.7, 2.035, -0.135]],
-  ['#bins49', [27.48, 106.6, 1.22, -0.155]],
-  ['#trail', [20.4, 122, 0.84, 0.03]],
+  ['#drive49', [-22, drive49Y - 3.8, 0.213, 0.095]],
+  ['#yard49', [27.4, drive49Y - 3.6, 2.035, -0.135]],
+  ['#bins49', [27.48, drive49Y - 1.7, 1.22, -0.155]],
+  ['#trail', [20.4, 126.2, 0.84, 0.03]],
   ['#264', [179.2, 78.5, -1.13, 0.287]],
   ['#boulevard51', [-35, center51, 0, 0.39]],
   ['#stores51', [-19, 64.5, 0.52, 0.163]],
@@ -166,6 +167,7 @@ function openView(hash = location.hash) {
     {
       '#railway-annexes': 10.5,
       '#clinic-corner': 0.87,
+      '#drive49': 0.75,
       '#yard49': 1.3,
       '#yard201': 1.16,
       '#20-2': 1.25,
@@ -537,6 +539,7 @@ function showMap() {
     ['Беговые дорожки лицея', '#field'],
     ['Баскетбольная площадка', '#court'],
     ['Тропинки у дома 49', '#trail'],
+    ['Проезд между домами 51 и 49', '#drive49'],
     ['Двор дома 49', '#yard49'],
     ['Кошки и голуби у дома 49', '#bins49'],
     ['Балконы дома 49', '#49'],

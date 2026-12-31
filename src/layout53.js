@@ -10,6 +10,14 @@ export const length51 = 70.5
 export const south51 = north51 + length51
 export const center51 = north51 + length51 / 2
 
+// На снимке между торцами около 82 пикселей при длине дома 51 в 520 пикселей.
+// Дом 49 выступает к бульвару, ось проезда проходит чуть ближе к его торцу.
+export const north49 = south51 + 11
+export const drive49Y = north49 - 5
+export const drive49Width = 6
+export const drive49Near = drive49Y - drive49Width / 2
+export const drive49Far = drive49Y + drive49Width / 2
+
 // У трёх домов по переулку общие линии витрин и жилой облицовки.
 // Толщина обшивки у 20/1 отличается от обоих корпусов 53.
 export const storefront = -20.44

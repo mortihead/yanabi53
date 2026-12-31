@@ -209,10 +209,24 @@ const result = await build({
    if(!(bay>-47.6&&roof<bay&&roof>-48.6))throw Error('Неверная геометрия башенки у '+y)
  }
  // У дома 49 проверяем боковину выступающего балкона и заглублённое окно лестницы.
- const parapet49=facadeX(5,111.81,4.54)[0]
- const stairs49=facadeX(5,118.72,4.98)[0]
- const panel49=facadeX(5,118.72,5.75)[0]
- if(!(parapet49>4.1 && stairs49<2.9 && stairs49>2.7 && Math.abs(panel49-3)<.01))
+ const [west49,start49,width49]=footprints.find(lot=>lot[4]==='49')
+ const [west51,start51,,depth51]=footprints.find(lot=>lot[4]==='51')
+ const end51=start51+depth51
+ const road49=roads.find(([u,v,a,b,w,paved])=>u<=-26.5 && a>=10 && v===b && v>end51 && v<start49 && !paved)
+ if(!road49 || Math.abs(start49-end51-11)>.1 || Math.abs(west49-west51+4)>.1 ||
+    road49[4]<6 || road49[1]-road49[4]/2<end51+1.5 || road49[1]+road49[4]/2>start49-1.5)
+   throw Error('Неверный просвет между домами 51 и 49 или ширина проезда')
+ for(const offset of [-4,4]){
+   x=-20;y=road49[1]+offset
+   for(let j=0;j<255;j++)move(.1,0)
+   if(Math.abs(x-5.5)>.01 || Math.abs(y-road49[1]-offset)>.01)
+     throw Error('Закрыт проход вдоль торца у въезда во двор 49')
+ }
+ const wall49=west49+width49
+ const parapet49=facadeX(wall49+2,start49+1.68,4.54)[0]
+ const stairs49=facadeX(wall49+2,start49+8.595,4.98)[0]
+ const panel49=facadeX(wall49+2,start49+8.595,5.75)[0]
+ if(!(parapet49>wall49+1.1 && stairs49<wall49-.1 && stairs49>wall49-.3 && Math.abs(panel49-wall49)<.01))
    throw Error('Неверные проёмы или вынос балкона на углу дома 49')
  for(const hash of ['#yard49','#parking68']){
    const building=footprints.find(lot=>lot[5]===hash)
@@ -279,7 +293,7 @@ const result = await build({
  if(Math.abs(facadeX(7.5,39.77,2.11)[0]-7)>.01 || facadeX(7.5,42.1325,2.11)[0]<7.05)
    throw Error('У угла дома 51 должно быть одно окно с решёткой')
  if(facadeX(9,42.41,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#yard201','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yurmaty','#shoppers','#traffic','#crossing53','#market-gate','#yanabi-north','#north68','#east68','#20-2','#entry202','#22А','#262','#school','#yard49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus','#passengers','#cool-man','#driver','#dok-view','#dok','#stop-rail','#stop-school','#stop-ferina']){
+ for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#yard201','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yurmaty','#shoppers','#traffic','#crossing53','#market-gate','#yanabi-north','#north68','#east68','#20-2','#entry202','#22А','#262','#school','#drive49','#yard49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus','#passengers','#cool-man','#driver','#dok-view','#dok','#stop-rail','#stop-school','#stop-ferina']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
@@ -534,9 +548,10 @@ const result = await build({
  // На старте четыре места заняты. Отслеживаем именно те же кузова до включения в поток.
  const drivewayCars=moving.slice(fleet.length,allCars.length)
  const spaces=drivewayCars.map(([u,v])=>[u,v])
+ const lanes49=new Set()
  const merged=new Set(),replacement=new Set(),backedIn=new Set()
  const yardWalls=barriers.slice(0,startVehicles).filter(([u,v,w,d])=>
-    u+w+d> -27 && u-w-d<46 && v+w+d>1 && v-w-d<119)
+    u+w+d> -27 && u-w-d<46 && v+w+d>1 && v-w-d<124)
  const lastCarPos=moving.map(m=>m.slice())
  function checkYards(i){
    moving.forEach((v,j)=>{
@@ -544,7 +559,13 @@ const result = await build({
      const prev=lastCarPos[j],dx=v[0]-prev[0],dy=v[1]-prev[1]
      if(!(Math.hypot(dx,dy)<.6))throw Error('Скачок машины у '+v)
      if(j>=fleet.length && v[0]< -27.8 && v[1]<(j<fleet.length+2?21:102))merged.add(j)
-     if(v[0]>-27 && v[0]<45 && v[1]>2 && v[1]<118){
+     if(v[0]>-19 && v[0]<-8 && v[1]>end51 && v[1]<start49 && Math.abs(dx)>.001){
+       const side=Math.sign(dx)
+       const offset=(v[1]-road49[1])*side
+       if(offset<v[2] || offset+v[2]>road49[4]/2)throw Error('Машина вышла за пределы своей полосы у 49')
+       lanes49.add(side)
+     }
+     if(v[0]>-27 && v[0]<45 && v[1]>2 && v[1]<123){
        if(i%3===0)for(const obj of yardWalls)if(overlaps(v,obj))throw Error('Касание во дворе '+v+' с '+obj)
        if(dy*v[4]-dx*v[5]<-.01)backedIn.add(j)
        spaces.forEach(([u,w],k)=>{
@@ -669,6 +690,7 @@ const result = await build({
    open=testBus.doors===1
    if(hull[0]>294 && hull[1]>100)opposite=true
  }
+ if(lanes49.size!==2)throw Error('Нет движения в обе стороны у дома 49')
  if(merged.size!==4 || !replacement.has(0) || !replacement.has(2))
    throw Error('Машины не выехали на бульвар или не сменились на стоянках '+[...merged]+' / '+[...replacement])
  if(!(wristRange.min.z<-.06&&wristRange.max.z>.09))
@@ -776,7 +798,7 @@ const result = await build({
  const wingHeight=()=>pawHeight(birds[0].body,'L_w_main_j6_028_22')
  if(wingHeight()>.14)throw Error('На земле голубь должен сложить крылья')
  const homes=birds.map(bird=>bird.body.position.clone())
- if(homes.filter(p=>p.x>26 && p.x<32 && p.z>112 && p.z<114 && p.y>2).length!==4)
+ if(homes.filter(p=>p.x>26 && p.x<32 && p.z>drive49Y+4 && p.z<drive49Y+6 && p.y>2).length!==4)
    throw Error('Нет голубей на навесе над контейнерами дома 49')
  const first=homes[0]
  const {listen}=animals
@@ -823,7 +845,7 @@ const result = await build({
  [-2.74,-22.45],[-2.74,-20.94],[-2.74,-22.45],[1.47,-22.45],[1.47,-20.94],[1.47,-22.45],
  [32.75,-22.45],[48,-22.85],[67,-22.85],[69.15,-21.2],[88.85,-21.2],[88.85,9],[78,9],[78,45],[80.6,45],[78,45],[78,102],
  [86,102],[86,109],[86,114],[86,109],[86,102],
- [20.3,102],[20.3,109],[27.5,109],[20.3,109],[20.3,116.42],[20.4,122],[20.3,116.42],[20.3,102],[21,102],[9,108.3],[-25,108.3],[9,108.3],[9,155],[9,207],[6,212],[6,237],[6,212],[9,207],[37,207],[37,173],[47,158],[47,102],[78,102],[78,190],[85,190],[96,188],[116.2,188],[96,188],[88,188],[88,136],[119,136],[119,121],[119,136],[148,136],[148,153],[161,153],[148,153],[148,136],[88,136],[88,188],[85,190],[78,190],[78,102],[145,102],[210,102],[210,158],[220,173],[220,207],[244,207],[247,212],[247,237],[247,212],[244,207],[244,122],[228,116],[228,24],[228,102],[155,102],[78,102],[78,45],[80.6,45]]
+ [47,102],[20.3,111],[20.3,113.2],[27.5,113.2],[20.3,113.2],[20.3,120.62],[20.4,126.2],[20.3,120.62],[20.3,drive49Y],[9,drive49Y],[-25,drive49Y],[9,drive49Y],[9,155],[9,207],[6,212],[6,237],[6,212],[9,207],[37,207],[37,173],[47,158],[47,102],[78,102],[78,190],[85,190],[96,188],[116.2,188],[96,188],[88,188],[88,136],[119,136],[119,121],[119,136],[148,136],[148,153],[161,153],[148,153],[148,136],[88,136],[88,188],[85,190],[78,190],[78,102],[145,102],[210,102],[210,158],[220,173],[220,207],[244,207],[247,212],[247,237],[247,212],[244,207],[244,122],[228,116],[228,24],[228,102],[155,102],[78,102],[78,45],[80.6,45]]
  for(const [u,v] of route){
   let n=0
   while(Math.hypot(u-x,v-y)>.1&&n++<1000){

@@ -1,3 +1,4 @@
+import { drive49Y } from './layout53.js'
 import { PI, cyl, blob, frame, shadow, setSeed, rand, surface } from './world.js'
 import { tree, shrubs } from './trees.js'
 import { substation } from './substations.js'
@@ -5,7 +6,7 @@ import { parkedCar } from './parking.js'
 
 function containers() {
   const edge = 0x46534a
-  const { b, at } = frame(29, 113.5, PI)
+  const { b, at } = frame(29, drive49Y + 5.2, PI)
   b(0, 0, 0.043, 5.86, 2.24, 0.086, 0x948e83)
   b(0, -0.89, 0.84, 5.61, 0.09, 1.52, 0x7d817c, true)
   b(0, 0, 2.17, 5.87, 2.05, 0.08, 0x636661)
@@ -39,7 +40,7 @@ function containers() {
     if (i % 2) b(u, 0.26, 1.24, 0.48, 0.33, 0.23, 0xa88763, false, 0.28)
     shadow(...at(u, 0.16), 1.69, 1.61)
   }
-  shadow(29, 113.6, 8, 4.22)
+  shadow(29, drive49Y + 5.3, 8, 4.22)
 }
 function swings() {
   const { b, line, at } = frame(29.8, 142.8, 0.15)
@@ -55,30 +56,30 @@ function swings() {
 }
 export function yard49(path, lamp, cable) {
   setSeed(49111)
-  path(11, 110.42, 32.44, 110.42, 12.03, false, false, surface('#8c8275', 0.13, 5.2))
-  path(16, 116.36, 16, 124.4, 7.9, true)
-  substation(15, 120.15, false)
+  path(11, drive49Y + 2.12, 32.44, drive49Y + 2.12, 12.03, false, false, surface('#8c8275', 0.13, 5.2))
+  path(16, drive49Y + 8.06, 16, drive49Y + 16.1, 7.9, true)
+  substation(15, drive49Y + 11.85, false)
   containers()
   for (const p of [
-    [24.71, 112.71, 0x748f9a, 'lanos', -1.6],
-    [17.12, 113.72, 0xf2f1e9, 'volga', -1.62],
-    [12.49, 113.93, 0x264439, 'vaz2107', -1.55],
+    [24.71, drive49Y + 4.41, 0x748f9a, 'lanos', -1.6],
+    [17.12, drive49Y + 5.42, 0xf2f1e9, 'volga', -1.62],
+    [12.49, drive49Y + 5.63, 0x264439, 'vaz2107', -1.55],
   ])
     parkedCar(...p)
-  const sign = frame(18.63, 119.37, -PI / 2)
-  cyl(18.63, 119.37, 1.36, 0.039, 2.72, 0x6a6b63, true)
+  const sign = frame(18.63, drive49Y + 11.07, -PI / 2)
+  cyl(18.63, drive49Y + 11.07, 1.36, 0.039, 2.72, 0x6a6b63, true)
   sign.b(0, 0, 2.37, 0.68, 0.058, 0.81, 0xd4d3c7)
   sign.b(0, 0.034, 2.37, 0.635, 0.019, 0.768, 0x194783)
   sign.sign(0, 0.053, 2.437, 0.42, 0.53, 'P', '#fff', undefined, 1)
   sign.sign(0.159, 0.053, 2.132, 0.23, 0.213, '♿', '#fff', undefined, 0.94)
-  lamp(12.1, 127.85, -PI / 2)
-  lamp(33.02, 114, PI / 2)
-  cable(12.1, 127.85, 33.02, 114)
+  lamp(12.1, 129.5, -PI / 2)
+  lamp(33.02, drive49Y + 5.7, PI / 2)
+  cable(12.1, 129.5, 33.02, drive49Y + 5.7)
   swings()
   for (const p of [
     [33.5, 117, 7.4],
-    [29.6, 121, 9],
-    [31.1, 126, 8.5],
+    [29.6, 125, 9],
+    [31.1, 129, 8.5],
     [21.5, 131, 5.4],
     [27.6, 137, 8.6],
     [16, 132, 7.5],
@@ -89,28 +90,28 @@ export function yard49(path, lamp, cable) {
     [29, 167, 10],
     [13.1, 179.6, 8.6],
     [19.6, 191.2, 9.8],
-    [5.82, 126.4, 6.2],
-    [5.6, 144.1, 6.8],
-    [5.7, 161.7, 6],
-    [5.92, 178.32, 6.7],
-    [5.69, 198.41, 7.5],
+    [5.82, 122.4, 6.2],
+    [5.6, 140.1, 6.8],
+    [5.7, 157.7, 6],
+    [5.92, 174.32, 6.7],
+    [5.69, 194.41, 7.5],
   ])
-    tree(...p, false, p[1] === 121 || p[1] === 132 || p[1] === 144.1)
+    tree(...p, false, p[1] === 125 || p[1] === 132 || p[1] === 140.1)
   for (let i = 0; i < 165; i++) {
     const x = 11.6 + rand() * 20.5,
-      y = (i % 2 ? 115.9 : 105.02) + 0.88 * (rand() - 0.5)
+      y = (i % 2 ? drive49Y + 7.6 : drive49Y - 3.28) + 0.88 * (rand() - 0.5)
     blob(x, y, 0.056, 0.084 + rand() * 0.1, 0.074, 0.018, i % 3 ? 0x947443 : 0xaf9339)
   }
   for (const p of [
-    [33.6, 112, 0.93],
-    [32.9, 116, 1.34],
-    [24.6, 119, 1],
-    [22.6, 121, 1.16],
-    [15, 127.5, 0.9],
+    [33.6, 114, 0.93],
+    [33.7, 119, 1.34],
+    [24.6, 123, 1],
+    [22.6, 125, 1.16],
+    [15, 129.4, 0.9],
     [13.2, 128.8, 1.24],
     [16, 134.5, 1.7],
     [27.58, 127, 1.38],
-    [5.9, 124, 0.84],
+    [5.9, 121, 0.84],
     [5.84, 142, 0.97],
     [5.6, 146, 0.92],
     [5.9, 169, 1.1],

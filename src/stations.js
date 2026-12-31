@@ -1,3 +1,4 @@
+import { drive49Far } from './layout53.js'
 import { stops } from './ring.js'
 import { frame, lampLight, shadow } from './world.js'
 const green = 0x246145,
@@ -82,7 +83,7 @@ export function stations(path, bench) {
       for (const x of [-11.4, 11.4]) f.b(x, 1.25, 0.49, 0.48, 0.48, 0.83, green, true)
       f.b(0, -1.12, 1.55, 2.14, 0.12, 0.48, green)
       for (const side of [-1, 1]) f.b(side * 0.87, -1.12, 2.04, 0.047, 0.045, 1.03, green)
-      path(-19.98, 109, -19.98, 215, 1.65, true)
+      path(-19.98, drive49Far, -19.98, 215, 1.65, true)
       for (const y of [149.8, 176.2]) path(-22, y, -19.98, y, 1.65, true)
     } else {
       f.b(0, -1.04, 1.48, 7.56, 0.075, 1.94, 0x80999c, true)

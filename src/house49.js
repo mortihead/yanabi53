@@ -69,7 +69,7 @@ export function yardFacade49(face, count, section, pitch, height, depth, path) {
   for (let i = 0; i < count; i++) {
     const u = (i + 0.5 - count / 2) * section
     entrance(face, u, i)
-    path(...at(u, 1.8), ...at(u, 6), 2.52, true)
+    path(...at(u, 1.8), ...at(u, 7.7), 2.52, true)
     b(u, -3, height + 1.29, 4.1, 3.7, 2.58, 0x928879)
     b(u, -3, height + 2.6, 4.35, 3.97, 0.14, 0x595753)
     b(u, -1.13, height + 1.1, 1.12, 0.06, 1.86, 0x49484a)

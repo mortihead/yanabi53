@@ -1,4 +1,4 @@
-import { railwayCenterY } from './layout53.js'
+import { railwayCenterY, north49, drive49Y, drive49Far } from './layout53.js'
 import * as T from 'three'
 import { windowMaterial } from './night.js'
 import { PI, box, block, canvas, instance, frame, footprints, shadow, wall, setSeed } from './world.js'
@@ -20,7 +20,7 @@ const section = 70.5 / 4,
   height = 27.84
 // Центры корпусов и направление дворового фасада. У 24/2 принято две секции по длине на плане.
 export const residences = [
-  ['49', -4, 163, 6, east],
+  ['49', -6, north49 + 3 * section, 6, east],
   ['49/1', 26.65, 222, 2, north],
   ['49/2', 50, 196, 2, west],
   ['49/3', 60, 142, 4, west],
@@ -31,7 +31,7 @@ export const residences = [
   ['22', 249.5, 73.25, 4, west],
 ]
 export const districtViews = residences.map(([id, x, y, count, a]) => {
-  if (id === '49') return ['#49', [25.7, 117.1, 2.72, 0.448]]
+  if (id === '49') return ['#49', [25.7, north49 + 7, 2.72, 0.448]]
   const offset = id === '22' ? 14 : count === 2 ? 5 : count === 6 ? 34 : 22
   return [
     '#' + id.replace('/', '-'),
@@ -232,7 +232,7 @@ export function district({ path, rail, lamp, bench, yardSlide, cable }) {
     [244, 122, 244, 207, 5],
     [244, 207, 247, 212, 4.4],
     [247, 212, 247, 242, 4.4],
-    [9, 108.3, 9, 207, 5],
+    [9, drive49Y, 9, 207, 5],
     [9, 207, 6, 212, 4.4],
     [6, 212, 6, 242, 4.4],
     [9, 207, 37, 207, 5],
@@ -254,13 +254,14 @@ export function district({ path, rail, lamp, bench, yardSlide, cable }) {
     [215, 213.66, 247, 213.66, 2.52],
     [78, 190, 81, 190, 3],
     [181, 190, 184, 190, 3],
-    [-15, 97, -15, 232, 3],
+    [-16, drive49Far, -16, 232, 3],
     [291, -19, 291, 230, 3],
     [-20, 231, 283, 231, 3],
     [156, 9, 156, 102, 3],
   ])
     path(x, y, u, v, width, width <= 3)
-  for (const x of [4.42, 248.58]) path(x, 109, x, 207, 2.51, true)
+  path(2.42, drive49Far, 2.42, 215.7, 2.51, true)
+  path(248.58, 109, 248.58, 207, 2.51, true)
   for (const x of [41.6, 215.4]) path(x, 179, x, 213, 2.51, true)
   for (const x of [51.6, 205.4]) path(x, 106, x, 177, 2.51, true)
   path(241, 38, 241, 109, 2.51, true)
@@ -300,6 +301,7 @@ export function district({ path, rail, lamp, bench, yardSlide, cable }) {
   for (const x of [-19, 18, 31, 71, 190, 224, 237, 270, 287]) {
     for (let y = 111; y < 207; y += 9) {
       if (
+        (x === -19 && y === 111) ||
         Math.abs(y - 148) < 7 ||
         Math.abs(y - 122) < 3 ||
         Math.abs(y - 129) < 3 ||
