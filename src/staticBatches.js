@@ -11,7 +11,7 @@ export function updateDetail(x, y) {
   for (const { mesh, near, far, bounds } of details) {
     const dx = Math.max(bounds.min.x - x, 0, x - bounds.max.x)
     const dy = Math.max(bounds.min.z - y, 0, y - bounds.max.z)
-    mesh.geometry = dx * dx + dy * dy > 45 * 45 ? far : near
+    mesh.geometry = dx * dx + dy * dy > 26 * 26 ? far : near
   }
 }
 
@@ -21,10 +21,13 @@ function spatialGroups(items, g) {
   const vertices = g.index?.count ?? g.attributes.position.count
   if (items.length * vertices < 250000 && !distantGeometry.has(g)) return [items]
   const groups = new Map()
-  const size = 54
+  // У бульвара ряды машин пересекают нулевую отметку. Объединяем их в одном участке.
+  const cars = distantGeometry.has(g)
+  const size = cars ? 72 : 54
+  const offset = cars ? size / 3 : 0
   for (const item of items) {
     const { elements } = item[0]
-    const key = Math.floor(elements[12] / size) + '/' + Math.floor(elements[14] / size)
+    const key = Math.floor(elements[12] / size) + '/' + Math.floor((elements[14] + offset) / size)
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key).push(item)
   }

@@ -1,4 +1,5 @@
 import { createRegions } from './regions.js'
+import { prepareParking } from './parking.js'
 import { updateDetail } from './staticBatches.js'
 import { stops, ring } from './ring.js'
 import { puddles } from './puddles.js'
@@ -219,6 +220,7 @@ async function init() {
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
+  await prepareParking()
   houses()
   street()
   trees()

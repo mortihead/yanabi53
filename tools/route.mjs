@@ -11,7 +11,9 @@ const result = await build({
     contents:
       script.slice(0, script.indexOf('\ninit().catch')) +
       `
+ import { parkedFinish, rubber } from './vehicles.js'
  window.check=(async()=>{
+ await prepareParking()
  houses();street();trees();landscaping()
  const showPuddles=puddles()
  const updateLocals=await createGopniks(scene)
@@ -84,15 +86,43 @@ const result = await build({
      throw Error('Пустая реплика или время анимации не соответствует записи')
  }
  finish()
- // Все колёса на дальней стоянке должны упрощаться и восстанавливать форму вблизи.
- const tires=scene.children.filter(m=>m.isInstancedMesh && m.geometry.type==='TorusGeometry' && m.geometry.parameters.radius===.79)
- if(tires.length<2)throw Error('Стоянки не разделены на участки')
- const parked=tires[0],nearTire=parked.geometry
+ // Проверяем стоянки до смены уровня детализации и сравниваем с потоком ниже.
+ const parts=scene.children.filter(m=>m.isInstancedMesh && (m.material===parkedFinish || m.material===rubber))
+ const parkedBodies=parts.filter(m=>m.material===parkedFinish)
+ const parkedGeometry=new Set(parts.map(m=>m.geometry))
+ const parked=[]
+ for(const m of parkedBodies)for(let i=0;i<m.count;i++){
+   const matrix=new T.Matrix4(), color=new T.Color()
+   m.getMatrixAt(i,matrix)
+   m.getColorAt(i,color)
+   const {x,z}=new T.Vector3().setFromMatrixPosition(matrix)
+   parked.push({x,z,paint:color.getHex(),geometry:m.geometry})
+ }
+ const wheelCount=parts.filter(m=>m.material===rubber).reduce((n,m)=>n+m.count,0)
+ if(parked.length!==122 || wheelCount!==4*parked.length)
+   throw Error('Неверное количество припаркованных машин или колёс '+parked.length+'/'+wheelCount)
+ if(new Set(parked.map(p=>p.geometry)).size!==7 || new Set(parked.map(p=>p.paint)).size<30)
+   throw Error('Недостаточно моделей или расцветок на стоянках')
+ for(let i=0;i<parked.length;i++){
+   const a=parked[i]
+   for(const b of parked.slice(i+1)){
+     const distance=Math.hypot(a.x-b.x,a.z-b.z)
+     if(distance<2 || (distance<6.5 && a.paint===b.paint))
+       throw Error('Наложение машин или одинаковая краска рядом с '+[a.x,a.z])
+   }
+ }
+ const curb=parked.filter(p=>Math.abs(p.x+27.97)<.01 && (p.z===-5 || p.z===1))
+ if(curb.length!==2 || curb[0].geometry===curb[1].geometry)
+   throw Error('На бульваре у рынка должны стоять разные машины')
+ const originals=parts.map(m=>m.geometry)
  updateDetail(-1000,-1000)
- if(tires.some(m=>m.geometry.index.count>=nearTire.index.count))throw Error('Детализация дальних шин не снижена')
- const point=parked.boundingBox.getCenter(new T.Vector3())
- updateDetail(point.x,point.z)
- if(parked.geometry!==nearTire)throw Error('Вблизи не вернулась исходная форма шины')
+ if(parts.some((m,i)=>m.geometry.index.count>=originals[i].index.count))
+   throw Error('Детализация дальних кузовов и колёс не снижена')
+ parts.forEach((m,i)=>{
+   const point=m.boundingBox.getCenter(new T.Vector3())
+   updateDetail(point.x,point.z)
+   if(m.geometry!==originals[i])throw Error('Вблизи не вернулась исходная геометрия машины')
+ })
  scene.updateMatrixWorld(true)
  // Проверяем реальные поверхности в собранной сцене. Первый луч попадает в
  // простенок, остальные в лоджию, окно квартиры и угловую нишу.
@@ -462,6 +492,8 @@ const result = await build({
    if(!surfaces.has(1)||!surfaces.has(2)||!surfaces.has(3))throw Error('Нет краски, стёкол или фар '+car.name)
    if(car.children.filter(n=>n.name.startsWith('wheel-')).length!==4)throw Error('Нет четырёх колёс '+car.name)
  }
+ const trafficGeometry=new Set(fleet.flatMap(car=>car.children.map(part=>part.geometry)))
+ for(const g of parkedGeometry)if(!trafficGeometry.has(g))throw Error('Стоянка дублирует геометрию транспорта')
  const carMesh=testScene.getObjectByName('ВАЗ-2110')
  const frontWheel=carMesh.getObjectByName('wheel-front-left')
  const startCar=carMesh.position.clone()
@@ -768,7 +800,7 @@ try {
   assert.equal(check?.count, 5)
   assert.ok(check.stopped < 84 && check.stopped > 83, 'Игрок прошёл сквозь ограду')
   console.log(
-    'Проверены гопники у остановки и подъездов, одежда покупателей, опора стоп при ходьбе, прогулка вдоль рынка Юрматы и переход шести покупателей к дому 53, подъезд и лоджии 20/2, двор 20/1, мансарда сада № 264, лужи, 16 машин, пять остановок, водитель, анимация Cool Man, будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
+    'Проверены гопники у остановки и подъездов, одежда покупателей, опора стоп при ходьбе, прогулка вдоль рынка Юрматы и переход шести покупателей к дому 53, подъезд и лоджии 20/2, двор 20/1, мансарда сада № 264, лужи, 122 машины на стоянках, 16 в потоке, пять остановок, водитель, анимация Cool Man, будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
     check.barriers,
   )
 } finally {

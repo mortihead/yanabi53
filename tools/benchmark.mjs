@@ -55,7 +55,22 @@ try {
   await page.addScriptTag({ content: result.outputFiles[0].text })
   await page.waitForSelector('#loading', { state: 'detached' })
   console.log('Ракурс, треугольники, вызовы отрисовки, медиана кадра в мс')
-  for (const name of ['animals', 'bins49', 'gopnik', 'yurmaty', 'yard201', 'dok-view', 'passengers']) {
+  for (const name of [
+    'animals',
+    'bins49',
+    'gopnik',
+    'yurmaty',
+    'yard201',
+    'dok-view',
+    'passengers',
+    'traffic',
+    'cars',
+    'parking68',
+    'yard49',
+    'bins201',
+    'window',
+    'crossing53',
+  ]) {
     const row = await page.evaluate((hash) => window.sampleView(hash), '#' + name)
     console.log(row.join(', '))
   }

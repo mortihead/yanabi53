@@ -260,14 +260,14 @@ export function yurmaty(path, lamp, cable) {
   sign(-6.3, -4.41, 5.62, 5.6, 0.59, 'Инициативная 10/1', '#e6e5e3')
   for (let j = 0; j < 7; j++) glazing(row, -3 - j * 4.52, 3.66, 2.79, 4, cream, 2, -4.39, 1.12)
   for (const [y, color, style, a] of [
-    [-43, 0xa7a59a, 'kalina', 0.22],
-    [-30, 0x30373f, 'focus', -0.04],
+    [-43, 0xa7a59a, 'vaz2107', 0.22],
+    [-30, 0x35608a, 'gazelle', -0.04],
     [-23, 0x713938, 'vaz2110', 0.26],
-    [6.7, 0xefefe7, 'creta', -0.23],
-    [12, 0x415061, 'rio', 0.15],
-    [24, 0xaea694, 'niva', -0.19],
-    [36, 0x823e3f, 'vaz2108', 0.22],
-    [43, 0xb9c6c7, 'accent', -0.21],
+    [6.7, 0xefefe7, 'volga', -0.23],
+    [12, 0x415061, 'granta', 0.15],
+    [24, 0x426149, 'defender', -0.19],
+    [36, 0x823e3f, 'vaz2107', 0.22],
+    [43, 0xb9c6c7, 'lanos', -0.21],
   ])
     parkedCar(-42, y, color, style, PI / 2 + a)
   const posts = [-51, -18.45, 16, 48]

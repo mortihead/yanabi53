@@ -1,5 +1,5 @@
 import { MathUtils } from 'three'
-import { loadFleet } from './vehicles.js'
+import { loadTraffic } from './vehicles.js'
 import { marketCrowd } from './marketCrowd.js'
 import { ring, oppositeLane } from './ring.js'
 import { barriers } from './world.js'
@@ -31,7 +31,7 @@ function car(scene, model, index, direction) {
 }
 
 export async function traffic(scene, regions) {
-  const vehicle = await loadFleet()
+  const vehicle = await loadTraffic()
   const cars = Array.from({ length: 16 }, (_, i) => car(scene, vehicle(i), i, i < 6 ? 1 : -1))
   const market = await marketCrowd(scene, regions)
   const bus = { s: 0, speed: 0, direction: 1, half: 5.345 }

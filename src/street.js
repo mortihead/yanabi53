@@ -203,11 +203,6 @@ function stop() {
   bench(-23, 35, PI / 2)
   for (const y of [39, 59, 76, 89]) bench(-16.94, y, -PI / 2)
 }
-function car(x, y, a, paint) {
-  const c = paint ?? pick([0x90352c, 0x344c61, 0xafafaa, 0xe6e1d4, 0x39413b, 0x657785, 0x282e3a])
-  const types = ['vaz2108', 'kalina', 'focus', 'vaz2110', 'rio', 'accent', 'creta', 'niva']
-  parkedCar(x, y, c, types[Math.abs(Math.round(x * 11 + y * 3)) % types.length], a)
-}
 function bench(x, y, a = 0) {
   const { b } = frame(x, y, a)
   for (const s of [-1, 1]) {
@@ -417,8 +412,22 @@ export function street() {
       for (let j = 0; j <= n; j++) cyl(a + ((b - a) * j) / n, y, 0.265, 0.028, 0.53, white)
     }
   }
-  for (let x of [101, 108, 119, 124]) car(x, 13.43, pick([0, PI]) + 0.074 * rand())
-  for (let y of [34, 41, 57, 71, 81, 87]) car(15.96, y, PI / 2)
+  for (const [x, color, type] of [
+    [101, 0xdad7d0, 'lanos'],
+    [108, 0x44655b, 'volga'],
+    [119, 0x7d2827, 'granta'],
+    [124, 0x92abba, 'vaz2110'],
+  ])
+    parkedCar(x, 13.43, color, type, pick([0, PI]) + 0.074 * rand())
+  for (const [y, color, type] of [
+    [34, 0x364252, 'volga'],
+    [41, 0xe6e1d4, 'granta'],
+    [57, 0x657785, 'vaz2110'],
+    [71, 0x90352c, 'lanos'],
+    [81, 0x39413b, 'defender'],
+    [87, 0xddc395, 'vaz2107'],
+  ])
+    parkedCar(15.96, y, color, type, PI / 2)
   yardLamp(18.47, 30.18)
   yardLamp(48.65, 14.95)
   cable(19.95, 14.92, 48.65, 14.95, 8.82)
@@ -426,16 +435,16 @@ export function street() {
   cable(19.95, 14.92, 18.47, 30.18, 8.82)
   lamp(5.1, railwayCenterY + 4.4, PI)
   path(-4, -39.4, 33, -39.4, 5.8)
-  car(0.7, -39.4, 0.023, 0xb8b8b1)
-  car(10.3, -39.4, 0, 0x384051)
-  car(17, -39.4, PI + 0.032, 0x963831)
-  car(28.3, -39.4, 0.022, 0xebebe8)
-  car(-27.97, -5, PI / 2)
-  car(-27.97, 1, PI / 2)
-  car(-27.97, -18.5, PI / 2)
-  car(73.5, -10.65, PI / 2 + 0.035, 0xabb7bd)
-  car(76.16, -10.52, PI / 2 - 0.068, 0x334453)
-  car(84.23, -10.46, -PI / 2 + 0.17, 0x42454a)
+  parkedCar(0.7, -39.4, 0xb8b8b1, 'vaz2110', 0.023)
+  parkedCar(10.3, -39.4, 0x384051, 'gazelle', 0)
+  parkedCar(17, -39.4, 0x963831, 'vaz2107', PI + 0.032)
+  parkedCar(28.3, -39.4, 0xebebe8, 'lanos', 0.022)
+  parkedCar(-27.97, -5, 0x883039, 'vaz2107', PI / 2)
+  parkedCar(-27.97, 1, 0x9dbac9, 'granta', PI / 2)
+  parkedCar(-27.97, -18.5, 0x28485b, 'vaz2110', PI / 2)
+  parkedCar(73.5, -10.65, 0xabb7bd, 'granta', PI / 2 + 0.035)
+  parkedCar(76.16, -10.52, 0x334453, 'vaz2110', PI / 2 - 0.068)
+  parkedCar(84.23, -10.46, 0x42454a, 'defender', -PI / 2 + 0.17)
   for (const x of [15.3, 35.8, 51.4, 62.2]) bench(x, 1.53)
   bench(52, 26.08, PI)
   bench(56.48, 26.08, PI)

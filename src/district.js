@@ -284,7 +284,7 @@ export function district({ path, rail, lamp, bench, yardSlide, cable }) {
         x + s * 3.92,
         y + 4.4,
         [0x823c2d, 0xc6cecc, 0x364c63, 0xeaeae6][(y % 7) % 4],
-        ['focus', 'kalina', 'accent', 'rio'][((x + y) % 5) % 4],
+        ['lanos', 'vaz2107', 'vaz2110', 'granta'][((x + y) % 5) % 4],
         (s * PI) / 2,
       )
     }

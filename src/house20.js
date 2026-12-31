@@ -216,10 +216,10 @@ export function yard20(path, lamp) {
   tree(261, 44, 6.6)
   lamp(246.1, 14, PI / 2)
   for (const [x, y, c, model] of [
-    [249, 12, 0xe3e0d9, 'creta'],
-    [249, 14.7, 0x2458ad, 'kalina'],
+    [249, 12, 0xe3e0d9, 'volga'],
+    [249, 14.7, 0x2458ad, 'vaz2107'],
     [249, 17.3, 0xe4e4e0, 'vaz2110'],
-    [249, 20, 0x393e40, 'focus'],
+    [249, 20, 0x393e40, 'lanos'],
   ])
     parkedCar(x, y, c, model, 0.04)
 }

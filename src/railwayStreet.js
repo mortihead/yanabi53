@@ -126,19 +126,26 @@ export function railwayPlantings(lamp) {
     parkedCar(
       x,
       near + 3.03,
-      [0xf4eee5, 0xcacccd, 0xdddcd7, 0xe6e6e2][i],
-      ['creta', 'kalina', 'accent', 'rio'][i],
+      [0xf4eee5, 0x405e4e, 0xd5d9db, 0x8e333e][i],
+      ['volga', 'vaz2107', 'vaz2110', 'granta'][i],
       PI / 2,
     )
   for (const [i, x] of [159.2, 161.45, 163.7, 165.95, 168.2, 170.45].entries())
     parkedCar(
       x,
       -14.37,
-      [0xece9df, 0xb8bfc2, 0x2965a4, 0xe7e6df, 0xa7a29b, 0xf2eee3][i],
-      ['rio', 'kalina', 'focus', 'accent', 'niva', 'vaz2110'][i],
+      [0xece9df, 0xb8bfc2, 0x2965a4, 0xe7e6df, 0x605e4b, 0x984838][i],
+      ['granta', 'vaz2107', 'lanos', 'vaz2110', 'defender', 'volga'][i],
       -PI / 2,
     )
-  for (const x of [160.26, 168.55]) parkedCar(x, -10.51, x < 164 ? 0xb7b9ba : 0x393e44, 'kalina', 0)
-  for (const x of [187, 209, 218, 227, 241, 247])
-    parkedCar(x, far - 3.32, pick([0x2a608e, 0x404552, 0xc3bdb3, 0xe2e1db]), 'rio', PI / 2)
+  for (const x of [160.26, 168.55])
+    parkedCar(x, -10.51, x < 164 ? 0xb7b9ba : 0x393e44, x < 164 ? 'volga' : 'granta', 0)
+  for (const [i, x] of [187, 209, 218, 227, 241, 247].entries())
+    parkedCar(
+      x,
+      far - 3.32,
+      pick([0x2a608e, 0x404552, 0xc3bdb3, 0xe2e1db]),
+      ['granta', 'vaz2107', 'lanos', 'defender', 'volga', 'vaz2110'][i],
+      PI / 2,
+    )
 }

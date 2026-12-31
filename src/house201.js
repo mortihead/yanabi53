@@ -200,8 +200,8 @@ export function yard201(helpers) {
   transformer()
   binShelter()
   springYard(helpers)
-  parkedCar(199.2, 13.36, 0xc6cbce, 'rio', -1.52)
-  parkedCar(195.8, 13.36, 0x813738, 'focus', -1.61)
+  parkedCar(199.2, 13.36, 0xc6cbce, 'granta', -1.52)
+  parkedCar(195.8, 13.36, 0x813738, 'lanos', -1.61)
 }
 
 // Со стороны переулка лестничные окна чередуются с шагом в пол-этажа.
