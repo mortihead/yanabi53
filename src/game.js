@@ -1,3 +1,4 @@
+import { updateDetail } from './staticBatches.js'
 import { stops, ring } from './ring.js'
 import { puddles } from './puddles.js'
 import { passenger } from './passenger.js'
@@ -219,9 +220,8 @@ async function init() {
   trees()
   landscaping()
   updateWater = puddles()
-  updateGopniks = await createGopniks(scene)
+  ;[updateGopniks, animals] = await Promise.all([createGopniks(scene), createAnimals(scene)])
   finish()
-  animals = await createAnimals(scene)
   bus = await createBus(scene)
   rider = passenger(bus)
   weather = createWeather(scene, bus, () => {
@@ -933,6 +933,7 @@ function frame(now) {
     renderer.shadowMap.needsUpdate = true
     dirty = false
   }
+  updateDetail(cx, cy)
   updateWater(cx, cy)
   renderer.render(scene, camera)
   requestAnimationFrame(frame)

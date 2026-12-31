@@ -84,6 +84,15 @@ const result = await build({
      throw Error('Пустая реплика или время анимации не соответствует записи')
  }
  finish()
+ // Все колёса на дальней стоянке должны упрощаться и восстанавливать форму вблизи.
+ const tires=scene.children.filter(m=>m.isInstancedMesh && m.geometry.type==='TorusGeometry' && m.geometry.parameters.radius===.79)
+ if(tires.length<2)throw Error('Стоянки не разделены на участки')
+ const parked=tires[0],nearTire=parked.geometry
+ updateDetail(-1000,-1000)
+ if(tires.some(m=>m.geometry.index.count>=nearTire.index.count))throw Error('Детализация дальних шин не снижена')
+ const point=parked.boundingBox.getCenter(new T.Vector3())
+ updateDetail(point.x,point.z)
+ if(parked.geometry!==nearTire)throw Error('Вблизи не вернулась исходная форма шины')
  scene.updateMatrixWorld(true)
  // Проверяем реальные поверхности в собранной сцене. Первый луч попадает в
  // простенок, остальные в лоджию, окно квартиры и угловую нишу.

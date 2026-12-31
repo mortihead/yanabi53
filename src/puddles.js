@@ -125,8 +125,23 @@ function pool(cx, cy, name, spots) {
   water.getRenderTarget().texture.type = T.UnsignedByteType
   Object.assign(water.material.uniforms, { rain, clock, flash, night })
   const reflect = water.onBeforeRender
+  // В отражаемой сцене только неподвижные объекты. Рябь и вспышки рисует
+  // шейдер воды, для них не нужно заново отрисовывать весь двор.
+  const view = new T.Matrix4()
+  const projection = new T.Matrix4()
+  const sky = new T.Color()
   let local
   water.onBeforeRender = (renderer, world, camera) => {
+    if (
+      local &&
+      !water.forceUpdate &&
+      view.equals(camera.matrixWorld) &&
+      projection.equals(camera.projectionMatrix) &&
+      sky.equals(world.fog.color)
+    ) return
+    view.copy(camera.matrixWorld)
+    projection.copy(camera.projectionMatrix)
+    sky.copy(world.fog.color)
     local ??= surroundings(cx, cy)
     local.background = world.fog.color
     reflect.call(water, renderer, local, camera)

@@ -1,3 +1,4 @@
+import { distantVersion } from './staticBatches.js'
 import * as T from 'three'
 import { illuminate } from './night.js'
 import { PI, instance, frame, block, shadow } from './world.js'
@@ -151,6 +152,12 @@ function model([length, w, h, base, r, rear, tail, front, nose, belt], square) {
   return { body, cabin, roof, U }
 }
 const lamp = new T.CylinderGeometry(0.5, 0.5, 1, 16)
+// У дальних машин сохраняем размеры дисков, шин, зеркал и фар, но тратим меньше граней на скругления.
+distantVersion(wheel, new T.CylinderGeometry(0.5, 0.5, 1, 10))
+distantVersion(tire, new T.TorusGeometry(0.79, 0.21, 4, 12))
+distantVersion(mirror, new T.SphereGeometry(0.5, 6, 4))
+distantVersion(lamp, new T.CylinderGeometry(0.5, 0.5, 1, 6))
+
 const models = new Map()
 export function parkedCar(x, y, paint, style, angle = -PI / 2) {
   const { at, b, line } = frame(x, y, angle)

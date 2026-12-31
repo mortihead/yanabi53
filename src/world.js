@@ -1,3 +1,4 @@
+import { addStaticBatches } from './staticBatches.js'
 import { rain, flash, clock, wetRoad } from './weather.js'
 import { windMaterial } from './wind.js'
 import * as T from 'three'
@@ -46,16 +47,7 @@ export function extrude(contour, base, depth, color) {
 }
 
 export function finish() {
-  for (const { g, m, casts, items } of batches.values()) {
-    const mesh = new T.InstancedMesh(g, m, items.length)
-    items.forEach(([matrix, c], i) => {
-      mesh.setMatrixAt(i, matrix)
-      mesh.setColorAt(i, c)
-    })
-    mesh.castShadow = casts
-    mesh.receiveShadow = true
-    scene.add(mesh)
-  }
+  addStaticBatches(scene, batches)
   batches.clear()
 }
 export function block(x, y, w, d, a = 0) {
