@@ -149,7 +149,7 @@ export function trees() {
 }
 
 // Прозрачные веточки ранней весной оставляют видимыми лоджии за деревом.
-function twigs(leaves = true) {
+function twigs(leaves = true, summer = false) {
   const map = canvas(256, 256, (p) => {
     function twig(x, y, angle, l, n) {
       const dx = l * Math.sin(angle),
@@ -166,10 +166,12 @@ function twigs(leaves = true) {
         const u = x + d * dx,
           v = y + d * dy
         if (n) twig(u, v, a, l * (0.52 + rand() * 0.19), n - 1)
-        else if (leaves && rand() < 0.52) {
-          p.fillStyle = pick(['#a9954a', '#a7ac52', '#9d983e', '#776832', '#7b8038', '#8e6e38'])
+        else if (leaves && (summer || rand() < 0.52)) {
+          p.fillStyle = summer
+            ? pick(['#51742d', '#88a941', '#a8bb4c', '#668d32', '#41672d'])
+            : pick(['#a9954a', '#a7ac52', '#9d983e', '#776832', '#7b8038', '#8e6e38'])
           p.beginPath()
-          p.ellipse(u, v, 2.4, 4 + rand() * 2.9, a, 0, PI * 2)
+          p.ellipse(u, v, summer ? 6.3 : 2.4, (summer ? 9.5 : 4) + rand() * 2.9, a, 0, PI * 2)
           p.fill()
         }
       }
@@ -376,6 +378,12 @@ export function shrubs(x, y, r) {
     beam(x, y, 0.04, u, v, h, 0.034, 0x594a35)
     blob(u, v, h, r * 0.88, r * 0.81, r * 0.83, [0x617331, 0x4b6233, 0x738a39, 0x9c9b3d][i % 4], true)
   }
+}
+
+let summerTips
+export function leafyTree(x, y, h) {
+  summerTips ??= twigs(true, true)
+  springTree(x, y, h, false, summerTips)
 }
 
 export function trees201() {

@@ -7,9 +7,9 @@ const rubber = new T.MeshLambertMaterial({ flatShading: true })
 const tire = new T.TorusGeometry(0.242, 0.082, 8, 24)
 const tread = new T.TorusGeometry(0.312, 0.015, 5, 28)
 
-function wheel(x, y, flat, paint = 0x383633) {
+export function wheel(x, y, flat, paint = 0x383633, angle = PI / 2) {
   const z = flat ? 0.17 : 0.078
-  const a = flat ? 0 : PI / 2
+  const a = flat ? 0 : angle
   instance(tire, rubber, paint, x, y, z, 1, 1.19, 1, a, flat ? -PI / 2 : 0)
   if (flat) {
     cyl(x, y, 0.157, 0.181, 0.095, 0x523c2c)
@@ -24,7 +24,8 @@ function wheel(x, y, flat, paint = 0x383633) {
         pick([0x838437, 0x668332, 0x9ea246]),
       )
   } else {
-    for (const offset of [-0.04, 0.04]) instance(tread, rubber, 0x282728, x + offset, y, z, 1, 1, 1, a)
+    for (const offset of [-0.04, 0.04])
+      instance(tread, rubber, 0x282728, x - Math.sin(a) * offset, y + Math.cos(a) * offset, z, 1, 1, 1, a)
   }
   shadow(x, y, 0.92, 0.79, 0, 0.104)
 }

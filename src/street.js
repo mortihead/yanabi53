@@ -17,7 +17,7 @@ import {
 import { billboard } from './billboard.js'
 import { gardenFences, trails } from './landscape.js'
 import { district } from './district.js'
-import { parkedCar } from './parking.js'
+import { finishParking, parkedCar } from './parking.js'
 import { officeFence } from './officeFence.js'
 import { yard49 } from './yard49.js'
 import { parking68 } from './parking68.js'
@@ -531,4 +531,5 @@ export function street() {
   parking68(lamp)
   yard49(path, lamp, cable)
   yurmaty(path, lamp, cable)
+  finishParking()
 }

@@ -8,9 +8,12 @@ const trim = 0xe6e6de,
   seam = 0xa09380,
   concrete = 0xbaab95
 
-function skin(face, width, height) {
+export function panelFacade(face, width, height, color = concrete) {
   const openings = []
   return {
+    opening(u, z, w, h) {
+      openings.push([u, z, w, h])
+    },
     window(u, z, w, h, n, key) {
       openings.push([u, z, w, h])
       glazing(face, u, z, w, n, trim, key, -0.224, h)
@@ -20,7 +23,7 @@ function skin(face, width, height) {
       const shell = {
         b: (u, v, z, w, d, h, c) => box(...face.at(u, v), z, w, d, h, c, face.angle, false, wall),
       }
-      panelWall(shell, -width / 2, width / 2, 0, height, 0, 0.3, concrete, openings)
+      panelWall(shell, -width / 2, width / 2, 0, height, 0, 0.3, color, openings)
     },
   }
 }
@@ -65,7 +68,7 @@ function balcony49(f, panels, u, z, pitch, row, key, corner) {
 export function yardFacade49(face, count, section, pitch, height, depth, path) {
   const length = count * section
   const { b, at, angle } = face
-  const panels = skin(face, length, height)
+  const panels = panelFacade(face, length, height)
   for (let i = 0; i < count; i++) {
     const u = (i + 0.5 - count / 2) * section
     entrance(face, u, i)
@@ -95,7 +98,7 @@ export function yardFacade49(face, count, section, pitch, height, depth, path) {
   for (const s of [-1, 1]) {
     cyl(...at(s * (length / 2 - 0.32), 0.18), 1.63, 0.056, 3.26, 0xe3aa38)
     const end = frame(...at((s * length) / 2, -(depth + 0.3) / 2), angle - (s * PI) / 2)
-    const side = skin(end, depth - 0.3, height)
+    const side = panelFacade(end, depth - 0.3, height)
     for (const dx of [-1.88, 1.88]) {
       side.window(dx, 2.1, 1.26, 1.48, 2, 1)
       for (let row = 0; row < 8; row++) side.window(dx, 5.52 + row * pitch, 1.26, 1.49, 2, row)

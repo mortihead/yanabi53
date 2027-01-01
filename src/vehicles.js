@@ -1,3 +1,4 @@
+import { licensePlates } from './plates.js'
 import * as T from 'three'
 import { embedded } from './embedded.js'
 import { illuminate, night } from './night.js'
@@ -102,6 +103,7 @@ export function loadFleet() {
 
 export async function loadTraffic() {
   const models = await loadFleet()
+  let nextId = 1
   return (index, paint) => {
     const type = paint === undefined ? types[index % types.length] : index
     const { name, width, first, second, body: sourceBody, wheel: front, rear } = models[type]
@@ -114,7 +116,8 @@ export async function loadTraffic() {
     // Двигатель, стоп-сигналы, сторона включённого поворотника.
     const lights = new T.Vector3(1, 0, 0)
     body.material = finish(root.userData.paint, lights)
-    root.add(body)
+    root.add(body, licensePlates(type, nextId))
+    nextId += 2
     const wheels = []
     axles.forEach(([x, radius, z], axle) => {
       const source = axle ? rear : front

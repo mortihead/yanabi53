@@ -1,9 +1,23 @@
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { licensePlates } from './plates.js'
 import * as T from 'three'
 import { distantVersion } from './staticBatches.js'
 import { loadFleet, parkedFinish, rubber } from './vehicles.js'
-import { PI, instance, frame, block, shadow } from './world.js'
+import { scene, PI, instance, frame, block, shadow } from './world.js'
 
 let models
+const plates = []
+
+// Весь неподвижный парк рисует номера за один вызов.
+export function finishParking() {
+  if (!plates.length) return
+  const mesh = new T.Mesh(mergeGeometries(plates.map((p) => p.geometry)), plates[0].material)
+  mesh.name = 'Госномера на стоянках'
+  mesh.userData.numbers = plates.map((p) => p.userData.number)
+  mesh.receiveShadow = true
+  scene.add(mesh)
+  plates.length = 0
+}
 
 // Стягиваем вершины внутри одной ячейки к общей точке. Сохраняем исходные
 // нормали, цвета и границы материалов даже на стыках стекла с кузовом.
@@ -56,6 +70,10 @@ export function parkedCar(x, y, paint, type, angle = -PI / 2) {
   // У парковочных мест продольная ось X, у моделей капот направлен вдоль Z.
   const heading = angle - PI / 2
   const ground = 0.036
+  // Чётные серии отведены стоянкам, нечётные потоку, нулевая ЛиАЗу.
+  const pair = licensePlates(type, 2 * (plates.length + 1))
+  pair.geometry.rotateY(-heading).translate(x, ground, y)
+  plates.push(pair)
   block(x, y, length + 0.05, width * 2 + 0.055, angle)
   const { scale } = body
   instance(body.geometry, parkedFinish, paint, x, y, ground, scale.x, scale.z, scale.y, heading)

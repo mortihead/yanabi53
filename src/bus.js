@@ -1,3 +1,4 @@
+import { licensePlates } from './plates.js'
 import { ring, stops } from './ring.js'
 import { traffic } from './traffic.js'
 import { driver } from './driver.js'
@@ -311,11 +312,10 @@ function model(root) {
     board(root, label, x, 2.728, -5.253, w, 0.228, PI)
   }
   board(root, '110   ДОК - АЭРОПОРТ', 1.253, 1.782, -0.652, 1.2, 0.295, PI / 2)
-  board(root, 'А 110 УФ  02', 0, 0.423, -5.393, 0.569, 0.139, PI)
+  root.add(licensePlates('liaz', 0))
   // Корма с парными окнами и дублирующим номером маршрута.
   box(0, 1.003, 5.093, 2.48, 1.236, 0.312, red, 0.12)
   box(0, 2.604, 5.048, 2.45, 0.263, 0.297, red, 0.108)
-  board(root, 'А 110 УФ  02', 0, 0.86, 5.265, 0.569, 0.139, 0)
   box(0, 0.418, 5.193, 2.496, 0.201, 0.19, cream, 0.051)
   for (const s of [-1, 1]) {
     box(1.147 * s, 2.079, 5.092, 0.194, 1.021, 0.18, red, 0.055)

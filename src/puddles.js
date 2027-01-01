@@ -57,13 +57,34 @@ export function puddles() {
     [217.72, 13.86, 0.34, 0.19],
     [224.37, 12.9, 0.52, 0.67],
   ])
+  const lane = pool(
+    46,
+    135,
+    'Лужи у дома 49/3',
+    [
+      [45.26, 108.5, 0.66, 1.52],
+      [45.51, 110.36, 0.3, 0.37],
+      [47.32, 112.95, 0.48, 0.92],
+      [44.19, 116.9, 0.54, 1.34],
+      [44.51, 118.56, 0.26, 0.38],
+      [46.56, 124.3, 0.71, 1.21],
+      [47.86, 130.51, 0.48, 0.87],
+      [44.57, 141.7, 0.7, 1.46],
+      [46.58, 153.7, 0.53, 1.12],
+      [48.35, 166.1, 0.68, 0.53],
+    ],
+    0.069,
+  )
   return (x, y) => {
-    school.visible = Math.hypot(x - 90, y - 111) < 47
+    const toSchool = Math.hypot(x - 90, y - 111)
+    const toLane = Math.hypot(x - 46, y - 135)
+    school.visible = toSchool < 47 && toSchool <= toLane
+    lane.visible = toLane < 47 && toLane < toSchool
     yard.visible = Math.hypot(x - 221, y - 15) < 47
   }
 }
 
-function pool(cx, cy, name, spots) {
+function pool(cx, cy, name, spots, level = 0.054) {
   const shapes = []
   for (const [x, y, w, d] of spots) {
     const points = []
@@ -73,7 +94,7 @@ function pool(cx, cy, name, spots) {
       points.push(new T.Vector2(x + w * r * Math.cos(a), -y + d * r * Math.sin(a)))
     }
     shapes.push(new T.Shape(points))
-    shadow(x, y, w * 3.67, d * 3.41, 0, 0.048)
+    shadow(x, y, w * 3.67, d * 3.41, 0, level - 0.006)
   }
   const water = new Reflector(new T.ShapeGeometry(shapes), {
     textureWidth: 512,
@@ -121,7 +142,7 @@ function pool(cx, cy, name, spots) {
   })
   water.name = name
   water.rotation.x = -PI / 2
-  water.position.y = 0.054
+  water.position.y = level
   water.getRenderTarget().texture.type = T.UnsignedByteType
   Object.assign(water.material.uniforms, { rain, clock, flash, night })
   const reflect = water.onBeforeRender
@@ -138,7 +159,8 @@ function pool(cx, cy, name, spots) {
       view.equals(camera.matrixWorld) &&
       projection.equals(camera.projectionMatrix) &&
       sky.equals(world.fog.color)
-    ) return
+    )
+      return
     view.copy(camera.matrixWorld)
     projection.copy(camera.projectionMatrix)
     sky.copy(world.fog.color)

@@ -8,7 +8,8 @@ import { parkedCar } from './parking.js'
 import { tree } from './trees.js'
 import { yard201 } from './house201.js'
 import { yard20 } from './house20.js'
-import { yardFacade49 } from './house49.js'
+import { yardFacade49, panelFacade } from './house49.js'
+import { shell493, section493, gasPipe493, yard493, entry493, passage493 } from './house493.js'
 import { school } from './school.js'
 
 const east = -PI / 2,
@@ -32,6 +33,7 @@ export const residences = [
 ]
 export const districtViews = residences.map(([id, x, y, count, a]) => {
   if (id === '49') return ['#49', [25.7, north49 + 7, 2.72, 0.448]]
+  if (id === '49/3') return ['#49-3', [45.32, 102.78, 1.161, 0.162]]
   const offset = id === '22' ? 14 : count === 2 ? 5 : count === 6 ? 34 : 22
   return [
     '#' + id.replace('/', '-'),
@@ -105,31 +107,54 @@ function residential([id, x, y, count, a], index, path) {
   const w = vertical ? depth : length,
     d = vertical ? length : depth
   footprints.push([x - w / 2, y - d / 2, w, d, id])
-  const tone = [0xb8a991, 0xb1a696, 0xc0ad98, 0xb9afa0][index % 4]
-  // На доме 49 оставляем место под панели с настоящими оконными проёмами.
-  const inset = id === '49' ? 0.3 : 0
-  box(x - inset / 2, y, height / 2, w - inset, d - 2 * inset, height, tone, 0, false, wall)
-  block(x, y, w, d)
-  box(x, y, 0.4, w + 0.08, d + 0.08, 0.8, 0x797773)
+  const pink = id === '49/3'
+  const tone = pink ? 0xe2afa2 : [0xb8a991, 0xb1a696, 0xc0ad98, 0xb9afa0][index % 4]
+  if (pink) shell493(x, y, w, d, height, tone)
+  else {
+    // Оставляем место под панели с оконными проёмами.
+    const inset = id === '49' ? 0.3 : 0
+    const northInset = id === '49/2' ? 0.3 : 0
+    box(
+      x - inset / 2,
+      y + northInset / 2,
+      height / 2,
+      w - inset,
+      d - 2 * inset - northInset,
+      height,
+      tone,
+      0,
+      false,
+      wall,
+    )
+    block(x, y, w, d)
+    box(x, y, 0.4, w + 0.08, d + 0.08, 0.8, 0x797773)
+  }
   box(x, y, height + 0.08, w + 0.25, d + 0.25, 0.16, 0x565557)
   const axis = frame(x, y, a)
   for (const side of [-1, 1]) {
     const f = frame(...axis.at(0, (side * depth) / 2), a + (side === 1 ? 0 : PI))
     const yard = side === 1
     shadow(...f.at(0, 0), length * 1.3, 5, f.angle)
-    for (let row = 0; row <= 8; row++) f.b(0, 0.01, 3.9 + row * pitch, length, 0.028, 0.036, 0x897d70)
+    for (let row = 0; row <= 8; row++)
+      f.b(0, 0.01, 3.9 + row * pitch, length, 0.028, 0.036, pink ? 0xbf9589 : 0x897d70)
     if (yard && id === '49') {
       yardFacade49(f, count, section, pitch, height, depth, path)
       continue
     }
+    const panels = pink ? panelFacade(f, length, height, tone) : null
     for (let i = 0; i < count; i++) {
       const u = (i + 0.5) * section - length / 2
       if (yard) {
-        entrance(f, u, i)
+        if (pink && i === count - 1) entry493(f, u)
+        else entrance(f, u, i)
         path(...f.at(u, 1.8), ...f.at(u, 6), 2.52, true)
         f.b(u, -3, height + 1.29, 4.1, 3.7, 2.58, 0x928879)
         f.b(u, -3, height + 2.6, 4.35, 3.97, 0.14, 0x595753)
         f.b(u, -1.13, height + 1.1, 1.12, 0.06, 1.86, 0x49484a)
+      }
+      if (pink) {
+        section493(f, panels, u, i, pitch, yard)
+        continue
       }
       for (const dx of [-section / 2, -3.91, 3.91])
         f.b(u + dx, 0.015, height / 2, 0.042, 0.034, height, 0x94897b)
@@ -202,16 +227,29 @@ function residential([id, x, y, count, a], index, path) {
         path(...f.at(u + 1.86, 0.51), ...f.at(u + 1.86, 4), 2.26, true)
       }
     }
-    if (yard) f.b(0, 0.12, 3.22, length - 0.48, 0.098, 0.098, 0xe3aa38)
+    if (pink && yard) {
+      panels.opening(length / 2 - 0.5, 1.65, 1, 3.3)
+      gasPipe493(f, length)
+    } else if (yard) f.b(0, 0.12, 3.22, length - 0.48, 0.098, 0.098, 0xe3aa38)
+    panels?.finish()
     f.sign(-length / 2 + 1.3, 0.07, 3.46, 2, 0.56, id, 'white', '#265781')
     if (id === '49') continue
     const end = frame(...axis.at((side * length) / 2, 0), a - (side * PI) / 2)
+    const nearPassage = id === '49/2' && !yard
+    const sidePanels = pink || nearPassage ? panelFacade(end, pink ? depth - 0.6 : depth, height, tone) : null
+    if (pink && yard) sidePanels.opening(-4.225, 1.65, 4.95, 3.3)
     for (let row = 0; row < 9; row++) {
-      for (const t of [-1, 1])
-        windowPanel(end, t * 1.92, 0.034, row ? 5.48 + (row - 1) * pitch : 2.1, 1.27, 1.49, 0, row + index)
+      const z = row ? 5.48 + (row - 1) * pitch : 2.1
+      for (const t of [-1, 1]) {
+        const u = nearPassage ? 2.6 + t * 1.6 : pink && yard && t < 0 ? -0.8 : t * 1.92
+        if (sidePanels) sidePanels.window(u, z, 1.27, 1.49, 2, row + index)
+        else windowPanel(end, t * 1.92, 0.034, z, 1.27, 1.49, 0, row + index)
+      }
       end.b(0, 0.009, 3.9 + row * pitch, depth, 0.021, 0.036, 0x938776)
     }
-    end.sign(4.5, 0.06, 3.64, 2.68, 0.64, id, 'white', '#245482')
+    sidePanels?.finish()
+    if (nearPassage) end.sign(6.05, 0.06, 2.45, 1.65, 0.4, id, 'white', '#245482')
+    else if (!pink) end.sign(4.5, 0.06, 3.64, 2.68, 0.64, id, 'white', '#245482')
   }
 }
 export function district({ path, rail, lamp, bench, yardSlide, cable }) {
@@ -238,7 +276,6 @@ export function district({ path, rail, lamp, bench, yardSlide, cable }) {
     [9, 207, 37, 207, 5],
     [37, 207, 37, 173, 5],
     [37, 173, 47, 158, 5],
-    [47, 158, 47, 102, 5],
     [78, 102, 78, 242, 4.5],
     [184, 102, 184, 242, 4.5],
     [210, 102, 210, 158, 5],
@@ -263,19 +300,13 @@ export function district({ path, rail, lamp, bench, yardSlide, cable }) {
   path(2.42, drive49Far, 2.42, 215.7, 2.51, true)
   path(248.58, 109, 248.58, 207, 2.51, true)
   for (const x of [41.6, 215.4]) path(x, 179, x, 213, 2.51, true)
-  for (const x of [51.6, 205.4]) path(x, 106, x, 177, 2.51, true)
+  path(205.4, 106, 205.4, 177, 2.51, true)
   path(241, 38, 241, 109, 2.51, true)
   for (const y of [38, 102]) path(228, y, 241, y, 2.51, true)
 
-  for (const x of [9, 37, 47, 210, 220, 244, 228]) {
+  for (const x of [9, 37, 210, 220, 244, 228]) {
     const [start, end] =
-      x === 228
-        ? [28, 95]
-        : x === 37 || x === 220
-          ? [179, 203]
-          : x === 47 || x === 210
-            ? [113, 157]
-            : [116, 201]
+      x === 228 ? [28, 95] : x === 37 || x === 220 ? [179, 203] : x === 210 ? [113, 157] : [116, 201]
     const s = [9, 210, 220].includes(x) ? 1 : -1
     for (let y = start; y <= end; y += 16) {
       if (x === 9 && y === 116) continue
@@ -325,4 +356,6 @@ export function district({ path, rail, lamp, bench, yardSlide, cable }) {
   yardSlide(167, 45, 0)
   yardSlide(168, 81, PI)
   school(path, rail, bench, lamp)
+  yard493(path, lamp)
+  passage493(path, height, pitch)
 }

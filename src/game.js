@@ -100,6 +100,7 @@ const viewpoints = new Map([
   ['#field', [116, 134, -0.29, -0.065]],
   ['#court', [157, 164, -1.34, 0.04]],
   ['#drive49', [-22, drive49Y - 3.8, 0.213, 0.095]],
+  ['#passage49', [42.25, 175.5, -0.173, 0.089]],
   ['#yard49', [27.4, drive49Y - 3.6, 2.035, -0.135]],
   ['#bins49', [27.48, drive49Y - 1.7, 1.22, -0.155]],
   ['#trail', [20.4, 126.2, 0.84, 0.03]],
@@ -169,6 +170,8 @@ function openView(hash = location.hash) {
       '#clinic-corner': 0.87,
       '#drive49': 0.75,
       '#yard49': 1.3,
+      '#passage49': 0.91,
+      '#49-3': 0.86,
       '#yard201': 1.16,
       '#20-2': 1.25,
       '#entry202': 0.46,
@@ -342,6 +345,10 @@ function drawMap() {
     if (id === '20/2') {
       p.fillStyle = '#fffdf5'
       for (const x of [156, 173]) p.fillRect(x - 2, v, 4, d)
+    }
+    if (id === '49/3') {
+      p.fillStyle = '#f4ecdb'
+      p.fillRect(u, v + d - 1, 4, 2.125)
     }
     if (id === '53/1') {
       p.fillStyle = '#fffdf5'
@@ -540,6 +547,7 @@ function showMap() {
     ['Баскетбольная площадка', '#court'],
     ['Тропинки у дома 49', '#trail'],
     ['Проезд между домами 51 и 49', '#drive49'],
+    ['Проход между 49/3 и 49/2', '#passage49'],
     ['Двор дома 49', '#yard49'],
     ['Кошки и голуби у дома 49', '#bins49'],
     ['Балконы дома 49', '#49'],
