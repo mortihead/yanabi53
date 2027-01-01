@@ -380,6 +380,12 @@ export function shrubs(x, y, r) {
   }
 }
 
+let springTips
+export function springTree49(x, y, h) {
+  springTips ??= twigs()
+  springTree(x, y, h, false, springTips, x > 9)
+}
+
 let summerTips
 export function leafyTree(x, y, h) {
   summerTips ??= twigs(true, true)

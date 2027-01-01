@@ -1,3 +1,4 @@
+import { house47 } from './house47.js'
 import { yurmaty } from './yurmaty.js'
 import { stations } from './stations.js'
 import { railwayStreet, railwayPlantings } from './railwayStreet.js'
@@ -531,5 +532,6 @@ export function street() {
   parking68(lamp)
   yard49(path, lamp, cable)
   yurmaty(path, lamp, cable)
+  house47(path, lamp)
   finishParking()
 }

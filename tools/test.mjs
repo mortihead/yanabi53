@@ -66,14 +66,16 @@ try {
   await page.keyboard.press('m')
   const plan = page.locator('#plan')
   const bounds = await plan.boundingBox()
-  await plan.click({ position: { x: bounds.width * 0.141, y: bounds.height * 0.355 } })
+  await plan.click({ position: { x: bounds.width * 0.2025, y: bounds.height * 0.3195 } })
   await page.waitForSelector('dialog[open]', { state: 'detached' })
   await shot(page, 'map51')
   for (const [x, y, id] of [
-    [0.011, 0.096, 'Yurmaty'],
-    [0.133, 0.692, '49'],
-    [0.83, 0.692, '24'],
-    [0.48, 0.78, '68'],
+    [0.346, 0.907, '47'],
+    [0.297, 0.877, 'shops47'],
+    [0.0949, 0.1051, 'Yurmaty'],
+    [0.1959, 0.5984, '49'],
+    [0.7728, 0.5984, '24'],
+    [0.4831, 0.6712, '68'],
   ]) {
     await page.keyboard.press('m')
     await plan.click({ position: { x: bounds.width * x, y: bounds.height * y } })

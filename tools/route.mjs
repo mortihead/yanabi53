@@ -99,7 +99,7 @@ const result = await build({
    parked.push({x,z,paint:color.getHex(),geometry:m.geometry})
  }
  const wheelCount=parts.filter(m=>m.material===rubber).reduce((n,m)=>n+m.count,0)
- if(parked.length!==134 || wheelCount!==4*parked.length)
+ if(parked.length!==181 || wheelCount!==4*parked.length)
    throw Error('Неверное количество припаркованных машин или колёс '+parked.length+'/'+wheelCount)
  if(new Set(parked.map(p=>p.geometry)).size!==8 || new Set(parked.map(p=>p.paint)).size<30)
    throw Error('Недостаточно моделей или расцветок на стоянках')
@@ -111,6 +111,9 @@ const result = await build({
        throw Error('Наложение машин или одинаковая краска рядом с '+[a.x,a.z])
    }
  }
+ const row492=parked.filter(p=>Math.abs(p.x-32.12)<.02 && p.z>181 && p.z<204)
+ const row491=parked.filter(p=>Math.abs(p.z-211.1)<.02 && p.x>10 && p.x<41)
+ if(row492.length!==8 || row491.length!==5)throw Error('Неверные ряды парковки у 49/2 и 49/1')
  const yard493=parked.filter(p=>p.x>38 && p.x<50 && p.z>106 && p.z<176)
  if(yard493.length!==19 || !yard493.some(p=>p.x<42) || !yard493.some(p=>p.x>48))
    throw Error('Нет двух рядов машин у дома 49/3')
@@ -231,6 +234,20 @@ const result = await build({
  const panel49=facadeX(wall49+2,start49+8.595,5.75)[0]
  if(!(parapet49>wall49+1.1 && stairs49<wall49-.1 && stairs49>wall49-.3 && Math.abs(panel49-wall49)<.01))
    throw Error('Неверные проёмы или вынос балкона на углу дома 49')
+ // Смотрим перпендикулярно стене каждого корпуса, в том числе из угла двора.
+ for(const [id,cx,cy,,a] of residences.filter(([id])=>['49','49/1','49/2'].includes(id))){
+   function depthAt(u,h){
+     const c=Math.cos(a),s=Math.sin(a)
+     const origin=new T.Vector3(cx+u*c-9*s,h,cy+u*s+9*c)
+     const ray=new T.Raycaster(origin,new T.Vector3(s,0,-c),0,3)
+     return 2-ray.intersectObjects(scene.children)[0]?.distance
+   }
+   const window=depthAt(8.8125+2.67,5.52)
+   const balcony=depthAt(-1.68,4.52)
+   const glass=depthAt(-1.68,5.9)
+   if(!(window<-.13 && window>-.2 && balcony>1.17 && glass>1.06 && glass<balcony-.05))
+     throw Error('Неверное заглубление окон и лоджий у дома '+id+' '+[window,balcony,glass])
+ }
  for(const hash of ['#yard49','#parking68']){
    const building=footprints.find(lot=>lot[5]===hash)
    if(!building)throw Error('На карте нет трансформаторной будки '+hash)
@@ -257,6 +274,17 @@ const result = await build({
    if(!(paneX>53.13&&paneX<53.19))throw Error('Окно 49/3 вне проёма у '+[v,h,paneX])
  }
  // На боковине белой лоджии стекло тоже должно оставаться в пределах ограждения.
+ for(const entry of [23.5,50.5,77.5,104.5]){
+   x=entry;y=288
+   for(let j=0;j<60;j++)move(0,-.1)
+   if(!(y>282.8 && y<283.3))throw Error('Нет подхода к подъезду 47 у '+[x,y])
+   for(const [u,start,dir,face] of [[entry+6.68,282.25,-1,282],[128-entry-6.84,266.75,1,267]]){
+     const hit=new T.Raycaster(new T.Vector3(u,6.07,start),new T.Vector3(0,0,dir),0,3.1)
+       .intersectObjects(scene.children)[0]?.point.z
+     const depth=(hit-face)*dir
+     if(!(depth>.1 && depth<1))throw Error('Остекление 47 вне ниши у '+[u,face,hit])
+   }
+ }
  const side493=h=>new T.Raycaster(new T.Vector3(52.48,h,109),new T.Vector3(0,0,1),0,1)
    .intersectObjects(scene.children)[0]?.point.z
  const sideDepth=side493(8.79)-side493(7.44)
@@ -339,7 +367,7 @@ const result = await build({
  if(Math.abs(facadeX(7.5,39.77,2.11)[0]-7)>.01 || facadeX(7.5,42.1325,2.11)[0]<7.05)
    throw Error('У угла дома 51 должно быть одно окно с решёткой')
  if(facadeX(9,42.41,28.37).length) throw Error('Лишний этаж дома 51')
- for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#yard201','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yurmaty','#shoppers','#traffic','#crossing53','#market-gate','#yanabi-north','#north68','#east68','#20-2','#entry202','#22А','#262','#school','#drive49','#yard49','#passage49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus','#passengers','#cool-man','#driver','#dok-view','#dok','#stop-rail','#stop-school','#stop-ferina']){
+ for(const hash of [...districtViews.map(([name])=>name),'#corner','#20','#ferina','#peace','#20-1','#yard201','#bins201','#clinic-corner','#railway201','#53-2','#railway-annexes','#yanabi-south','#yurmaty','#shoppers','#traffic','#crossing53','#market-gate','#yanabi-north','#north68','#east68','#20-2','#entry202','#22А','#262','#school','#drive49','#yard49','#court49','#passage49','#bins49','#parking68','#field','#trail','#court','#264','#drive','#playground','#stairs','#51','#annex','#garden51','#garages','#entry531','#cars','#yard531','#boulevard51','#stores51','#animals','#cat','#bus','#passengers','#cool-man','#driver','#dok-view','#dok','#stop-rail','#stop-school','#stop-ferina']){
    const [startX,startY]=viewpoints.get(hash)
    x=startX;y=startY;move(0,0)
    if(Math.hypot(x-startX,y-startY)>.001)throw Error('Точка обзора пересекает препятствие '+hash)
@@ -946,7 +974,7 @@ try {
   assert.equal(check?.count, 5)
   assert.ok(check.stopped < 84 && check.stopped > 83, 'Игрок прошёл сквозь ограду')
   console.log(
-    'Проверены гопники у остановки и подъездов, одежда покупателей, опора стоп при ходьбе, прогулка вдоль рынка Юрматы и переход шести покупателей к дому 53, подъезд и лоджии 20/2, двор 20/1, мансарда сада № 264, лужи, двор и лоджии 49/3, госномера, 134 машины на стоянках, 4 на выездах из дворов, 18 в потоке, вращение колёс Нивы, пассажир в футболке, пять остановок, водитель, анимация Cool Man, будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
+    'Проверены гопники у остановки и подъездов, одежда покупателей, опора стоп при ходьбе, прогулка вдоль рынка Юрматы и переход шести покупателей к дому 53, подъезд и лоджии 20/2, двор 20/1, мансарда сада № 264, лужи, двор и лоджии 49/3, госномера, 181 машина на стоянках, 4 на выездах из дворов, 18 в потоке, вращение колёс Нивы, пассажир в футболке, пять остановок, водитель, анимация Cool Man, будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
     check.barriers,
   )
 } finally {
