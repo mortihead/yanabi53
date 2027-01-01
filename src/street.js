@@ -1,3 +1,4 @@
+import { house45 } from './house45.js'
 import { house47 } from './house47.js'
 import { yurmaty } from './yurmaty.js'
 import { stations } from './stations.js'
@@ -119,7 +120,7 @@ function entrance49() {
   }
 }
 function streets() {
-  box(100, 50, -0.17, 800, 700, 0.34, 0xffffff, 0, false, grass)
+  box(100, 50, -0.17, 800, 1050, 0.34, 0xffffff, 0, false, grass)
   path(-33, -140, -33, 185, 13)
   for (const [a, b] of [
     [-140, -75],
@@ -533,5 +534,6 @@ export function street() {
   yard49(path, lamp, cable)
   yurmaty(path, lamp, cable)
   house47(path, lamp)
+  house45(path, lamp, bench, yardSlide, cable)
   finishParking()
 }

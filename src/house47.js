@@ -1,4 +1,4 @@
-import { PI, box, block, cyl, footprints, frame, lampLight, setSeed, wall } from './world.js'
+import { PI, box, block, canvas, plaque, cyl, footprints, frame, lampLight, setSeed, wall } from './world.js'
 import { railwayJoints } from './cladding.js'
 import { glazing, compressor } from './frontage.js'
 import { panelWall } from './openings.js'
@@ -181,12 +181,73 @@ function shops() {
   }
 }
 
+// На торце со стороны бульвара две полосы лоджий с общим центральным простенком.
+function boulevardEnd() {
+  const end = frame(9, 274.5, PI / 2),
+    { b } = end
+  const gaps = []
+  for (const s of [-1, 1]) {
+    const u = s * 3.55
+    for (let i = 0; i < floors; i++) {
+      const z = first + 1.87 + i * pitch,
+        w = 6.28
+      gaps.push([u, z, w, 1.76])
+      if (i === 6 || i === 4 || (i === 0 && s === 1)) {
+        b(u, -0.95, z, w, 0.06, 1.76, i === 4 ? 0x864f32 : 0x938469)
+        glazing(end, u + s * 0.7, z - 0.13, 2.52, 3, white, i, -0.84, 1.44)
+        for (const v of [-0.65, -0.27]) b(u, -0.11, z + v, w, 0.06, 0.053, iron)
+        for (let j = -10; j <= 10; j++) b(u + j * 0.29, -0.11, z - 0.57, 0.022, 0.03, 0.61, iron)
+        b(u, -0.13, z, 0.061, 0.08, 1.76, iron)
+      } else {
+        const rim = i === 1 || i === 5 ? white : i === 7 ? 0xc6c4b8 : i === 2 && s > 0 ? 0x62402d : 0x817871
+        glazing(end, u, z, w, i === 1 ? 7 : 10, rim, i + 2 + s, -0.21, 1.76, i === 2)
+        b(u, -0.05, z - 0.74, w, 0.064, 0.28, i === 3 ? 0x939d9a : white)
+      }
+      for (const dx of [-2.4, -0.8, 0.8, 2.4]) {
+        b(u + dx, 0.012, z - 1.42, 0.022, 0.018, 1.02, 0xb7a58d)
+        b(u + dx, 0.024, z - 1.06, 0.104, 0.026, 0.046, iron)
+      }
+    }
+  }
+  panelWall(end, -7.5, 7.5, first, height, 0, 1, tile, gaps)
+  railwayJoints(end, -7.5, 7.5, first, height, 0, gaps, first + 1.87, pitch, floors)
+  b(0, -0.5, height + 0.08, 15.2, 1.12, 0.16, iron)
+  const shop = frame(-3, 260, PI / 2)
+  shop.b(8.25, 0.04, 1.58, 16.5, 0.1, 3.16, 0xa59985)
+  shop.b(8.25, 0.11, 3.6, 16.5, 0.32, 1.54, 0xf47b1a)
+  for (let j = 1; j < 11; j++) shop.b(j * 1.5, 0.28, 3.6, 0.02, 0.02, 1.51, 0xb4541d)
+  shop.b(8.25, 0.28, 3.57, 16.5, 0.019, 0.02, 0xb4541d)
+  const logo = canvas(128, 128, (p) => {
+    p.fillStyle = '#82ac28'
+    p.beginPath()
+    p.arc(64, 64, 63, 0, 2 * PI)
+    p.fill()
+    p.fillStyle = 'white'
+    p.font = 'italic bold 90px Arial'
+    p.fillText('М', 22, 96)
+  })
+  plaque(...shop.at(1.02, 0.31), 3.83, shop.angle, 1.6, 1.6, logo)
+  plaque(-2, 259.64, 3.83, PI, 1.6, 1.6, logo)
+  glazing(shop, 2.93, 1.66, 1.92, 2, white, 3, 0.14, 2.29)
+  compressor(shop, 1, 2.23, 0.1)
+  for (const u of [6, 12.4]) {
+    shop.b(u, 0.13, 1.52, 3.36, 0.1, 2.62, iron)
+    for (let j = 0; j < 13; j++) shop.b(u, 0.2, 0.39 + j * 0.19, 3.15, 0.06, 0.17, 0x899093)
+    shop.b(u, 1.04, 2.92, 3.94, 2.24, 0.12, 0x575955, false, 0.09)
+    shop.b(u, 0.93, 0.32, 3.9, 1.87, 0.64, 0x9b9587, true)
+    shop.b(u, 1.88, 0.41, 3.9, 0.04, 0.39, 0xefaf35)
+    for (let j = -7; j <= 7; j++)
+      shop.line(u + j * 0.247 - 0.09, 1.91, 0.23, u + j * 0.247 + 0.09, 1.91, 0.59, 0.096, 0x292827)
+  }
+}
+
 function grounds(path, lamp) {
   path(-10, 257, 123, 257, 6)
   path(-11, 248, -11, 280, 5.6)
   path(122, 248, 122, 291, 5)
-  path(-12, 278, 2, 278, 5)
-  path(1, 278, 19, 287.8, 5)
+  path(-27, 278, 2, 278, 5)
+  path(-6.3, 259, -6.3, 278, 6.6)
+  path(1, 278, 19, 287.8, 4.3)
   path(18, 288, 123, 288, 5)
   path(-4, 259, 119, 259, 2, true)
   path(10, 283.1, 118, 283.1, 2.2, true)
@@ -205,7 +266,7 @@ function grounds(path, lamp) {
   const models = ['granta', 'vaz2110', 'defender', 'lanos', 'niva', 'vaz2107', 'volga']
   for (const [side, xs] of [
     [0, [14, 17, 32, 48, 62, 70, 74, 78, 83, 89, 99, 106, 110, 114]],
-    [1, [20, 23, 26, 29, 39, 42.4, 45.8, 49.2, 52.6, 56, 69, 76]],
+    [1, [25, 28, 31, 34, 39, 42.4, 45.8, 49.2, 52.6, 56, 69, 76]],
   ]) {
     xs.forEach((x, i) =>
       parkedCar(
@@ -218,7 +279,7 @@ function grounds(path, lamp) {
     )
   }
   for (const x of [3, 9, 54, 58, 95]) leafyTree(x, 252.4, 6 + (x % 4))
-  for (const x of [14, 33, 38, 45, 57, 65, 71, 84, 90, 96, 112, 115]) {
+  for (const x of [16, 33, 38, 45, 57, 65, 71, 84, 90, 96, 112, 115]) {
     springTree49(x, 284.9, 5 + (x % 5))
     shrubs(x + 1.18, 284.8, 0.87)
   }
@@ -243,10 +304,8 @@ export function house47(path, lamp) {
   block(64, 274.5, 108, 15)
   box(64, 273.8, 2.1, 108, 13.6, 4.2, tile)
   box(64, 274.5, (height + first) / 2, 108, 12.92, height - first, tile, 0, false, wall)
-  for (const x of [10, 118]) {
-    const end = frame(x, 274.5, x === 10 ? PI / 2 : -PI / 2)
-    railwayJoints(end, -7.5, 7.5, first, height, 0, [], first + 1.87, pitch, floors)
-  }
+  boulevardEnd()
+  railwayJoints(frame(118, 274.5, -PI / 2), -7.5, 7.5, first, height, 0, [], first + 1.87, pitch, floors)
   facade(true)
   facade(false)
   box(64, 274.5, height + 0.08, 108.18, 15.2, 0.16, 0x918c84)

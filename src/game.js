@@ -108,6 +108,9 @@ const viewpoints = new Map([
   ['#264', [179.2, 78.5, -1.13, 0.287]],
   ['#boulevard51', [-35, center51, 0, 0.39]],
   ['#stores51', [-19, 64.5, 0.52, 0.163]],
+  ['#end47', [-34, 259, 0.465, 0.265]],
+  ['#45', [-31, 277, 0.81, 0.34]],
+  ['#yard45', [38, 329, 2.45, 0.31]],
   ['#47', [7.7, 234, 0.86, 0.32]],
   ['#shops47', [40, 249, 2.26, 0.17]],
   ['#yard47', [84, 302, -2.13, 0.351]],
@@ -175,6 +178,9 @@ function openView(hash = location.hash) {
       '#drive49': 0.75,
       '#yard49': 1.3,
       '#passage49': 0.91,
+      '#end47': 1.15,
+      '#45': 1.17,
+      '#yard45': 1.05,
       '#47': 1.14,
       '#yard47': 1.32,
       '#49-1': 0.99,
@@ -329,7 +335,7 @@ function drawMap() {
   const p = plan.getContext('2d')
   p.setTransform(1, 0, 0, 1, 0, 0)
   p.fillStyle = '#cedbb8'
-  p.fillRect(0, 0, 1000, 800)
+  p.fillRect(0, 0, plan.width, plan.height)
   p.setTransform(mapScale, 0, 0, mapScale, mapLeft, mapTop)
   for (const [u, v, i, j, w, s] of roads) {
     p.strokeStyle = s ? '#f4ecdb' : '#fffdf5'
@@ -507,8 +513,8 @@ function jump(i) {
 }
 plan.onclick = (e) => {
   const r = plan.getBoundingClientRect()
-  const u = (((e.clientX - r.left) * 1000) / r.width - mapLeft) / mapScale,
-    v = (((e.clientY - r.top) * 800) / r.height - mapTop) / mapScale
+  const u = (((e.clientX - r.left) * plan.width) / r.width - mapLeft) / mapScale,
+    v = (((e.clientY - r.top) * plan.height) / r.height - mapTop) / mapScale
   const i = points.findIndex(([, a, b]) => Math.hypot(a - u, b - v) < 5.6)
   const stop = stops.find((s) => Math.hypot(s.x - u, s.y - v) < 5.5)
   if (stop) openView(stop.hash)
@@ -558,6 +564,9 @@ function showMap() {
     ['Проход между 49/3 и 49/2', '#passage49'],
     ['Двор дома 49', '#yard49'],
     ['Кошки и голуби у дома 49', '#bins49'],
+    ['Янаби 45', '#45'],
+    ['Двор 45', '#yard45'],
+    ['Торец 47 и Монетка', '#end47'],
     ['Янаби 47', '#47'],
     ['Магазины 47', '#shops47'],
     ['Двор 47', '#yard47'],
@@ -747,7 +756,7 @@ function move(dx, dy) {
     }
   }
   x = T.MathUtils.clamp(x, -48.6, 314)
-  y = T.MathUtils.clamp(y, railwayCenterY - 18, 303)
+  y = T.MathUtils.clamp(y, railwayCenterY - 18, 438)
 }
 const marker = new T.Vector3()
 function doorHint() {

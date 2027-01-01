@@ -274,7 +274,7 @@ h2 {
 #plan {
   display: block;
   margin: auto;
-  width: min(100%, 78vh);
+  width: min(100%, 66vh);
   border-radius: 16px;
   cursor: pointer;
 }
