@@ -1,6 +1,6 @@
 import { encode85, decode85 } from '../src/base85.js'
 import { build } from 'esbuild'
-import { gzipSync } from 'node:zlib'
+import { gzip } from 'pako'
 import { createHash } from 'node:crypto'
 import { basename } from 'node:path'
 import { mkdir, readFile, readdir, writeFile, copyFile, stat, rm } from 'node:fs/promises'
@@ -37,11 +37,15 @@ const packages = {
   ],
   ambience: ['rain.mp3', 'thunder.mp3', 'liaz-idle.mp3', 'liaz-drive.mp3'],
 }
+// Встроенный gzip в разных версиях Node даёт разный размер архива.
+// Фиксируем упаковщик для воспроизводимой сборки в пределах 8 МиБ.
 const resources = new Map()
 for (const [area, names] of Object.entries(packages)) {
   const buffers = await Promise.all(
     names.map(async (name) =>
-      name.endsWith('.glb') ? gzipSync(await readFile('src/models/' + name)) : readFile('src/sounds/' + name),
+      name.endsWith('.glb')
+        ? Buffer.from(gzip(await readFile('src/models/' + name), { level: 9 }))
+        : readFile('src/sounds/' + name),
     ),
   )
   const data = Buffer.concat(buffers)
