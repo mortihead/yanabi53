@@ -61,7 +61,7 @@ export function yard49(path, lamp, cable) {
   substation(15, drive49Y + 11.85, false)
   containers()
   for (const p of [
-    [24.71, drive49Y + 4.41, 0x748f9a, 'lanos', -1.6],
+    [24.71, drive49Y + 4.41, 0x748f9a, 'logan', -1.6],
     [17.12, drive49Y + 5.42, 0xf2f1e9, 'volga', -1.62],
     [12.49, drive49Y + 5.63, 0x264439, 'vaz2107', -1.55],
   ])

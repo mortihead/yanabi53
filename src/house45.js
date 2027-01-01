@@ -66,7 +66,7 @@ function longSide(yard, path, pattern) {
   for (let i = 0; i < count; i++) {
     const u = (i + 0.5 - count / 2) * section
     if (yard) {
-      panelEntry(f, u, count - i)
+      panelEntry(f, u, i + 1)
       path(...at(u, 1.55), ...at(u, 9.5), 2.6, true)
       b(u, -4, height + 1.18, 5.1, 5, 2.36, 0x958d80)
       b(u, -4, height + 2.42, 5.38, 5.27, 0.14, steel)

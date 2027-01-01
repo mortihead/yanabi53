@@ -57,15 +57,22 @@ function door(face, u, width, double, color) {
 }
 
 // У школы кровля ступенчатая. Во дворе дома 49 над дверями лежит общая бетонная плита.
-export function substation(x, y, school) {
-  const w = school ? 8.2 : 7.2,
-    d = school ? 4.8 : 4.6,
+export function substation(x, y, school, at47 = false) {
+  const w = at47 ? 10.6 : school ? 8.2 : 7.2,
+    d = at47 ? 6.8 : school ? 4.8 : 4.6,
     a = school ? PI : -PI / 2
   const body = frame(x, y, a)
   const width = school ? w : d,
     depth = school ? d : w
-  footprints.push([x - width / 2, y - depth / 2, width, depth, '', school ? '#parking68' : '#yard49'])
-  box(x, y, 1.88, width, depth, 3.76, school ? 0xc1c4c0 : 0xe2dfd7, 0, true, wall)
+  footprints.push([
+    x - width / 2,
+    y - depth / 2,
+    width,
+    depth,
+    at47 ? '47Д' : '',
+    at47 ? '#47d' : school ? '#parking68' : '#yard49',
+  ])
+  box(x, y, 1.88, width, depth, 3.76, at47 ? 0xd5c4a6 : school ? 0xc1c4c0 : 0xe2dfd7, 0, true, wall)
   body.b(0, 0, 0.165, w + 0.09, d + 0.09, 0.33, 0x89857a)
   shadow(x, y, width * 1.65, depth * 1.62)
   if (school) {
@@ -97,7 +104,16 @@ export function substation(x, y, school) {
         )
       }
     }
-    if (school) {
+    if (at47) {
+      if (s < 0) continue
+      door(front, -3.94, 1.88, true, 0x848582)
+      vents(front, -3.94, 3, 1.96, 18)
+      vents(front, -3.94, 0.45, 1.92, 7)
+      door(front, -1.08, 1.03, false, 0x858688)
+      door(front, 2.69, 1.86, true, 0x777979)
+      front.sign(3.14, 0.126, 1.43, 0.59, 0.21, 'ТП-1274', '#292d30', '#777979')
+      front.sign(4.62, 0.03, 2.61, 0.74, 0.39, '47Д', 'white', '#245482')
+    } else if (school) {
       for (const u of [-2.7, -1.34, 0.02, 1.38, 2.74]) door(front, u, 1.24, false, 0xb6bbb7)
       vents(end, 1.12, 3, 1.55, 17)
       vents(end, 1.12, 0.73, 1.55, 9)

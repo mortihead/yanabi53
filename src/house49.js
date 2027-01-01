@@ -27,7 +27,7 @@ export function panelFacade(face, width, height, color = concrete) {
   }
 }
 
-function balcony49(f, panels, u, z, pitch, row, key, corner) {
+export function balcony49(f, panels, u, z, pitch, row, key, corner) {
   const { b, at, angle } = f
   const wood = corner ? row < 2 : key % 7 === 1
   const open = !corner && ((key > 0 && key % 17 === 0) || (key === 10 && row === 5))
@@ -64,9 +64,8 @@ function balcony49(f, panels, u, z, pitch, row, key, corner) {
   }
 }
 
-export function panelEntry({ at, b, sign, angle }, u, number) {
-  const green = 0x287649
-  b(u, 0.06, 1.41, 3.42, 0.12, 2.82, green)
+export function panelEntry({ at, b, sign, angle }, u, number, portal = 0x287649) {
+  b(u, 0.06, 1.41, 3.42, 0.12, 2.82, portal)
   b(u, 0.72, 0.069, 3.82, 1.5, 0.138, 0x88847b)
   b(u, 0.79, 2.88, 3.78, 1.69, 0.18, 0xb5b3ac)
   b(u, 1.64, 2.885, 3.83, 0.046, 0.215, 0x969da2)
@@ -77,7 +76,7 @@ export function panelEntry({ at, b, sign, angle }, u, number) {
     b(x, 0.174, 1.128, 0.94, 0.026, 2.04, 0x72787a)
     b(x - 0.34, 0.217, 1.09, 0.038, 0.071, 0.28, 0x333632)
     b(x, 0.17, 2.47, 0.226, 0.112, 0.191, 0xdedbc8)
-    cyl(...at(u + s * 1.67, 1.43), 1.41, 0.048, 2.82, green, true)
+    cyl(...at(u + s * 1.67, 1.43), 1.41, 0.048, 2.82, portal, true)
   }
   b(u + 0.023, 0.15, 1.76, 0.545, 0.064, 0.78, 0xbebca6)
   for (let i = 0; i < 6; i++)
@@ -99,12 +98,14 @@ export function panelEntry({ at, b, sign, angle }, u, number) {
 }
 
 export function yardFacade49(id, face, count, section, pitch, height, depth, path) {
+  const brigades = id === '3' || id === '5'
+  const address = (brigades ? 'ФРОНТОВЫХ БРИГАД  ' : 'Т. ЯНАБИ  ') + id
   const length = count * section
   const { b, at, angle } = face
   const panels = panelFacade(face, length, height)
   for (let i = 0; i < count; i++) {
     const u = (i + 0.5 - count / 2) * section
-    panelEntry(face, u, i + 1)
+    panelEntry(face, u, i + 1, brigades ? 0xc4c7c5 : undefined)
     path(...at(u, 1.8), ...at(u, 7.7), 2.52, true)
     b(u, -3, height + 1.29, 4.1, 3.7, 2.58, 0x928879)
     b(u, -3, height + 2.6, 4.35, 3.97, 0.14, 0x595753)
@@ -146,6 +147,15 @@ export function yardFacade49(id, face, count, section, pitch, height, depth, pat
       const corner = id === '49' && i === count - 1 && s === 1
       const bay = u + s * (section / 2 - 1.68)
       const plain = (id === '49/1' && i === 0 && s < 0) || (id === '49/2' && i === count - 1 && s > 0)
+      if (id === '5') {
+        const extra = u + s * 9.18
+        panels.window(extra, 2.1, 2.14, 1.49, 3, i + 4)
+        for (let row = 0; row < 8; row++) {
+          const bottom = 3.9 + row * pitch
+          balcony49(face, panels, extra, bottom, pitch, row, 12 + i * 8 + row + s, false)
+          panels.window(u + s * 6.92, bottom + 1.62, 1.14, 1.48, 2, row + i)
+        }
+      }
       panels.window(bay, 2.1, 2.14, 1.49, 3, i + 3 + s)
       for (const dx of [2.67, 5.08]) panels.window(u + s * dx, 2.1, dx > 4 ? 1.37 : 1.28, 1.5, 2, i + 2 + s)
       for (let row = 0; row < 8; row++) {
@@ -169,7 +179,7 @@ export function yardFacade49(id, face, count, section, pitch, height, depth, pat
     const end = frame(...at((s * length) / 2, -(depth + 0.3) / 2), angle - (s * PI) / 2)
     const side = panelFacade(end, depth - 0.3, height)
     const passage = id === '49/2' && s === -1
-    for (const dx of passage ? [1.15, 4.35] : [-1.88, 1.88]) {
+    for (const dx of brigades ? [] : passage ? [1.15, 4.35] : [-1.88, 1.88]) {
       side.window(dx, 2.1, 1.26, 1.48, 2, 1)
       for (let row = 0; row < 8; row++) side.window(dx, 5.52 + row * pitch, 1.26, 1.49, 2, row)
     }
@@ -177,9 +187,18 @@ export function yardFacade49(id, face, count, section, pitch, height, depth, pat
     for (let i = 0; i <= 8; i++) end.b(0, 0.009, 3.9 + pitch * i, depth - 0.3, 0.026, 0.034, seam)
     compressor(end, 3.21, 6.97, 0.02)
     if (passage) end.sign(5.9, 0.06, 2.45, 1.65, 0.4, id, 'white', '#245482')
-    else end.sign(4.4, 0.046, 3.61, 2.36, 0.56, 'Т. ЯНАБИ  ' + id, 'white', '#224479')
+    else end.sign(4.4, 0.046, 3.61, brigades ? 3.37 : 2.36, 0.56, address, 'white', '#224479')
   }
-  b(0, 0.035, 0.44, length, 0.05, 0.88, 0x78838f)
+  b(0, 0.035, 0.44, length, 0.05, 0.88, brigades ? 0x2479a9 : 0x78838f)
   for (let j = 0.6; j < length; j += 0.71) b(j - length / 2, 0.061, 0.44, 0.015, 0.012, 0.88, 0x56606c)
-  face.sign(length / 2 - 1.52, 0.047, 3.61, 2.36, 0.56, 'Т. ЯНАБИ  ' + id, 'white', '#224479')
+  face.sign(
+    length / 2 - (brigades ? 2 : 1.52),
+    0.047,
+    3.61,
+    brigades ? 3.37 : 2.36,
+    0.56,
+    address,
+    'white',
+    '#224479',
+  )
 }

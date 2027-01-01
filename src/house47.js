@@ -278,6 +278,8 @@ function grounds(path, lamp) {
       ),
     )
   }
+  path(99, 293.4, 108, 293.4, 6)
+  parkedCar(104.5, 293.3, 0x101114, 'logan', -PI / 2)
   for (const x of [3, 9, 54, 58, 95]) leafyTree(x, 252.4, 6 + (x % 4))
   for (const x of [16, 33, 38, 45, 57, 65, 71, 84, 90, 96, 112, 115]) {
     springTree49(x, 284.9, 5 + (x % 5))

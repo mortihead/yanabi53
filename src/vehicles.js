@@ -10,6 +10,7 @@ import volga from './models/volga.glb'
 import etalon from './models/etalon.glb'
 import gazelle from './models/gazelle.glb'
 import lanos from './models/lanos.glb'
+import logan from './models/logan.glb'
 import niva from './models/niva.glb'
 import defender from './models/defender.glb'
 
@@ -24,6 +25,7 @@ const fleet = {
   lanos: [lanos, 'Daewoo Lanos', 0.86, 0x304568, 0xa2ada9],
   defender: [defender, 'Land Rover Defender 90', 0.94, 0x58613d, 0x8b8e94],
   niva: [niva, 'Lada Niva', 0.82, 0x586844, 0xe7dfc9],
+  logan: [logan, 'Dacia Logan', 0.87, 0x8c2630, 0xb9c3c6],
 }
 const shade = new T.PlaneGeometry().rotateX(-Math.PI / 2)
 export const rubber = new T.MeshPhongMaterial({ vertexColors: true, shininess: 21 })

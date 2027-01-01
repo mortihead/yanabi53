@@ -24,6 +24,7 @@ const packages = {
     'defender.glb',
     'gazelle.glb',
     'lanos.glb',
+    'logan.glb',
     'man_in_suit.glb',
   ],
   crowds: ['nathan.glb', 'cool_man.glb', 'maxine.glb', 'modern_indian_woman.glb', 'woman.glb'],

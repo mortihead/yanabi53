@@ -99,9 +99,9 @@ const result = await build({
    parked.push({x,z,paint:color.getHex(),geometry:m.geometry})
  }
  const wheelCount=parts.filter(m=>m.material===rubber).reduce((n,m)=>n+m.count,0)
- if(parked.length!==205 || wheelCount!==4*parked.length)
+ if(parked.length!==206 || wheelCount!==4*parked.length)
    throw Error('Неверное количество припаркованных машин или колёс '+parked.length+'/'+wheelCount)
- if(new Set(parked.map(p=>p.geometry)).size!==8 || new Set(parked.map(p=>p.paint)).size<30)
+ if(new Set(parked.map(p=>p.geometry)).size!==9 || new Set(parked.map(p=>p.paint)).size<30)
    throw Error('Недостаточно моделей или расцветок на стоянках')
  for(let i=0;i<parked.length;i++){
    const a=parked[i]
@@ -287,6 +287,21 @@ const result = await build({
    x=20.8;y=298.5+i*23
    for(let j=0;j<110;j++)move(-.1,0)
    if(!(x>11.28 && x<11.63))throw Error('Нет подхода к подъезду 45 у '+[x,y])
+ }
+ for(const entry of [48.5,71.5]){
+   x=entry-1;y=404
+   for(let j=0;j<80;j++)move(0,.1)
+   if(!(y>410.4 && y<410.8))throw Error('Нет подхода к подъезду Фронтовых Бригад 3 у '+[x,y])
+ }
+ for(const entry of [359.25,391.75]){
+   x=75;y=entry+1
+   for(let j=0;j<80;j++)move(.1,0)
+   if(!(x>81.4 && x<81.8))throw Error('Нет подхода к подъезду Фронтовых Бригад 5 у '+[x,y])
+ }
+ for(const door of [297.81,301.58,304.44]){
+   x=103;y=door
+   for(let j=0;j<50;j++)move(-.1,0)
+   if(!(x>99.65 && x<100))throw Error('Неверная граница ТП 47Д у '+[x,y])
  }
  for(const v of [271.2,278.3]){
    const glazed=west493(8,v,9.2),open=west493(8,v,24.85)
@@ -608,9 +623,9 @@ const result = await build({
  }
  if(registrations.some(n=>!/^[АВЕКМНОРСТУХ][0-9]{3}[АВЕКМНОРСТУХ]{2} 102$/.test(n)) ||
    new Set(registrations).size!==registrations.length)throw Error('Неверный формат или повтор госномера')
- const fleet=allCars.slice(0,18)
+ const fleet=allCars.slice(0,20)
  if(allCars.length!==fleet.length+4)throw Error('Недостаточно машин для движения во дворах')
- if(fleet.length!==18 || new Set(fleet.map(c=>c.name)).size!==9)throw Error('Неполный набор автомобилей')
+ if(fleet.length!==20 || new Set(fleet.map(c=>c.name)).size!==10)throw Error('Неполный набор автомобилей')
  for(const car of fleet){
    const same=fleet.filter(c=>c.name===car.name)
    if(same.length!==2||same[0].userData.paint===same[1].userData.paint)throw Error('Нет двух расцветок '+car.name)
@@ -619,6 +634,11 @@ const result = await build({
    if(!surfaces.has(1)||!surfaces.has(2)||!surfaces.has(3))throw Error('Нет краски, стёкол или фар '+car.name)
    if(car.children.filter(n=>n.name.startsWith('wheel-')).length!==4)throw Error('Нет четырёх колёс '+car.name)
  }
+ const logan=fleet.find(car=>car.name==='Dacia Logan').getObjectByName('body').geometry
+ const logans=parked.filter(car=>car.geometry===logan)
+ if(new Set(logans.map(car=>car.paint)).size<5 ||
+    !logans.some(car=>car.paint===0x101114 && Math.hypot(car.x-104.5,car.z-293.3)<.01))
+   throw Error('Нет чёрного Логана у подъезда 4 дома 47 или недостаточно расцветок')
  const niva=fleet.find(car=>car.name==='Lada Niva')
  const nivaBody=niva.getObjectByName('body').geometry
  const nivaWheel=niva.getObjectByName('wheel-front-left').geometry
@@ -992,7 +1012,7 @@ try {
   assert.equal(check?.count, 5)
   assert.ok(check.stopped < 84 && check.stopped > 83, 'Игрок прошёл сквозь ограду')
   console.log(
-    'Проверены гопники у остановки и подъездов, одежда покупателей, опора стоп при ходьбе, прогулка вдоль рынка Юрматы и переход шести покупателей к дому 53, подъезд и лоджии 20/2, двор 20/1, мансарда сада № 264, лужи, двор и лоджии 49/3, госномера, 205 машин на стоянках, 4 на выездах из дворов, 18 в потоке, вращение колёс Нивы, пассажир в футболке, пять остановок, водитель, анимация Cool Man, будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
+    'Проверены гопники у остановки и подъездов, одежда покупателей, опора стоп при ходьбе, прогулка вдоль рынка Юрматы и переход шести покупателей к дому 53, подъезд и лоджии 20/2, двор 20/1, мансарда сада № 264, лужи, двор и лоджии 49/3, госномера, 206 машин на стоянках, 4 на выездах из дворов, 20 в потоке, вращение колёс Нивы, пассажир в футболке, пять остановок, водитель, анимация Cool Man, будки у лицея и дома 49, балконы и окна дома 49, круг на ЛиАЗе, посадка, выход, гроза, пристройки 53, 53/2 и 20/1, проходы от переулка, просвет до дома 51, прогулки кошек, взлёт и посадка голубей, постройка у 53/1 и проёмы домов 53 и 51 и глубина окон дальнего дома. Пройден пеший маршрут через дворы домов 49 и 24, крыльцо лицея, 32 новых подъезда, пять точек, крыльца дома 53, четыре входа дома 51, площадку, обе арки, крыльцо 53/1, тротуар и ступени магазинов. Препятствий в сцене',
     check.barriers,
   )
 } finally {

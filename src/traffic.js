@@ -8,7 +8,7 @@ import { barriers } from './world.js'
 const { PI, sin, cos, sqrt } = Math
 // Интервалы в метрах относительно ЛиАЗа. На внутренней полосе оставляем
 // промежутки для выезда, легковые машины распределяем по всему кольцу.
-const offsets = [45, -355, -537, 190, 410, -96, -700, -848, -223]
+const offsets = [45, -355, -537, 190, 410, -96, -700, -848, -223, 295]
 function car(scene, model, index, direction) {
   const { root, width, half, wheels, radius, lights } = model
   scene.add(root)

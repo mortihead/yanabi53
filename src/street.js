@@ -1,3 +1,4 @@
+import { frontBrigades } from './frontBrigades.js'
 import { house45 } from './house45.js'
 import { house47 } from './house47.js'
 import { yurmaty } from './yurmaty.js'
@@ -497,7 +498,7 @@ export function street() {
   parkedCar(0.7, -39.4, 0xb8b8b1, 'vaz2110', 0.023)
   parkedCar(10.3, -39.4, 0x384051, 'gazelle', 0)
   parkedCar(17, -39.4, 0x963831, 'vaz2107', PI + 0.032)
-  parkedCar(28.3, -39.4, 0xebebe8, 'lanos', 0.022)
+  parkedCar(28.3, -39.4, 0xebebe8, 'logan', 0.022)
   parkedCar(-27.97, -5, 0x883039, 'vaz2107', PI / 2)
   parkedCar(-27.97, 1, 0x9dbac9, 'granta', PI / 2)
   parkedCar(-27.97, -18.5, 0x28485b, 'vaz2110', PI / 2)
@@ -535,5 +536,6 @@ export function street() {
   yurmaty(path, lamp, cable)
   house47(path, lamp)
   house45(path, lamp, bench, yardSlide, cable)
+  frontBrigades(path)
   finishParking()
 }
